@@ -3,6 +3,8 @@
  */
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
+
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
 import java.awt.*;
@@ -40,7 +42,8 @@ public class FilePreviewDialog extends JDialog {
      * Constructor
      */
     public FilePreviewDialog(Window parent, File file) {
-        super(parent, "File Preview - " + file.getName(), ModalityType.APPLICATION_MODAL);
+        super(parent, I18n.t("dialog.filePreview.title", "name", file.getName()),
+            ModalityType.APPLICATION_MODAL);
         
         this.file = file;
         
@@ -69,13 +72,13 @@ public class FilePreviewDialog extends JDialog {
         
         loadingProgress = new JProgressBar();
         loadingProgress.setIndeterminate(true);
-        loadingProgress.setString("Loading file...");
+        loadingProgress.setString(I18n.t("dialog.filePreview.message.loadingFile"));
         loadingProgress.setStringPainted(true);
         loadingProgress.setVisible(false);
         
-        refreshButton = new JButton("Refresh");
-        copyPathButton = new JButton("Copy Path");
-        openFolderButton = new JButton("Open Folder");
+        refreshButton = new JButton(I18n.t("common.refresh"));
+        copyPathButton = new JButton(I18n.t("dialog.filePreview.button.copyPath"));
+        openFolderButton = new JButton(I18n.t("dialog.filePreview.button.openFolder"));
         
         // Set button sizes
         refreshButton.setPreferredSize(new Dimension(80, 25));
@@ -107,27 +110,27 @@ public class FilePreviewDialog extends JDialog {
      */
     private JPanel createInfoPanel() {
         JPanel panel = new JPanel();
-        panel.setBorder(new TitledBorder("File Information"));
+        panel.setBorder(new TitledBorder(I18n.t("dialog.filePreview.section.fileInformation")));
         panel.setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         
         // File path
         gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST;
         gbc.insets = new Insets(5, 5, 5, 10);
-        panel.add(new JLabel("File:"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.filePreview.label.file")), gbc);
         gbc.gridx = 1; gbc.weightx = 1.0; gbc.fill = GridBagConstraints.HORIZONTAL;
         fileInfoLabel.setText(file.getAbsolutePath());
         panel.add(fileInfoLabel, gbc);
         
         // File size
         gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0; gbc.fill = GridBagConstraints.NONE;
-        panel.add(new JLabel("Size:"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.filePreview.label.size")), gbc);
         gbc.gridx = 1; gbc.weightx = 1.0; gbc.fill = GridBagConstraints.HORIZONTAL;
         panel.add(fileSizeLabel, gbc);
         
         // Line count
         gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0; gbc.fill = GridBagConstraints.NONE;
-        panel.add(new JLabel("Lines:"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.filePreview.label.lines")), gbc);
         gbc.gridx = 1; gbc.weightx = 1.0; gbc.fill = GridBagConstraints.HORIZONTAL;
         panel.add(lineCountLabel, gbc);
         
@@ -139,7 +142,7 @@ public class FilePreviewDialog extends JDialog {
      */
     private JPanel createContentPanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(new TitledBorder("Content Preview"));
+        panel.setBorder(new TitledBorder(I18n.t("dialog.filePreview.section.contentPreview")));
         
         JScrollPane scrollPane = new JScrollPane(contentArea);
         scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
@@ -148,9 +151,8 @@ public class FilePreviewDialog extends JDialog {
         panel.add(scrollPane, BorderLayout.CENTER);
         
         // Add warning label for large files
-        JLabel warningLabel = new JLabel(
-            "<html><i>Note: Preview limited to first " + MAX_PREVIEW_LINES + " lines or 1MB data. " +
-            "Lines longer than " + MAX_LINE_LENGTH + " characters are truncated.</i></html>");
+        JLabel warningLabel = new JLabel(I18n.t("dialog.filePreview.message.previewLimit",
+            "count", MAX_PREVIEW_LINES, "length", MAX_LINE_LENGTH));
         warningLabel.setFont(SimpleGenomeHubStyle.italic(warningLabel.getFont(), 10f));
         warningLabel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
         panel.add(warningLabel, BorderLayout.SOUTH);
@@ -175,7 +177,7 @@ public class FilePreviewDialog extends JDialog {
         buttonPanel.add(openFolderButton);
         buttonPanel.add(Box.createHorizontalStrut(5));
         
-        JButton closeButton = new JButton("Close");
+        JButton closeButton = new JButton(I18n.t("common.close"));
         closeButton.addActionListener(e -> dispose());
         buttonPanel.add(closeButton);
         
@@ -200,7 +202,7 @@ public class FilePreviewDialog extends JDialog {
      */
     private void loadFileContent() {
         loadingProgress.setVisible(true);
-        contentArea.setText("Loading...");
+        contentArea.setText(I18n.t("common.loading"));
         
         SwingWorker<String, Void> worker = new SwingWorker<String, Void>() {
             private long fileSize = 0;
@@ -235,7 +237,8 @@ public class FilePreviewDialog extends JDialog {
                         // Truncate very long lines for display
                         String displayLine = line;
                         if (line.length() > MAX_LINE_LENGTH) {
-                            displayLine = line.substring(0, MAX_LINE_LENGTH) + "... [line truncated - " + line.length() + " chars total]";
+                            displayLine = line.substring(0, MAX_LINE_LENGTH)
+                                + I18n.t("dialog.filePreview.message.lineTruncated", "count", line.length());
                         }
                         
                         content.append(displayLine).append("\n");
@@ -272,7 +275,8 @@ public class FilePreviewDialog extends JDialog {
                     updateFileInfo(fileSize, lineCount, bytesRead, hitDataLimit);
                     
                 } catch (Exception e) {
-                    contentArea.setText("Error loading file: " + e.getMessage());
+                    contentArea.setText(I18n.t("dialog.filePreview.message.loadError",
+                        "error", e.getMessage()));
                     updateFileInfo(file.length(), 0, 0, false);
                 } finally {
                     loadingProgress.setVisible(false);
@@ -292,21 +296,24 @@ public class FilePreviewDialog extends JDialog {
         // Format file size
         String sizeText;
         if (size < 1024) {
-            sizeText = size + " bytes";
+            sizeText = I18n.t("dialog.filePreview.label.bytes", "count", size);
         } else if (size < 1024 * 1024) {
-            sizeText = String.format("%.1f KB", size / 1024.0);
+            sizeText = I18n.t("dialog.filePreview.label.kilobytes",
+                "value", String.format("%.1f", size / 1024.0));
         } else {
-            sizeText = String.format("%.1f MB", size / (1024.0 * 1024.0));
+            sizeText = I18n.t("dialog.filePreview.label.megabytes",
+                "value", String.format("%.1f", size / (1024.0 * 1024.0)));
         }
         
-        fileSizeLabel.setText(sizeText + " (" + numberFormat.format(size) + " bytes)");
+        fileSizeLabel.setText(I18n.t("dialog.filePreview.label.fileSize",
+            "size", sizeText, "count", numberFormat.format(size)));
         
         // Format line count with preview information
-        String lineText = numberFormat.format(lines) + " lines";
+        String lineText = I18n.t("dialog.filePreview.label.lineCount", "count", numberFormat.format(lines));
         if (lines >= MAX_PREVIEW_LINES) {
-            lineText += " (limited by line count: " + MAX_PREVIEW_LINES + ")";
+            lineText += I18n.t("dialog.filePreview.label.lineLimitByCount", "count", MAX_PREVIEW_LINES);
         } else if (hitDataLimit) {
-            lineText += " (limited by data size: 1MB)";
+            lineText += I18n.t("dialog.filePreview.label.lineLimitBySize");
         }
         lineCountLabel.setText(lineText);
     }
@@ -330,13 +337,13 @@ public class FilePreviewDialog extends JDialog {
             clipboard.setContents(selection, null);
             
             JOptionPane.showMessageDialog(this, 
-                "File path copied to clipboard:\n" + file.getAbsolutePath(),
-                "Path Copied", JOptionPane.INFORMATION_MESSAGE);
+                I18n.t("dialog.filePreview.copyPath.message", "path", file.getAbsolutePath()),
+                I18n.t("dialog.filePreview.copyPath.title"), JOptionPane.INFORMATION_MESSAGE);
                 
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this, 
-                "Failed to copy path to clipboard: " + e.getMessage(),
-                "Clipboard Error", JOptionPane.ERROR_MESSAGE);
+                I18n.t("dialog.filePreview.copyPathError.message", "error", e.getMessage()),
+                I18n.t("dialog.filePreview.copyPathError.title"), JOptionPane.ERROR_MESSAGE);
         }
     }
     
@@ -348,8 +355,8 @@ public class FilePreviewDialog extends JDialog {
             Desktop.getDesktop().open(file.getParentFile());
         } catch (IOException e) {
             JOptionPane.showMessageDialog(this,
-                "Failed to open folder: " + e.getMessage(),
-                "Open Folder Failed", JOptionPane.ERROR_MESSAGE);
+                I18n.t("dialog.filePreview.openFolderError.message", "error", e.getMessage()),
+                I18n.t("dialog.filePreview.openFolderError.title"), JOptionPane.ERROR_MESSAGE);
         }
     }
 }

@@ -1,5 +1,6 @@
 package simplegenomehub.population.fst.chart.view;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.population.fst.chart.FSTTrackChartPanel;
 import simplegenomehub.population.fst.chart.FSTWindow;
 import simplegenomehub.population.fst.chart.model.DataSet;
@@ -366,8 +367,8 @@ public class CardLoad {
             
         } catch (Exception e) {
             JOptionPane.showMessageDialog(null, 
-                "Error applying top percent: " + e.getMessage(),
-                "Error",
+                I18n.t("dialog.fstChart.error.applyTopPercent", "error", e.getMessage()),
+                I18n.t("common.error"),
                 JOptionPane.ERROR_MESSAGE);
         }
     }

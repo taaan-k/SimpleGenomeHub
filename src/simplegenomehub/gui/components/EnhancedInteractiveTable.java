@@ -4,6 +4,8 @@
  */
 package simplegenomehub.gui.components;
 
+import simplegenomehub.i18n.I18n;
+
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.AbstractTableModel;
@@ -93,7 +95,7 @@ public abstract class EnhancedInteractiveTable<T> extends JPanel {
         // Search field
         if (enableSearch) {
             searchField = new JTextField(20);
-            searchField.setToolTipText("Enter search terms to filter table");
+            searchField.setToolTipText(I18n.t("components.table.tip.search"));
         }
         
         // Status label
@@ -101,10 +103,10 @@ public abstract class EnhancedInteractiveTable<T> extends JPanel {
         
         // Action buttons
         if (enableExport) {
-            exportVisibleButton = new JButton("Export Visible");
-            exportAllButton = new JButton("Export All");
+            exportVisibleButton = new JButton(I18n.t("components.table.button.exportVisible"));
+            exportAllButton = new JButton(I18n.t("components.table.button.exportAll"));
         }
-        copyButton = new JButton("Copy Selection");
+        copyButton = new JButton(I18n.t("components.table.button.copySelection"));
     }
     
     /**
@@ -176,7 +178,7 @@ public abstract class EnhancedInteractiveTable<T> extends JPanel {
         
         if (enableSearch) {
             JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-            searchPanel.add(new JLabel("Search:"));
+            searchPanel.add(new JLabel(I18n.t("components.table.label.search")));
             searchPanel.add(searchField);
             topPanel.add(searchPanel, BorderLayout.WEST);
         }
@@ -303,21 +305,28 @@ public abstract class EnhancedInteractiveTable<T> extends JPanel {
         JPopupMenu contextMenu = new JPopupMenu();
         
         // Standard actions
-        JMenuItem copyItem = new JMenuItem("Copy Selection");
+        JMenuItem copyItem = new JMenuItem(I18n.t("components.table.button.copySelection"));
         copyItem.addActionListener(e -> copySelection());
         contextMenu.add(copyItem);
         
-        JMenuItem copyColumnItem = new JMenuItem("Copy Column");
+        JMenuItem copyColumnItem = new JMenuItem(I18n.t("components.table.menu.copyColumn"));
         copyColumnItem.addActionListener(e -> copyColumn(column));
         contextMenu.add(copyColumnItem);
         
+        // Subclass copy actions stay with the standard copy items.
+        for (ContextAction action : getCopyContextActions(row, column)) {
+            JMenuItem item = new JMenuItem(action.getName());
+            item.addActionListener(e -> action.execute(row, column, this));
+            contextMenu.add(item);
+        }
+        
         contextMenu.addSeparator();
         
-        JMenuItem sortAscItem = new JMenuItem("Sort Ascending");
+        JMenuItem sortAscItem = new JMenuItem(I18n.t("components.table.menu.sortAscending"));
         sortAscItem.addActionListener(e -> sortColumn(column, true));
         contextMenu.add(sortAscItem);
         
-        JMenuItem sortDescItem = new JMenuItem("Sort Descending");
+        JMenuItem sortDescItem = new JMenuItem(I18n.t("components.table.menu.sortDescending"));
         sortDescItem.addActionListener(e -> sortColumn(column, false));
         contextMenu.add(sortDescItem);
         
@@ -387,8 +396,9 @@ public abstract class EnhancedInteractiveTable<T> extends JPanel {
         clipboard.setContents(new StringSelection(selection.toString()), null);
         
         JOptionPane.showMessageDialog(this, 
-            "Copied " + selectedRows.length + " rows × " + selectedColumns.length + " columns to clipboard",
-            "Copy Complete", JOptionPane.INFORMATION_MESSAGE);
+            I18n.t("components.table.message.copiedCells",
+                "rows", selectedRows.length, "columns", selectedColumns.length),
+            I18n.t("components.table.dialogTitle.copyComplete"), JOptionPane.INFORMATION_MESSAGE);
     }
     
     /**
@@ -410,8 +420,9 @@ public abstract class EnhancedInteractiveTable<T> extends JPanel {
         clipboard.setContents(new StringSelection(columnData.toString()), null);
         
         JOptionPane.showMessageDialog(this,
-            "Copied " + table.getRowCount() + " values from column '" + table.getColumnName(column) + "'",
-            "Copy Complete", JOptionPane.INFORMATION_MESSAGE);
+            I18n.t("components.table.message.copiedColumn",
+                "rows", table.getRowCount(), "column", table.getColumnName(column)),
+            I18n.t("components.table.dialogTitle.copyComplete"), JOptionPane.INFORMATION_MESSAGE);
     }
     
     /**
@@ -453,12 +464,13 @@ public abstract class EnhancedInteractiveTable<T> extends JPanel {
                     exportVisibleDataToFile(file);
                 }
                 JOptionPane.showMessageDialog(this,
-                    "Data exported successfully to:\n" + file.getAbsolutePath(),
-                    "Export Complete", JOptionPane.INFORMATION_MESSAGE);
+                    I18n.t("components.table.message.exportSuccess", "path", file.getAbsolutePath()),
+                    I18n.t("components.table.dialogTitle.exportComplete"),
+                    JOptionPane.INFORMATION_MESSAGE);
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this,
-                    "Export failed: " + e.getMessage(),
-                    "Export Error", JOptionPane.ERROR_MESSAGE);
+                    I18n.t("components.table.message.exportFailed", "error", e.getMessage()),
+                    I18n.t("components.table.dialogTitle.exportError"), JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -523,15 +535,16 @@ public abstract class EnhancedInteractiveTable<T> extends JPanel {
         
         StringBuilder status = new StringBuilder();
         if (visibleRows != totalRows) {
-            status.append(visibleRows).append(" of ").append(totalRows).append(" rows shown");
+            status.append(I18n.t("components.table.status.rowsShown",
+                "visible", visibleRows, "total", totalRows));
         } else {
-            status.append(totalRows).append(" rows");
+            status.append(I18n.t("components.table.status.rows", "total", totalRows));
         }
         
         if (selectedRows > 0) {
-            status.append(" | ").append(selectedRows).append(" rows selected");
+            status.append(I18n.t("components.table.status.selected", "count", selectedRows));
             if (selectedCells > selectedRows) {
-                status.append(" (").append(selectedCells).append(" cells)");
+                status.append(I18n.t("components.table.status.cells", "count", selectedCells));
             }
         }
         
@@ -584,6 +597,15 @@ public abstract class EnhancedInteractiveTable<T> extends JPanel {
     protected abstract Object getValueAt(T item, int column);
     protected abstract void configureColumnRenderers();
     protected abstract void configureColumnWidths();
+    
+    /**
+     * Actions shown together with "Copy Selection"/"Copy Column", before the
+     * sort and heatmap groups. Subclasses add domain-specific copy actions here.
+     */
+    protected List<ContextAction> getCopyContextActions(int row, int column) {
+        return Collections.emptyList();
+    }
+    
     protected abstract List<ContextAction> getCustomContextActions(int row, int column);
     protected abstract String getDefaultExportFileName();
     protected abstract void onSelectionChanged();

@@ -4,6 +4,8 @@
  */
 package simplegenomehub.gui.components;
 
+import simplegenomehub.i18n.I18n;
+
 import simplegenomehub.model.ExpressionMatrix;
 import simplegenomehub.gui.SimpleGenomeHubStyle;
 
@@ -188,6 +190,25 @@ public class ExpressionDataTable extends EnhancedInteractiveTable<ExpressionData
     }
     
     @Override
+    protected List<ContextAction> getCopyContextActions(int row, int column) {
+        List<ContextAction> actions = new ArrayList<>();
+        if (table.getSelectedRowCount() > 0) {
+            actions.add(new ContextAction() {
+                @Override
+                public String getName() {
+                    return "Copy Gene IDs";
+                }
+                
+                @Override
+                public void execute(int row, int column, EnhancedInteractiveTable<?> table) {
+                    copySelectedGeneIds();
+                }
+            });
+        }
+        return actions;
+    }
+    
+    @Override
     protected List<ContextAction> getCustomContextActions(int row, int column) {
         List<ContextAction> actions = new ArrayList<>();
         
@@ -218,21 +239,6 @@ public class ExpressionDataTable extends EnhancedInteractiveTable<ExpressionData
                 setHeatmapColors(!enableHeatmapColors);
             }
         });
-        
-        // Copy gene IDs only
-        if (table.getSelectedRowCount() > 0) {
-            actions.add(new ContextAction() {
-                @Override
-                public String getName() {
-                    return "Copy Gene IDs";
-                }
-                
-                @Override
-                public void execute(int row, int column, EnhancedInteractiveTable<?> table) {
-                    copySelectedGeneIds();
-                }
-            });
-        }
         
         // Statistical summary
         if (column > 0 && table.getSelectedRowCount() > 0) {
@@ -270,15 +276,18 @@ public class ExpressionDataTable extends EnhancedInteractiveTable<ExpressionData
     private void generateHeatmapForSelection() {
         int[] selectedRows = table.getSelectedRows();
         if (selectedRows.length == 0) {
-            JOptionPane.showMessageDialog(this, "Please select genes first.", "No Selection", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this,
+                I18n.t("components.expressionTable.message.selectGenes"),
+                I18n.t("components.expressionTable.dialogTitle.noSelection"),
+                JOptionPane.WARNING_MESSAGE);
             return;
         }
         
         // TODO: Integrate with HeatmapControl2
-        JOptionPane.showMessageDialog(this, 
-            "Heatmap generation for " + selectedRows.length + " selected genes.\n" +
-            "Integration with HeatmapControl2 to be implemented.",
-            "Heatmap Generation", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(this,
+            I18n.t("components.expressionTable.message.heatmapPlaceholder", "count", selectedRows.length),
+            I18n.t("components.expressionTable.dialogTitle.heatmapGeneration"),
+            JOptionPane.INFORMATION_MESSAGE);
     }
     
     /**
@@ -299,8 +308,8 @@ public class ExpressionDataTable extends EnhancedInteractiveTable<ExpressionData
         clipboard.setContents(new java.awt.datatransfer.StringSelection(geneIds.toString()), null);
         
         JOptionPane.showMessageDialog(this,
-            "Copied " + selectedRows.length + " gene IDs to clipboard",
-            "Copy Complete", JOptionPane.INFORMATION_MESSAGE);
+            I18n.t("components.expressionTable.message.copiedGeneIds", "count", selectedRows.length),
+            I18n.t("components.table.dialogTitle.copyComplete"), JOptionPane.INFORMATION_MESSAGE);
     }
     
     /**
@@ -313,7 +322,10 @@ public class ExpressionDataTable extends EnhancedInteractiveTable<ExpressionData
         int[] selectedRows = table.getSelectedRows();
         
         if (selectedRows.length == 0) {
-            JOptionPane.showMessageDialog(this, "Please select rows first.", "No Selection", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this,
+                I18n.t("components.expressionTable.message.selectRows"),
+                I18n.t("components.expressionTable.dialogTitle.noSelection"),
+                JOptionPane.WARNING_MESSAGE);
             return;
         }
         
@@ -327,7 +339,10 @@ public class ExpressionDataTable extends EnhancedInteractiveTable<ExpressionData
         }
         
         if (values.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "No numeric values found.", "No Data", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this,
+                I18n.t("components.expressionTable.message.noNumericValues"),
+                I18n.t("components.expressionTable.dialogTitle.noData"),
+                JOptionPane.WARNING_MESSAGE);
             return;
         }
         
@@ -343,17 +358,19 @@ public class ExpressionDataTable extends EnhancedInteractiveTable<ExpressionData
             .average().orElse(0);
         double stdDev = Math.sqrt(variance);
         
-        String stats = String.format(
-            "Statistics for %s (%d values):\n\n" +
-            "Mean: %.3f\n" +
-            "Min: %.3f\n" +
-            "Max: %.3f\n" +
-            "Std Dev: %.3f\n" +
-            "Sum: %.3f",
-            sampleName, values.size(), mean, min, max, stdDev, sum
+        String stats = I18n.t("components.expressionTable.message.columnStatistics",
+            "sample", sampleName,
+            "count", values.size(),
+            "mean", String.format("%.3f", mean),
+            "min", String.format("%.3f", min),
+            "max", String.format("%.3f", max),
+            "stdDev", String.format("%.3f", stdDev),
+            "sum", String.format("%.3f", sum)
         );
-        
-        JOptionPane.showMessageDialog(this, stats, "Column Statistics", JOptionPane.INFORMATION_MESSAGE);
+
+        JOptionPane.showMessageDialog(this, stats,
+            I18n.t("components.expressionTable.dialogTitle.columnStatistics"),
+            JOptionPane.INFORMATION_MESSAGE);
     }
     
     /**

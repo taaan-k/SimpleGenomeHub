@@ -44,7 +44,7 @@ public class FstRenderer implements DataRenderer {
         FSTDisplayCache displayCache = (FSTDisplayCache) renderState.get("displayCache");
         BitSet topBits = (BitSet) renderState.get("topBits");
         Integer hoveredIndex = (Integer) renderState.get("hoveredIndex");
-        Integer selectedIndex = (Integer) renderState.get("selectedIndex");
+        String hoveredDataSetId = (String) renderState.get("hoveredDataSetId");
         // Y轴上限（折叠时由轨道按数据最大值收紧；默认1.0）
         Object axisMaxObj = renderState.get("fstAxisMax");
         double fstAxisMax = (axisMaxObj instanceof Double && (Double) axisMaxObj > 0) ? (Double) axisMaxObj : 1.0;
@@ -86,7 +86,11 @@ public class FstRenderer implements DataRenderer {
                 lastChrom = chrom;
                 
                 double fst = w.getAvgFst();
-                if (!Double.isFinite(fst)) continue;
+                if (!Double.isFinite(fst)) {
+                    // 缺口处断开折线，避免把缺失窗口连成一条并不存在的数据。
+                    prevX = prevY = -1;
+                    continue;
+                }
                 
                 int x = ctx.xForIndex(di, scale);
                 int y = ctx.yForValue(fst, fstAxisMax);
@@ -118,37 +122,29 @@ public class FstRenderer implements DataRenderer {
             double fst = w.getAvgFst();
             if (!Double.isFinite(fst)) continue;
             
-            // 只有当PlotItem的topEnabled为true时，才使用topBits判断是否为top位点
+            // 只有当PlotItem的topEnabled为true时，才使用topBits判断是否为top位点。
+            // 这个标记只用于“鼠标悬停临时高亮”和点击命中，不再改变点的常驻颜色或形状。
             boolean isTop = item.isTopEnabled() && (topBits != null && topBits.get(oi));
             int x = ctx.xForIndex(di, scale);
             int y = ctx.yForValue(fst, fstAxisMax);
             
-            if (item.getStyle() == PlotItem.PlotStyle.POINT || isTop) {
-                g.setColor(isTop ? topColor : (color == 0 ? firstColor : secondColor));
+            // Top 位点也按普通染色体配色绘制；折线模式下不再额外画点。
+            if (item.getStyle() == PlotItem.PlotStyle.POINT) {
+                g.setColor(color == 0 ? firstColor : secondColor);
                 g.fillOval(x - FSTChartStyle.POINT_SIZE / 2, y - FSTChartStyle.POINT_SIZE / 2,
                           FSTChartStyle.POINT_SIZE, FSTChartStyle.POINT_SIZE);
             }
             
-            // 高亮显示
-            if (isTop) {
-                boolean hovered = (hoveredIndex != null && hoveredIndex == oi);
-                boolean selected = (selectedIndex != null && selectedIndex == oi);
-                
-                if (hovered || selected) {
-                    g.setColor(topColor);
-                    if (selected) {
-                        g.setStroke(FSTChartStyle.STROKE_SELECTED);
-                        g.drawOval(x - FSTChartStyle.POINT_SIZE / 2 - 4, 
-                                  y - FSTChartStyle.POINT_SIZE / 2 - 4,
-                                  FSTChartStyle.POINT_SIZE + 8, FSTChartStyle.POINT_SIZE + 8);
-                    } else {
-                        g.setStroke(FSTChartStyle.STROKE_HOVER);
-                        g.drawOval(x - FSTChartStyle.POINT_SIZE / 2 - 3,
-                                  y - FSTChartStyle.POINT_SIZE / 2 - 3,
-                                  FSTChartStyle.POINT_SIZE + 6, FSTChartStyle.POINT_SIZE + 6);
-                    }
-                    g.setStroke(FSTChartStyle.STROKE_THIN);
-                }
+            // 只保留鼠标悬停时的临时高亮；点击后的选中状态不再画常驻圆环。
+            // 同时校验数据集，避免同一轨道上另一张卡片的同序号位点也被点亮。
+            if (isTop && hoveredDataSetId != null && hoveredDataSetId.equals(dataSet.getId())
+                    && hoveredIndex != null && hoveredIndex == oi) {
+                g.setColor(topColor);
+                g.setStroke(FSTChartStyle.STROKE_HOVER);
+                g.drawOval(x - FSTChartStyle.POINT_SIZE / 2 - 3,
+                          y - FSTChartStyle.POINT_SIZE / 2 - 3,
+                          FSTChartStyle.POINT_SIZE + 6, FSTChartStyle.POINT_SIZE + 6);
+                g.setStroke(FSTChartStyle.STROKE_THIN);
             }
         }
         

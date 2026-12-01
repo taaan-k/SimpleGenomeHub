@@ -90,7 +90,11 @@ public class TajimaDRenderer implements DataRenderer {
                 lastChrom = chrom;
                 
                 double tajimaDValue = w.getAvgFst();  // TajimaD值存储在avgFst字段中
-                if (!Double.isFinite(tajimaDValue)) continue;
+                if (!Double.isFinite(tajimaDValue)) {
+                    // 缺口处断开折线。
+                    prevX = prevY = -1;
+                    continue;
+                }
                 
                 int x = ctx.xForIndex(di, scale);
                 // 计算y坐标：0点在中间，正负值对称

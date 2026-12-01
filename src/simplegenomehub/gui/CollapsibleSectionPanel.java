@@ -9,12 +9,15 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
+import java.util.ArrayList;
+import java.util.List;
 
 public final class CollapsibleSectionPanel extends JPanel {
 
     private final String title;
     private final JToggleButton headerButton;
     private final JPanel contentWrapper;
+    private final List<Runnable> expansionListeners = new ArrayList<>();
     private boolean expanded;
 
     public CollapsibleSectionPanel(String title, boolean expanded) {
@@ -52,8 +55,37 @@ public final class CollapsibleSectionPanel extends JPanel {
     }
 
     public void setExpanded(boolean expanded) {
+        boolean changed = this.expanded != expanded;
         this.expanded = expanded;
         applyState();
+        if (changed) {
+            notifyExpansionListeners();
+        }
+    }
+
+    /**
+     * Notified after the panel is expanded or collapsed.
+     *
+     * <p>A window that sizes itself to its content has to re-measure when this panel changes
+     * height, and a layout change does not raise a component event.</p>
+     */
+    public void addExpansionListener(Runnable listener) {
+        if (listener == null) {
+            return;
+        }
+        synchronized (expansionListeners) {
+            expansionListeners.add(listener);
+        }
+    }
+
+    private void notifyExpansionListeners() {
+        List<Runnable> listeners;
+        synchronized (expansionListeners) {
+            listeners = new ArrayList<>(expansionListeners);
+        }
+        for (Runnable listener : listeners) {
+            listener.run();
+        }
     }
 
     public void setHeaderEnabled(boolean enabled) {

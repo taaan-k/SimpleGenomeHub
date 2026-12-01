@@ -5,6 +5,7 @@
 package simplegenomehub.gui;
 
 import simplegenomehub.blast.BlastConfig.SequenceType;
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.model.SpeciesManager;
 import java.util.logging.Logger;
@@ -41,7 +42,8 @@ public class BlastDialog extends JDialog {
      */
     public BlastDialog(Window parent, SpeciesInfo targetSpecies, SpeciesManager mainSpeciesManager,
                        SequenceType initialSequenceType, String initialQuerySequence) {
-        super(parent, "BLAST Analysis - " + targetSpecies.getSpeciesName(), 
+        super(parent, I18n.t("dialog.blastDialog.title",
+              "name", targetSpecies.getSpeciesName()),
               ModalityType.MODELESS);
         
         this.targetSpecies = targetSpecies;
@@ -95,22 +97,20 @@ public class BlastDialog extends JDialog {
      * Show error and create placeholder panel
      */
     private void showErrorAndCreatePlaceholder(Exception e) {
-        JOptionPane.showMessageDialog(this, 
-            "BLAST initialization failed: " + e.getMessage(), 
-            "BLAST Initialization Error", 
+        JOptionPane.showMessageDialog(this,
+            I18n.t("dialog.blastDialog.message.initFailed", "error", e.getMessage()),
+            I18n.t("dialog.blastDialog.dialogTitle.initError"),
             JOptionPane.ERROR_MESSAGE);
         
         // Create placeholder panel
         JPanel placeholder = new JPanel(new BorderLayout());
-        placeholder.setBorder(BorderFactory.createTitledBorder("BLAST Functionality Unavailable"));
+        placeholder.setBorder(BorderFactory.createTitledBorder(
+            I18n.t("dialog.blastDialog.section.unavailable")));
         
         JTextArea errorArea = new JTextArea();
         errorArea.setEditable(false);
-        errorArea.setText("BLAST initialization failed:\n" + e.getMessage() + 
-                         "\n\nPlease check:\n" +
-                         "1. BLAST+ files are available\n" +
-                         "2. SimpleGenomeHub\\bin\\tools contains BLAST executables, or PATH includes them\n" +
-                         "3. Sufficient disk space for database creation");
+        errorArea.setText(I18n.t("dialog.blastDialog.message.initFailedDetails",
+            "error", e.getMessage()));
         
         placeholder.add(new JScrollPane(errorArea), BorderLayout.CENTER);
         blastPanel = null;
@@ -140,11 +140,11 @@ public class BlastDialog extends JDialog {
         JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         toolbar.setBorder(BorderFactory.createEtchedBorder());
         
-        JButton closeButton = new JButton("Close");
+        JButton closeButton = new JButton(I18n.t("common.close"));
         closeButton.addActionListener(e -> closeDialog());
         closeButton.setPreferredSize(new Dimension(80, 30));
         
-        JButton helpButton = new JButton("Help");
+        JButton helpButton = new JButton(I18n.t("dialog.blastDialog.button.help"));
         helpButton.addActionListener(e -> showHelp());
         helpButton.setPreferredSize(new Dimension(80, 30));
         
@@ -196,23 +196,7 @@ public class BlastDialog extends JDialog {
      * Show help information
      */
     private void showHelp() {
-        String helpText = 
-            "BLAST Analysis Help\n\n" +
-            "Features:\n" +
-            "- Supports multiple BLAST types (BLASTN, BLASTP, BLASTX, TBLASTN, TBLASTX)\n" +
-            "- Automatic query sequence type detection\n" +
-            "- On-demand target database creation\n" +
-            "- Batch query support\n\n" +
-            "Usage Steps:\n" +
-            "1. Select target species and sequence type on the left\n" +
-            "2. Input FASTA format sequence in query area\n" +
-            "3. Adjust BLAST parameters (optional)\n" +
-            "4. Click 'Execute BLAST' to start analysis\n" +
-            "5. View results on the right panel\n\n" +
-            "Notes:\n" +
-            "- First use of a database will trigger automatic creation (may take time)\n" +
-            "- Ensure query sequence is in valid FASTA format\n" +
-            "- Large sequence queries may require extended processing time";
+        String helpText = I18n.t("dialog.blastDialog.help.text");
         
         JTextArea helpArea = new JTextArea(helpText);
         helpArea.setEditable(false);
@@ -223,7 +207,7 @@ public class BlastDialog extends JDialog {
         JScrollPane scrollPane = new JScrollPane(helpArea);
         scrollPane.setPreferredSize(new Dimension(500, 400));
         
-        JOptionPane.showMessageDialog(this, scrollPane, "BLAST Analysis Help", 
+        JOptionPane.showMessageDialog(this, scrollPane, I18n.t("dialog.blastDialog.help.title"),
                                     JOptionPane.INFORMATION_MESSAGE);
     }
     

@@ -13,6 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
+import simplegenomehub.i18n.I18n;
+
 /**
  * FST1JieMian3 - VS对比面板管理器
  * 负责管理VS面板中的群体拖拽对比功能
@@ -30,6 +32,7 @@ public class FST1JieMian3 {
     private JPanel existingStrategiesPanel;        // "已有策略"内容面板（只读）
     private JScrollPane existingStrategiesScroll;  // "已有策略"滚动容器（可整体隐藏）
     private Runnable comparisonsChangedListener;   // 比较策略发生变化时的回调
+    private JButton addComparisonButton;           // "Add a Comparison"按钮（按组件身份查找，避免用显示文案做逻辑比较）
     
     public FST1JieMian3(Supplier<List<String>> groupNamesSupplier) {
         this.groupNamesSupplier = groupNamesSupplier;
@@ -174,7 +177,7 @@ public class FST1JieMian3 {
         };
         vsPanel.setBorder(BorderFactory.createTitledBorder(
             BorderFactory.createEtchedBorder(),
-            "VS",
+            I18n.t("dialog.fstCompare.label.vs"),
             TitledBorder.LEFT,
             TitledBorder.TOP
         ));
@@ -184,7 +187,7 @@ public class FST1JieMian3 {
         vsGroupListPanel.setLayout(new GridBagLayout());
         vsGroupListPanel.setBorder(BorderFactory.createTitledBorder(
             BorderFactory.createEtchedBorder(),
-            "Groups",
+            I18n.t("dialog.fstCompare.section.groups"),
             TitledBorder.LEFT,
             TitledBorder.TOP
         ));
@@ -203,7 +206,7 @@ public class FST1JieMian3 {
         comparisonScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         comparisonScrollPane.setBorder(BorderFactory.createTitledBorder(
             BorderFactory.createEtchedBorder(),
-            "New comparisons",
+            I18n.t("dialog.fstCompare.section.newComparisons"),
             TitledBorder.LEFT,
             TitledBorder.TOP
         ));
@@ -218,7 +221,7 @@ public class FST1JieMian3 {
         existingScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         existingScroll.setBorder(BorderFactory.createTitledBorder(
             BorderFactory.createEtchedBorder(),
-            "Existing strategy",
+            I18n.t("dialog.fstCompare.section.existingStrategy"),
             TitledBorder.LEFT,
             TitledBorder.TOP
         ));
@@ -230,7 +233,7 @@ public class FST1JieMian3 {
         comparisonAreaPanel.add(comparisonScrollPane, BorderLayout.CENTER);
         
         // 铺满整栏宽度，与左侧/右侧的添加按钮保持同一形态
-        JButton addComparisonButton = new JButton("Add a Comparison");
+        addComparisonButton = new JButton(I18n.t("dialog.fstCompare.button.addComparison"));
         addComparisonButton.addActionListener(e -> addComparisonPanel());
         JPanel buttonPanel = new JPanel(new BorderLayout());
         buttonPanel.add(addComparisonButton, BorderLayout.CENTER);
@@ -271,7 +274,7 @@ public class FST1JieMian3 {
     }
     
     private static String joinGroups(List<String> groups) {
-        if (groups == null || groups.isEmpty()) return "(none)";
+        if (groups == null || groups.isEmpty()) return I18n.t("dialog.fstCompare.label.noGroups");
         return String.join(" + ", groups);
     }
     
@@ -295,7 +298,7 @@ public class FST1JieMian3 {
         nameHeader.putClientProperty("__compareNameHeader__", Boolean.TRUE);
         nameHeader.setFont(simplegenomehub.population.fst.FstUiStyle.font(0, Font.BOLD));
         nameHeader.setBorder(BorderFactory.createEmptyBorder(2, 6, 2, 6));
-        nameHeader.setToolTipText("Comparison name: generated from the left/right groups until you double-click to rename it");
+        nameHeader.setToolTipText(I18n.t("dialog.fstCompare.tip.comparisonName"));
         FST1JieMian2.installLabelRenameOnDoubleClick(nameHeader,
             newName -> {
                 String err = FST1JieMian2.validateDisplayName(newName);
@@ -306,7 +309,7 @@ public class FST1JieMian3 {
                     JPanel other = (JPanel) comp;
                     if (other == comparisonPanel) continue;
                     if (newName.equals(getComparisonName(other))) {
-                        return "Comparison names must be unique.";
+                        return I18n.t("dialog.fstCompare.message.comparisonNamesUnique");
                     }
                 }
                 return null;
@@ -341,14 +344,14 @@ public class FST1JieMian3 {
         rightScrollPane.setPreferredSize(new Dimension(120, 70));
         
         JPanel vsContainerPanel = new JPanel(new BorderLayout());
-        JLabel vsLabel = new JLabel("VS", JLabel.CENTER);
+        JLabel vsLabel = new JLabel(I18n.t("dialog.fstCompare.label.vs"), JLabel.CENTER);
         vsLabel.setFont(simplegenomehub.population.fst.FstUiStyle.font(8, Font.BOLD));
         vsContainerPanel.add(vsLabel, BorderLayout.CENTER);
         
         if (comparisonNumber > 1) {
             // 与其它按钮同一形态（去掉硬编码尺寸，交给统一按钮样式）
             JButton removeButton = new JButton("-");
-            removeButton.setToolTipText("Remove this comparison");
+            removeButton.setToolTipText(I18n.t("dialog.fstCompare.tip.removeComparison"));
             removeButton.setAlignmentX(Component.LEFT_ALIGNMENT);
             Dimension preferred = removeButton.getPreferredSize();
             removeButton.setPreferredSize(new Dimension(40, Math.max(30, preferred.height)));
@@ -534,7 +537,7 @@ public class FST1JieMian3 {
         JPanel newComparisonPanel = createComparisonPanel(comparisonNumber);
         dynamicComparisonPanels.add(newComparisonPanel);
         
-        int addButtonIndex = findButtonIndex(vsComparisonContainerPanel, "Add a Comparison");
+        int addButtonIndex = findButtonIndex(vsComparisonContainerPanel, addComparisonButton);
         if (addButtonIndex >= 0) {
             vsComparisonContainerPanel.add(Box.createVerticalStrut(5), addButtonIndex);
             vsComparisonContainerPanel.add(newComparisonPanel, addButtonIndex + 1);
@@ -549,16 +552,13 @@ public class FST1JieMian3 {
     }
     
     /**
-     * 查找按钮索引
+     * 查找按钮索引（按组件身份匹配，不用显示文案做逻辑比较）
      */
-    private int findButtonIndex(Container container, String buttonText) {
+    private int findButtonIndex(Container container, JButton button) {
         Component[] components = container.getComponents();
         for (int i = 0; i < components.length; i++) {
-            if (components[i] instanceof JButton) {
-                JButton btn = (JButton) components[i];
-                if (buttonText.equals(btn.getText())) {
-                    return i;
-                }
+            if (components[i] == button) {
+                return i;
             }
         }
         return -1;
@@ -942,7 +942,7 @@ public class FST1JieMian3 {
             setForeground(simplegenomehub.population.fst.FstUiStyle.TITLE_BLUE);
             setBorder(null);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            setToolTipText("Drag me into the left or right box to build a comparison");
+            setToolTipText(I18n.t("dialog.fstCompare.tip.dragGroup"));
             setFont(simplegenomehub.population.fst.FstUiStyle.font(0, Font.BOLD));
             setBackground(CHIP_BACKGROUND);
         }

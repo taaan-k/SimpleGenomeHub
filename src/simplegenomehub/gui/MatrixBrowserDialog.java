@@ -4,6 +4,7 @@
  */
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.ExpressionMatrix;
 
 import javax.swing.*;
@@ -40,7 +41,8 @@ public class MatrixBrowserDialog extends JDialog {
      * Constructor
      */
     public MatrixBrowserDialog(Window parent, ExpressionMatrix matrix) {
-        super(parent, "Matrix Browser - " + matrix.getName(), ModalityType.MODELESS);
+        super(parent, I18n.t("dialog.matrixBrowser.title", "name", matrix.getName()),
+            ModalityType.MODELESS);
         this.matrix = matrix;
         
         initializeComponents();
@@ -83,14 +85,14 @@ public class MatrixBrowserDialog extends JDialog {
 
         // Search field
         searchField = new JTextField(20);
-        searchField.setToolTipText("Enter gene ID to search (supports partial matching)");
+        searchField.setToolTipText(I18n.t("dialog.matrixBrowser.search.tip"));
 
         // Status label
         statusLabel = new JLabel();
 
         // Action buttons
-        exportVisibleButton = new JButton("Export Visible");
-        exportAllButton = new JButton("Export All");
+        exportVisibleButton = new JButton(I18n.t("dialog.matrixBrowser.button.exportVisible"));
+        exportAllButton = new JButton(I18n.t("dialog.matrixBrowser.button.exportAll"));
     }
     
     /**
@@ -105,7 +107,7 @@ public class MatrixBrowserDialog extends JDialog {
         
         // Search panel
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        searchPanel.add(new JLabel("Search Gene:"));
+        searchPanel.add(new JLabel(I18n.t("dialog.matrixBrowser.label.searchGene")));
         searchPanel.add(searchField);
         searchPanel.add(Box.createHorizontalStrut(20));
         searchPanel.add(statusLabel);
@@ -113,10 +115,11 @@ public class MatrixBrowserDialog extends JDialog {
         topPanel.add(searchPanel, BorderLayout.NORTH);
         
         // Matrix info
-        JLabel matrixInfoLabel = new JLabel(String.format(
-            "<html><b>Matrix:</b> %s &nbsp;&nbsp; <b>Data Type:</b> %s &nbsp;&nbsp; <b>Genes:</b> %d &nbsp;&nbsp; <b>Samples:</b> %d</html>",
-            matrix.getName(), matrix.getDataType().getShortName(), 
-            matrix.getGeneCount(), matrix.getSampleCount()));
+        JLabel matrixInfoLabel = new JLabel(I18n.t("dialog.matrixBrowser.label.matrixInfo",
+            "name", matrix.getName(),
+            "type", matrix.getDataType().getShortName(),
+            "genes", matrix.getGeneCount(),
+            "samples", matrix.getSampleCount()));
         topPanel.add(matrixInfoLabel, BorderLayout.SOUTH);
         
         add(topPanel, BorderLayout.NORTH);
@@ -179,9 +182,10 @@ public class MatrixBrowserDialog extends JDialog {
         int visibleRows = dataTable.getRowCount();
         
         if (visibleRows == totalRows) {
-            statusLabel.setText(String.format("Showing %d genes", totalRows));
+            statusLabel.setText(I18n.t("dialog.matrixBrowser.status.showingAll", "count", totalRows));
         } else {
-            statusLabel.setText(String.format("Showing %d of %d genes", visibleRows, totalRows));
+            statusLabel.setText(I18n.t("dialog.matrixBrowser.status.showingFiltered",
+                "visible", visibleRows, "total", totalRows));
         }
     }
     
@@ -191,7 +195,7 @@ public class MatrixBrowserDialog extends JDialog {
     private void exportData(boolean visibleOnly) {
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter(
-            "Tab-separated values (*.tsv)", "tsv"));
+            I18n.t("dialog.matrixBrowser.filter.tsv"), "tsv"));
         fileChooser.setSelectedFile(new File(matrix.getName().replaceAll("\\s+", "_") + 
                                            (visibleOnly ? "_filtered" : "") + ".tsv"));
         
@@ -204,13 +208,13 @@ public class MatrixBrowserDialog extends JDialog {
             try {
                 exportToFile(file, visibleOnly);
                 JOptionPane.showMessageDialog(this,
-                    "Data exported successfully to:\n" + file.getAbsolutePath(),
-                    "Export Complete", JOptionPane.INFORMATION_MESSAGE);
+                    I18n.t("dialog.matrixBrowser.exportSuccess.message", "path", file.getAbsolutePath()),
+                    I18n.t("dialog.matrixBrowser.exportSuccess.title"), JOptionPane.INFORMATION_MESSAGE);
             } catch (Exception e) {
                 logger.warning("Export error: " + e.getMessage());
                 JOptionPane.showMessageDialog(this,
-                    "Export error: " + e.getMessage(),
-                    "Export Error", JOptionPane.ERROR_MESSAGE);
+                    I18n.t("dialog.matrixBrowser.exportError.message", "error", e.getMessage()),
+                    I18n.t("dialog.matrixBrowser.exportError.title"), JOptionPane.ERROR_MESSAGE);
             }
         }
     }

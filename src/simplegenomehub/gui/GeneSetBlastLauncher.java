@@ -1,6 +1,7 @@
 package simplegenomehub.gui;
 
 import simplegenomehub.blast.BlastConfig;
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.model.SpeciesManager;
 
@@ -38,24 +39,24 @@ final class GeneSetBlastLauncher {
                        File geneSetFile, BlastConfig.SequenceType sequenceType) {
         if (speciesManager == null || species == null) {
             JOptionPane.showMessageDialog(parentComponent,
-                "Unable to resolve the selected gene set to a species.",
-                "Run BLAST Failed",
+                I18n.t("dialog.blastLaunch.message.geneSetResolveFailed"),
+                I18n.t("dialog.blastLaunch.dialogTitle.runBlastFailed"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         if (geneSetFile == null || !geneSetFile.exists()) {
             JOptionPane.showMessageDialog(parentComponent,
-                "The selected gene set file no longer exists.",
-                "Run BLAST Failed",
+                I18n.t("dialog.blastLaunch.message.geneSetFileMissing"),
+                I18n.t("dialog.blastLaunch.dialogTitle.runBlastFailed"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         if (GeneSetFileSupport.detectSetKind(geneSetFile) == GeneSetFileSupport.SetKind.REGION) {
             JOptionPane.showMessageDialog(parentComponent,
-                "BLAST query generation is only available for GeneSet files that contain gene IDs.",
-                "Run BLAST Failed",
+                I18n.t("dialog.blastLaunch.message.geneSetOnlyForGeneIds"),
+                I18n.t("dialog.blastLaunch.dialogTitle.runBlastFailed"),
                 JOptionPane.INFORMATION_MESSAGE);
             return;
         }
@@ -69,7 +70,7 @@ final class GeneSetBlastLauncher {
                 String rawContent = GeneSetFileSupport.readGeneSetContent(geneSetFile);
                 List<String> geneIds = GeneSetFileSupport.parseGeneIds(rawContent);
                 if (geneIds.isEmpty()) {
-                    throw new IllegalArgumentException("The selected GeneSet file does not contain any gene IDs.");
+                    throw new IllegalArgumentException(I18n.t("dialog.blastLaunch.message.geneSetNoGeneIds"));
                 }
 
                 GeneDataRetriever dataRetriever = new GeneDataRetriever();
@@ -93,8 +94,9 @@ final class GeneSetBlastLauncher {
                 }
 
                 if (foundCount == 0) {
-                    throw new IllegalStateException("No " + getSequenceDisplayName(sequenceType)
-                        + " sequences were found for the selected GeneSet.");
+                    throw new IllegalStateException(
+                        I18n.t("dialog.blastLaunch.message.noSequencesForGeneSet",
+                            "type", getSequenceDisplayName(sequenceType)));
                 }
 
                 return new PreparedBlastQuery(
@@ -118,14 +120,15 @@ final class GeneSetBlastLauncher {
                     if (!prepared.missingGeneIds.isEmpty()) {
                         JOptionPane.showMessageDialog(parentComponent,
                             buildPartialSuccessMessage(prepared, sequenceType),
-                            "BLAST Query Prepared with Missing Sequences",
+                            I18n.t("dialog.blastLaunch.dialogTitle.missingSequences"),
                             JOptionPane.WARNING_MESSAGE);
                     }
                 } catch (Exception ex) {
                     logger.warning("Failed to prepare BLAST query from gene set: " + ex.getMessage());
                     JOptionPane.showMessageDialog(parentComponent,
-                        "Failed to prepare BLAST query:\n" + ex.getMessage(),
-                        "Run BLAST Failed",
+                        I18n.t("dialog.blastLaunch.message.prepareQueryFailed",
+                            "error", ex.getMessage()),
+                        I18n.t("dialog.blastLaunch.dialogTitle.runBlastFailed"),
                         JOptionPane.ERROR_MESSAGE);
                 }
             }
@@ -137,7 +140,8 @@ final class GeneSetBlastLauncher {
 
     private static JDialog createProgressDialog(Window owner, BlastConfig.SequenceType sequenceType, String geneSetName) {
         JDialog dialog = new JDialog(owner,
-            "Preparing " + getSequenceDisplayName(sequenceType) + " BLAST Query",
+            I18n.t("dialog.blastLaunch.progress.preparingQuery",
+                "type", getSequenceDisplayName(sequenceType)),
             Dialog.ModalityType.MODELESS);
         dialog.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         dialog.setResizable(false);
@@ -145,9 +149,9 @@ final class GeneSetBlastLauncher {
         JPanel content = new JPanel(new BorderLayout(0, 10));
         content.setBorder(BorderFactory.createEmptyBorder(14, 16, 14, 16));
 
-        JLabel label = new JLabel("<html>Reading GeneSet <b>" + geneSetName
-            + "</b><br>Resolving " + getSequenceDisplayName(sequenceType).toLowerCase()
-            + " sequences for BLAST...</html>");
+        JLabel label = new JLabel(I18n.t("dialog.blastLaunch.progress.readingGeneSet",
+            "name", geneSetName,
+            "type", getSequenceDisplayName(sequenceType).toLowerCase()));
         JProgressBar progressBar = new JProgressBar();
         progressBar.setIndeterminate(true);
         progressBar.setPreferredSize(new Dimension(320, 20));
@@ -212,29 +216,27 @@ final class GeneSetBlastLauncher {
 
     private static String getSequenceDisplayName(BlastConfig.SequenceType sequenceType) {
         if (sequenceType == BlastConfig.SequenceType.PROTEIN) {
-            return "Protein";
+            return I18n.t("dialog.blastLaunch.sequenceType.protein");
         }
         if (sequenceType == BlastConfig.SequenceType.CDS) {
-            return "CDS";
+            return I18n.t("dialog.blastLaunch.sequenceType.cds");
         }
-        return "Transcript";
+        return I18n.t("dialog.blastLaunch.sequenceType.transcript");
     }
 
     private static String buildPartialSuccessMessage(PreparedBlastQuery prepared, BlastConfig.SequenceType sequenceType) {
-        StringBuilder message = new StringBuilder();
-        message.append("Loaded ")
-            .append(prepared.foundCount)
-            .append(" of ")
-            .append(prepared.totalGeneCount)
-            .append(" gene IDs into the BLAST query.\n\nMissing ")
-            .append(getSequenceDisplayName(sequenceType).toLowerCase())
-            .append(" sequences for ")
-            .append(prepared.missingGeneIds.size())
-            .append(" gene IDs.");
+        StringBuilder message = new StringBuilder(
+            I18n.t("dialog.blastLaunch.message.partialSuccessGeneIds",
+                "found", prepared.foundCount,
+                "total", prepared.totalGeneCount,
+                "type", getSequenceDisplayName(sequenceType).toLowerCase(),
+                "missing", prepared.missingGeneIds.size()));
 
         int previewCount = Math.min(MAX_MISSING_IDS_TO_SHOW, prepared.missingGeneIds.size());
         if (previewCount > 0) {
-            message.append("\n\nFirst missing IDs:\n");
+            message.append("\n\n")
+                .append(I18n.t("dialog.blastLaunch.label.firstMissingIds"))
+                .append('\n');
             for (int i = 0; i < previewCount; i++) {
                 message.append(prepared.missingGeneIds.get(i)).append('\n');
             }

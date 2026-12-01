@@ -3,6 +3,7 @@
  */
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.util.export.DataExporter;
 import javax.swing.*;
@@ -54,7 +55,7 @@ public class ExportDialog extends JDialog {
      * Constructor for an available species list with an optional initial selection.
      */
     public ExportDialog(Window parent, List<SpeciesInfo> species, SpeciesInfo initiallySelectedSpecies) {
-        super(parent, "Export Species Data", ModalityType.APPLICATION_MODAL);
+        super(parent, I18n.t("dialog.export.title"), ModalityType.APPLICATION_MODAL);
         
         this.availableSpecies = species == null
             ? new ArrayList<>()
@@ -81,15 +82,15 @@ public class ExportDialog extends JDialog {
         speciesList.setSelectionMode(ListSelectionModel.MULTIPLE_INTERVAL_SELECTION);
         speciesList.setCellRenderer(new SpeciesListCellRenderer());
         
-        selectAllButton = new JButton("Select All");
-        selectNoneButton = new JButton("Select None");
+        selectAllButton = new JButton(I18n.t("common.selectAll"));
+        selectNoneButton = new JButton(I18n.t("common.selectNone"));
         
         // Export format options
-        archiveRadio = new JRadioButton("Complete Archive (ZIP)", true);
-        fastaOnlyRadio = new JRadioButton("Genome Sequences Only (FASTA)");
-        annotationOnlyRadio = new JRadioButton("Annotation Files Only");
-        statisticsRadio = new JRadioButton("Statistics and Metadata");
-        reportRadio = new JRadioButton("Comprehensive Report");
+        archiveRadio = new JRadioButton(I18n.t("dialog.export.radio.archive"), true);
+        fastaOnlyRadio = new JRadioButton(I18n.t("dialog.export.radio.fastaOnly"));
+        annotationOnlyRadio = new JRadioButton(I18n.t("dialog.export.radio.annotationOnly"));
+        statisticsRadio = new JRadioButton(I18n.t("dialog.export.radio.statistics"));
+        reportRadio = new JRadioButton(I18n.t("dialog.export.radio.report"));
         
         formatGroup = new ButtonGroup();
         formatGroup.add(archiveRadio);
@@ -100,17 +101,17 @@ public class ExportDialog extends JDialog {
         
         // Output directory
         outputDirField = new JTextField(40);
-        browseButton = new JButton("Browse...");
+        browseButton = new JButton(I18n.t("common.browse"));
         
         // Control buttons
-        exportButton = new JButton("Export Data");
-        cancelButton = new JButton("Cancel");
+        exportButton = new JButton(I18n.t("dialog.export.button.export"));
+        cancelButton = new JButton(I18n.t("common.cancel"));
         
         // Progress components
         progressBar = new JProgressBar();
         progressBar.setStringPainted(true);
         progressBar.setString("");
-        statusLabel = new JLabel("Ready to export");
+        statusLabel = new JLabel(I18n.t("dialog.export.status.ready"));
         
         logArea = new JTextArea(6, 50);
         logArea.setEditable(false);
@@ -157,7 +158,7 @@ public class ExportDialog extends JDialog {
      */
     private JPanel createSelectionPanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(new TitledBorder("Species Selection"));
+        panel.setBorder(new TitledBorder(I18n.t("dialog.export.section.selection")));
         
         // Species list
         JScrollPane listScrollPane = new JScrollPane(
@@ -185,7 +186,7 @@ public class ExportDialog extends JDialog {
         
         // Format selection
         JPanel formatPanel = new JPanel(new BorderLayout(0, 4));
-        formatPanel.setBorder(new TitledBorder("Export Format"));
+        formatPanel.setBorder(new TitledBorder(I18n.t("dialog.export.section.format")));
 
         JPanel formatOptionsPanel = new JPanel(new GridLayout(0, 2, 12, 2));
         formatOptionsPanel.setBorder(BorderFactory.createEmptyBorder(2, 8, 2, 8));
@@ -197,15 +198,7 @@ public class ExportDialog extends JDialog {
         formatPanel.add(formatOptionsPanel, BorderLayout.NORTH);
         
         // Add format descriptions
-        JTextArea descArea = new JTextArea(
-            "• Complete Archive: The whole data unit in one ZIP - sequences, annotations,\n" +
-            "   expression, functional annotation, gene sets, genome analysis,\n" +
-            "   population results (VCF + FST) and metadata. BlastDB is excluded\n" +
-            "   because it is rebuilt from the sequence files.\n" +
-            "• Genome Sequences: Only FASTA genome files\n" +
-            "• Annotation Files: Only GFF3/GTF annotation files\n" +
-            "• Statistics: Numerical data and metadata only\n" +
-            "• Report: Comprehensive text-based report");
+        JTextArea descArea = new JTextArea(I18n.t("dialog.export.description"));
         descArea.setEditable(false);
         descArea.setOpaque(false);
         descArea.setFont(SimpleGenomeHubStyle.plain(descArea.getFont(), 11f));
@@ -216,11 +209,11 @@ public class ExportDialog extends JDialog {
         
         // Output directory
         JPanel outputPanel = new JPanel();
-        outputPanel.setBorder(new TitledBorder("Output Directory"));
+        outputPanel.setBorder(new TitledBorder(I18n.t("dialog.export.section.outputDirectory")));
         outputPanel.setLayout(new BorderLayout());
         
         JPanel dirPanel = new JPanel(new BorderLayout());
-        dirPanel.add(new JLabel("Directory: "), BorderLayout.WEST);
+        dirPanel.add(new JLabel(I18n.t("dialog.export.label.directory")), BorderLayout.WEST);
         dirPanel.add(outputDirField, BorderLayout.CENTER);
         dirPanel.add(browseButton, BorderLayout.EAST);
         
@@ -246,7 +239,7 @@ public class ExportDialog extends JDialog {
         
         // Log area
         JPanel logPanel = new JPanel(new BorderLayout());
-        logPanel.setBorder(new TitledBorder("Export Log"));
+        logPanel.setBorder(new TitledBorder(I18n.t("dialog.export.section.log")));
         JScrollPane logScrollPane = new JScrollPane(logArea);
         logScrollPane.setPreferredSize(new Dimension(580, 100));
         logPanel.add(logScrollPane, BorderLayout.CENTER);
@@ -309,7 +302,7 @@ public class ExportDialog extends JDialog {
     private void browseForOutputDirectory() {
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-        fileChooser.setDialogTitle("Select Output Directory");
+        fileChooser.setDialogTitle(I18n.t("dialog.export.dialogTitle.selectOutputDirectory"));
         
         String currentPath = outputDirField.getText();
         if (!currentPath.isEmpty()) {
@@ -332,30 +325,30 @@ public class ExportDialog extends JDialog {
         List<SpeciesInfo> exportList = speciesList.getSelectedValuesList();
         if (exportList.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "Please select at least one species to export.",
-                "No Selection", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.export.message.noSpecies"),
+                I18n.t("dialog.export.dialogTitle.noSelection"), JOptionPane.WARNING_MESSAGE);
             return;
         }
         
         String outputPath = outputDirField.getText().trim();
         if (outputPath.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "Please specify an output directory.",
-                "No Output Directory", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.export.message.noOutputDirectory"),
+                I18n.t("dialog.export.dialogTitle.noOutputDirectory"), JOptionPane.WARNING_MESSAGE);
             return;
         }
         
         File outputDir = new File(outputPath);
         if (!outputDir.exists()) {
             int result = JOptionPane.showConfirmDialog(this,
-                "Output directory does not exist. Create it?",
-                "Create Directory",
+                I18n.t("dialog.export.message.confirmCreateDirectory"),
+                I18n.t("dialog.export.dialogTitle.createDirectory"),
                 JOptionPane.YES_NO_OPTION);
             if (result == JOptionPane.YES_OPTION) {
                 if (!outputDir.mkdirs()) {
                     JOptionPane.showMessageDialog(this,
-                        "Failed to create output directory.",
-                        "Directory Creation Failed", JOptionPane.ERROR_MESSAGE);
+                        I18n.t("dialog.export.message.createDirectoryFailed"),
+                        I18n.t("dialog.export.dialogTitle.directoryCreationFailed"), JOptionPane.ERROR_MESSAGE);
                     return;
                 }
             } else {
@@ -380,7 +373,7 @@ public class ExportDialog extends JDialog {
         // Disable controls during export
         setControlsEnabled(false);
         clearLog();
-        updateStatus("Starting export...");
+        updateStatus(I18n.t("dialog.export.status.starting"));
         progressBar.setValue(0);
         
         // Perform export in background
@@ -388,35 +381,35 @@ public class ExportDialog extends JDialog {
             @Override
             protected Boolean doInBackground() throws Exception {
                 try {
-                    publish("Export started: " + exportList.size() + " species, format: " + format);
+                    publish(I18n.t("dialog.export.log.started", "count", exportList.size(), "format", format));
                     
                     boolean success = true;
                     for (int i = 0; i < exportList.size(); i++) {
                         SpeciesInfo species = exportList.get(i);
                         
-                        publish("Exporting: " + species.getDisplayName());
+                        publish(I18n.t("dialog.export.log.exporting", "name", species.getDisplayName()));
                         setProgress((i * 100) / exportList.size());
                         
                         if (!DataExporter.exportSpecies(species, outputDir, format, this::publish)) {
                             success = false;
-                            publish("ERROR: Failed to export " + species.getDisplayName());
+                            publish(I18n.t("dialog.export.log.exportFailed", "name", species.getDisplayName()));
                         } else {
-                            publish("✓ Exported: " + species.getDisplayName());
+                            publish(I18n.t("dialog.export.log.exported", "name", species.getDisplayName()));
                         }
                     }
                     
                     setProgress(100);
                     
                     if (success) {
-                        publish("Export completed successfully!");
+                        publish(I18n.t("dialog.export.log.completed"));
                     } else {
-                        publish("Export completed with some errors.");
+                        publish(I18n.t("dialog.export.log.completedWithErrors"));
                     }
                     
                     return success;
                     
                 } catch (Exception e) {
-                    publish("ERROR: " + e.getMessage());
+                    publish(I18n.t("dialog.export.log.error", "error", e.getMessage()));
                     return false;
                 }
             }
@@ -433,16 +426,15 @@ public class ExportDialog extends JDialog {
                 try {
                     boolean success = get();
                     if (success) {
-                        updateStatus("Export completed successfully");
+                        updateStatus(I18n.t("dialog.export.status.completed"));
                         JOptionPane.showMessageDialog(ExportDialog.this,
-                            "Export completed successfully!\n" +
-                            "Files saved to: " + outputDir.getAbsolutePath(),
-                            "Export Complete", JOptionPane.INFORMATION_MESSAGE);
+                            I18n.t("dialog.export.message.complete", "path", outputDir.getAbsolutePath()),
+                            I18n.t("dialog.export.dialogTitle.complete"), JOptionPane.INFORMATION_MESSAGE);
                     } else {
-                        updateStatus("Export completed with errors");
+                        updateStatus(I18n.t("dialog.export.status.completedWithErrors"));
                     }
                 } catch (Exception e) {
-                    updateStatus("Export failed: " + e.getMessage());
+                    updateStatus(I18n.t("dialog.export.status.failed", "error", e.getMessage()));
                 } finally {
                     setControlsEnabled(true);
                     progressBar.setValue(0);

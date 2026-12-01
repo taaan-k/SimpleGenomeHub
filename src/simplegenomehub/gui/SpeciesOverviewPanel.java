@@ -1,5 +1,6 @@
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.GenomeData;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.util.fileio.AdvancedCircosPreviewExporter;
@@ -119,24 +120,24 @@ final class SpeciesOverviewPanel extends JPanel {
         geneSetEntryRenderer = new GeneSetEntryRenderer();
         geneSetContentCardLayout = new CardLayout();
         geneSetContentCardPanel = new JPanel(geneSetContentCardLayout);
-        geneSetStatusLabel = new JLabel("No Gene Set", SwingConstants.CENTER);
-        genomeStatisticsTab = new StatisticsTabButton("Genome Statistics", StatisticsView.GENOME);
-        chromosomeStatisticsTab = new StatisticsTabButton("Chromosome Statistics", StatisticsView.CHROMOSOME);
+        geneSetStatusLabel = new JLabel(I18n.t("overview.noGeneSet"), SwingConstants.CENTER);
+        genomeStatisticsTab = new StatisticsTabButton(I18n.t("overview.tab.genomeStatistics"), StatisticsView.GENOME);
+        chromosomeStatisticsTab = new StatisticsTabButton(I18n.t("overview.tab.chromosomeStatistics"), StatisticsView.CHROMOSOME);
         geneSetTabSection = new JPanel(new BorderLayout(0, 0));
         geneSetTabsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         geneSetTabsViewport = new JViewport();
         geneSetTabsScrollBar = new JScrollBar(JScrollBar.HORIZONTAL);
         otherDataCardLayout = new CardLayout();
         otherDataCardPanel = new JPanel(otherDataCardLayout);
-        otherDataPromptLabel = new JLabel("Please select an analysis result first.", SwingConstants.CENTER);
-        otherDataExpressionNameLabel = new WrappingTextArea("Name: -");
-        otherDataExpressionGenesLabel = new WrappingTextArea("Genes: -");
-        otherDataExpressionSamplesLabel = new WrappingTextArea("Total samples: -");
-        otherDataExpressionSampleNamesLabel = new WrappingTextArea("Sample names: -");
+        otherDataPromptLabel = new JLabel(I18n.t("overview.selectAnalysisFirst"), SwingConstants.CENTER);
+        otherDataExpressionNameLabel = new WrappingTextArea(I18n.t("overview.expression.name", "value", "-"));
+        otherDataExpressionGenesLabel = new WrappingTextArea(I18n.t("overview.expression.genes", "value", "-"));
+        otherDataExpressionSamplesLabel = new WrappingTextArea(I18n.t("overview.expression.totalSamples", "value", "-"));
+        otherDataExpressionSampleNamesLabel = new WrappingTextArea(I18n.t("overview.expression.sampleNames", "value", "-"));
         otherDataFunctionalAnnotationSummaryArea = new JTextArea(8, 24);
         otherDataPopulationVcfSummaryArea = new JTextArea(8, 24);
         otherDataPopulationFstSummaryArea = new JTextArea(8, 24);
-        otherDataTimeLabel = new JLabel("Time: -");
+        otherDataTimeLabel = new JLabel(I18n.t("overview.time", "time", "-"));
         otherDataGenome1Label = new JLabel("");
         otherDataGenome2Label = new JLabel("");
         otherDataPreviewCanvas = new OtherDataPreviewCanvas();
@@ -387,7 +388,7 @@ final class SpeciesOverviewPanel extends JPanel {
         gbc.gridy = 0;
         gbc.weightx = 0;
         gbc.fill = GridBagConstraints.NONE;
-        contentPanel.add(SpeciesInfoUiSupport.createFieldLabel("Species:"), gbc);
+        contentPanel.add(SpeciesInfoUiSupport.createFieldLabel(I18n.t("overview.field.species")), gbc);
 
         gbc.gridx = 1;
         gbc.gridy = 0;
@@ -399,7 +400,7 @@ final class SpeciesOverviewPanel extends JPanel {
         gbc.gridy = 1;
         gbc.weightx = 0;
         gbc.fill = GridBagConstraints.NONE;
-        contentPanel.add(SpeciesInfoUiSupport.createFieldLabel("Version:"), gbc);
+        contentPanel.add(SpeciesInfoUiSupport.createFieldLabel(I18n.t("overview.field.version")), gbc);
 
         gbc.gridx = 1;
         gbc.gridy = 1;
@@ -411,7 +412,7 @@ final class SpeciesOverviewPanel extends JPanel {
         gbc.gridy = 2;
         gbc.weightx = 0;
         gbc.fill = GridBagConstraints.NONE;
-        contentPanel.add(SpeciesInfoUiSupport.createFieldLabel("Imported:"), gbc);
+        contentPanel.add(SpeciesInfoUiSupport.createFieldLabel(I18n.t("overview.field.imported")), gbc);
 
         gbc.gridx = 1;
         gbc.gridy = 2;
@@ -427,7 +428,7 @@ final class SpeciesOverviewPanel extends JPanel {
         gbc.fill = GridBagConstraints.NONE;
         gbc.anchor = GridBagConstraints.NORTHWEST;
         gbc.insets = new Insets(0, 0, 0, 12);
-        contentPanel.add(SpeciesInfoUiSupport.createFieldLabel("Notes:"), gbc);
+        contentPanel.add(SpeciesInfoUiSupport.createFieldLabel(I18n.t("overview.field.notes")), gbc);
 
         gbc.gridx = 1;
         gbc.gridy = 3;
@@ -438,7 +439,7 @@ final class SpeciesOverviewPanel extends JPanel {
         contentPanel.add(SpeciesInfoUiSupport.createTextScrollPane(notesArea, new Color(210, 224, 241), 52), gbc);
 
         return SpeciesInfoUiSupport.createSectionCard(
-            "Species Information",
+            I18n.t("overview.card.speciesInformation"),
             SimpleGenomeHubUi.TITLE_BLUE,
             Color.WHITE,
             new Color(216, 226, 238),
@@ -465,7 +466,7 @@ final class SpeciesOverviewPanel extends JPanel {
         contentPanel.add(createOtherDataContentPanel(), BorderLayout.CENTER);
 
         return SpeciesInfoUiSupport.createSectionCard(
-            "Other Data",
+            I18n.t("overview.card.otherData"),
             SimpleGenomeHubUi.TITLE_BLUE,
             Color.WHITE,
             new Color(216, 226, 238),
@@ -713,15 +714,15 @@ final class SpeciesOverviewPanel extends JPanel {
         currentGeneSetFile = null;
         currentStatisticsView = StatisticsView.GENOME;
         updateStatisticsTabs();
-        speciesNameLabel.setText("No species selected");
+        speciesNameLabel.setText(I18n.t("overview.noSpeciesSelected"));
         versionLabel.setText("-");
         importTimeLabel.setText("-");
         notesArea.setText("");
         notesArea.setEditable(false);
-        statisticsArea.setText("Select a species to view statistics.");
+        statisticsArea.setText(I18n.t("overview.selectSpeciesForStatistics"));
         statisticsArea.setCaretPosition(0);
         rebuildGeneSetTabs(new File[0]);
-        setGeneSetStatusText("Please select a genome");
+        setGeneSetStatusText(I18n.t("overview.message.selectGenome"));
         showOtherDataPrompt();
     }
 
@@ -741,7 +742,7 @@ final class SpeciesOverviewPanel extends JPanel {
 
     private void updateStatisticsText() {
         if (currentSpecies == null) {
-            statisticsArea.setText("Select a species to view statistics.");
+            statisticsArea.setText(I18n.t("overview.selectSpeciesForStatistics"));
             statisticsArea.setCaretPosition(0);
             return;
         }
@@ -751,7 +752,7 @@ final class SpeciesOverviewPanel extends JPanel {
             if (genomeData != null) {
                 statisticsArea.setText(GenomeStatsCalculator.generateStatsReport(genomeData));
             } else {
-                statisticsArea.setText("Statistics not available.\nTry refreshing the species data.");
+                statisticsArea.setText(I18n.t("overview.statisticsNotAvailable"));
             }
         } else {
             String chromosomeText = readChromosomeStatisticsBlock();
@@ -761,12 +762,12 @@ final class SpeciesOverviewPanel extends JPanel {
             if (chromosomeText == null || chromosomeText.isEmpty()) {
                 triggerChromosomeStatisticsReload();
                 if (chromosomeStatsReloadInProgress) {
-                    statisticsArea.setText("Chromosome statistics not found in stat.txt.\nRegenerating chromosome statistics, please wait...");
+                    statisticsArea.setText(I18n.t("overview.chromosomeStatisticsRegenerating"));
                 } else {
                     GenomeData genomeData = resolveGenomeData();
                     chromosomeText = genomeData != null ? formatChromosomeStatistics(genomeData) : "";
                     if (chromosomeText == null || chromosomeText.isEmpty()) {
-                        statisticsArea.setText("Chromosome statistics not available.\nNo chromosome entries were found in stat.txt.");
+                        statisticsArea.setText(I18n.t("overview.chromosomeStatisticsNotAvailable"));
                     } else {
                         statisticsArea.setText(chromosomeText);
                     }
@@ -783,7 +784,7 @@ final class SpeciesOverviewPanel extends JPanel {
         if (currentSpecies == null) {
             currentGeneSetFile = null;
             rebuildGeneSetTabs(new File[0]);
-            setGeneSetStatusText("Please select a genome");
+            setGeneSetStatusText(I18n.t("overview.message.selectGenome"));
             return;
         }
 
@@ -791,7 +792,7 @@ final class SpeciesOverviewPanel extends JPanel {
         if (geneSetFiles.length == 0) {
             currentGeneSetFile = null;
             rebuildGeneSetTabs(geneSetFiles);
-            setGeneSetStatusText("No Gene Set");
+            setGeneSetStatusText(I18n.t("overview.noGeneSet"));
             return;
         }
 
@@ -916,7 +917,7 @@ final class SpeciesOverviewPanel extends JPanel {
 
     private void updateGeneSetEntries() {
         if (currentGeneSetFile == null) {
-            setGeneSetStatusText("No Gene Set");
+            setGeneSetStatusText(I18n.t("overview.noGeneSet"));
             return;
         }
 
@@ -925,7 +926,7 @@ final class SpeciesOverviewPanel extends JPanel {
             Map<String, SetNoteSupport.Note> notes = SetNoteSupport.read(currentGeneSetFile);
             List<GeneSetDisplayEntry> entries = buildGeneSetDisplayEntries(currentGeneSetFile, content, notes);
             if (entries.isEmpty()) {
-                setGeneSetStatusText("This Gene Set is empty");
+                setGeneSetStatusText(I18n.t("overview.message.geneSetEmpty"));
                 return;
             }
 
@@ -937,7 +938,7 @@ final class SpeciesOverviewPanel extends JPanel {
             geneSetList.ensureIndexIsVisible(0);
             geneSetContentCardLayout.show(geneSetContentCardPanel, GENE_SET_LIST_CARD);
         } catch (IOException | IllegalArgumentException e) {
-            setGeneSetStatusText("Failed to read Gene Set file: " + e.getMessage());
+            setGeneSetStatusText(I18n.t("overview.message.geneSetReadFailed", "error", e.getMessage()));
         }
     }
 
@@ -1050,8 +1051,8 @@ final class SpeciesOverviewPanel extends JPanel {
 
     private void showOtherDataPrompt() {
         currentOtherDataPreviewFile = null;
-        otherDataTimeLabel.setText("Time: -");
-        updateOtherDataExpressionSummary("Name: -", "Genes: -", "Total samples: -", "Sample names: -");
+        otherDataTimeLabel.setText(I18n.t("overview.time", "time", "-"));
+        updateOtherDataExpressionSummary(null, null, null, null);
         updateOtherDataFunctionalAnnotationSummary("");
         updateOtherDataGenomeLabels(null, null);
         updateOtherDataLinkList(null);
@@ -1066,7 +1067,7 @@ final class SpeciesOverviewPanel extends JPanel {
         }
 
         currentOtherDataPreviewFile = null;
-        otherDataTimeLabel.setText("Time: -");
+        otherDataTimeLabel.setText(I18n.t("overview.time", "time", "-"));
         updateOtherDataGenomeLabels(null, null);
         updateOtherDataLinkList(null);
         otherDataPreviewCanvas.clearPreview();
@@ -1086,24 +1087,24 @@ final class SpeciesOverviewPanel extends JPanel {
             ExpressionExperimentDisplaySupport.buildOtherDataSummary(currentSpecies, expressionFile);
 
         currentOtherDataPreviewFile = null;
-        otherDataTimeLabel.setText("Time: -");
+        otherDataTimeLabel.setText(I18n.t("overview.time", "time", "-"));
         updateOtherDataGenomeLabels(null, null);
         updateOtherDataLinkList(null);
         otherDataPreviewCanvas.clearPreview();
 
         if (summary == null) {
             updateOtherDataExpressionSummary(
-                "Name: " + expressionFile.getName(),
-                "Genes: N/A",
-                "Total samples: N/A",
-                "Sample names: No matching experiment metadata"
+                expressionFile.getName(),
+                I18n.t("common.notAvailable"),
+                I18n.t("common.notAvailable"),
+                I18n.t("overview.expression.noExperimentMetadata")
             );
         } else {
             updateOtherDataExpressionSummary(
-                "Name: " + safeOtherDataValue(summary.getName()),
-                "Genes: " + safeOtherDataValue(summary.getGenes()),
-                "Total samples: " + safeOtherDataValue(summary.getTotalSamples()),
-                "Sample names: " + safeOtherDataValue(summary.getSampleNames())
+                summary.getName(),
+                summary.getGenes(),
+                summary.getTotalSamples(),
+                summary.getSampleNames()
             );
         }
 
@@ -1117,7 +1118,7 @@ final class SpeciesOverviewPanel extends JPanel {
         }
 
         currentOtherDataPreviewFile = null;
-        otherDataTimeLabel.setText("Time: -");
+        otherDataTimeLabel.setText(I18n.t("overview.time", "time", "-"));
         updateOtherDataGenomeLabels(null, null);
         updateOtherDataLinkList(null);
         otherDataPreviewCanvas.clearPreview();
@@ -1138,7 +1139,7 @@ final class SpeciesOverviewPanel extends JPanel {
         }
 
         currentOtherDataPreviewFile = null;
-        otherDataTimeLabel.setText("Time: -");
+        otherDataTimeLabel.setText(I18n.t("overview.time", "time", "-"));
         updateOtherDataGenomeLabels(null, null);
         updateOtherDataLinkList(null);
         otherDataPreviewCanvas.clearPreview();
@@ -1156,7 +1157,7 @@ final class SpeciesOverviewPanel extends JPanel {
         }
 
         currentOtherDataPreviewFile = AdvancedCircosPreviewExporter.getPreviewFile(resultDir);
-        otherDataTimeLabel.setText("Time: " + formatOtherDataTime(resultDir));
+        otherDataTimeLabel.setText(I18n.t("overview.time", "time", formatOtherDataTime(resultDir)));
         updateOtherDataGenomeLabels(null, null);
         updateOtherDataLinkList(null);
         otherDataCardLayout.show(otherDataCardPanel, OTHER_DATA_PREVIEW_CARD);
@@ -1171,7 +1172,8 @@ final class SpeciesOverviewPanel extends JPanel {
 
         GenomeCompareOtherDataInfo info = readGenomeCompareOtherDataInfo(resultDir);
         currentOtherDataPreviewFile = DualSyntenyPreviewExporter.getPreviewFile(resultDir);
-        otherDataTimeLabel.setText("Time: " + (info != null ? info.runTime : formatOtherDataTime(resultDir)));
+        otherDataTimeLabel.setText(I18n.t("overview.time", "time",
+            info != null ? info.runTime : formatOtherDataTime(resultDir)));
         updateOtherDataGenomeLabels(
             info != null ? info.genome1 : null,
             info != null ? info.genome2 : null
@@ -1189,7 +1191,8 @@ final class SpeciesOverviewPanel extends JPanel {
 
         MultipleSyntenyOtherDataInfo info = readMultipleSyntenyOtherDataInfo(resultDir);
         currentOtherDataPreviewFile = new File(resultDir, "preview.png");
-        otherDataTimeLabel.setText("Time: " + (info != null ? info.runTime : formatOtherDataTime(resultDir)));
+        otherDataTimeLabel.setText(I18n.t("overview.time", "time",
+            info != null ? info.runTime : formatOtherDataTime(resultDir)));
         updateOtherDataGenomeLabels(null, null);
         updateOtherDataLinkList(info != null ? info.linkLines : null);
         otherDataCardLayout.show(otherDataCardPanel, OTHER_DATA_PREVIEW_CARD);
@@ -1202,9 +1205,11 @@ final class SpeciesOverviewPanel extends JPanel {
         boolean showGenome1 = !trimmedGenome1.isEmpty();
         boolean showGenome2 = !trimmedGenome2.isEmpty();
 
-        otherDataGenome1Label.setText(showGenome1 ? "Genome1: " + trimmedGenome1 : "");
+        otherDataGenome1Label.setText(showGenome1
+            ? I18n.t("overview.genome1", "name", trimmedGenome1) : "");
         otherDataGenome1Label.setVisible(showGenome1);
-        otherDataGenome2Label.setText(showGenome2 ? "Genome2: " + trimmedGenome2 : "");
+        otherDataGenome2Label.setText(showGenome2
+            ? I18n.t("overview.genome2", "name", trimmedGenome2) : "");
         otherDataGenome2Label.setVisible(showGenome2);
         otherDataCardPanel.revalidate();
         otherDataCardPanel.repaint();
@@ -1212,10 +1217,14 @@ final class SpeciesOverviewPanel extends JPanel {
 
     private void updateOtherDataExpressionSummary(String name, String genes,
                                                   String totalSamples, String sampleNames) {
-        otherDataExpressionNameLabel.setText(safeOtherDataValue(name));
-        otherDataExpressionGenesLabel.setText(safeOtherDataValue(genes));
-        otherDataExpressionSamplesLabel.setText(safeOtherDataValue(totalSamples));
-        otherDataExpressionSampleNamesLabel.setText(safeOtherDataValue(sampleNames));
+        otherDataExpressionNameLabel.setText(
+            I18n.t("overview.expression.name", "value", safeOtherDataValue(name)));
+        otherDataExpressionGenesLabel.setText(
+            I18n.t("overview.expression.genes", "value", safeOtherDataValue(genes)));
+        otherDataExpressionSamplesLabel.setText(
+            I18n.t("overview.expression.totalSamples", "value", safeOtherDataValue(totalSamples)));
+        otherDataExpressionSampleNamesLabel.setText(
+            I18n.t("overview.expression.sampleNames", "value", safeOtherDataValue(sampleNames)));
 
         otherDataExpressionNameLabel.setToolTipText(otherDataExpressionNameLabel.getText());
         otherDataExpressionGenesLabel.setToolTipText(otherDataExpressionGenesLabel.getText());
@@ -1274,19 +1283,19 @@ final class SpeciesOverviewPanel extends JPanel {
             return;
         }
         if (!currentOtherDataPreviewFile.isFile()) {
-            otherDataPreviewCanvas.setMessage("Preview image not available.");
+            otherDataPreviewCanvas.setMessage(I18n.t("overview.message.previewUnavailable"));
             return;
         }
 
         try {
             BufferedImage image = ImageIO.read(currentOtherDataPreviewFile);
             if (image == null) {
-                otherDataPreviewCanvas.setMessage("Preview image not available.");
+                otherDataPreviewCanvas.setMessage(I18n.t("overview.message.previewUnavailable"));
                 return;
             }
             otherDataPreviewCanvas.setImage(image);
         } catch (IOException ex) {
-            otherDataPreviewCanvas.setMessage("Failed to load preview image.");
+            otherDataPreviewCanvas.setMessage(I18n.t("overview.message.previewLoadFailed"));
         }
     }
 
@@ -1917,7 +1926,7 @@ final class SpeciesOverviewPanel extends JPanel {
                         currentSpecies.setGenomeData(genomeData);
                     }
                 } catch (Exception e) {
-                    statisticsArea.setText("Failed to regenerate chromosome statistics.\n" + e.getMessage());
+                    statisticsArea.setText(I18n.t("overview.chromosomeRegenerateFailed", "error", e.getMessage()));
                     statisticsArea.setCaretPosition(0);
                     return;
                 }

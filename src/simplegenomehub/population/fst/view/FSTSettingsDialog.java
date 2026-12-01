@@ -3,11 +3,35 @@ package simplegenomehub.population.fst.view;
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
 import java.awt.*;
+import simplegenomehub.i18n.I18n;
 
 /**
  * FST设置对话框
  */
 public class FSTSettingsDialog extends JDialog {
+    /**
+     * 颜色行的稳定标识：显示文本随语言变化，控件分派只依赖这个枚举，不再比较标签文本。
+     */
+    private enum ColorSlot {
+        FIRST("dialog.fstSettings.color.first"),
+        SECOND("dialog.fstSettings.color.second"),
+        TOP("dialog.fstSettings.color.top"),
+        INTRON("dialog.fstSettings.color.intron"),
+        FORWARD_EXON("dialog.fstSettings.color.forwardExon"),
+        REVERSE_EXON("dialog.fstSettings.color.reverseExon");
+
+        private final String labelKey;
+
+        ColorSlot(String labelKey) {
+            this.labelKey = labelKey;
+        }
+
+        /** 当前语言下的行标签（不含结尾的冒号）。 */
+        String label() {
+            return I18n.t(labelKey);
+        }
+    }
+
     private Color firstColor;
     private Color secondColor;
     private Color topColor;
@@ -28,7 +52,7 @@ public class FSTSettingsDialog extends JDialog {
     private boolean settingsChanged = false;
     
     public FSTSettingsDialog(JFrame parent) {
-        super(parent, "Settings", true);
+        super(parent, I18n.t("dialog.fstSettings.title"), true);
         
         // 初始化默认颜色
         firstColor = simplegenomehub.population.fst.FstUiStyle.SERIES_FIRST;  // 蓝（跟随 SimpleGenomeHub 主色）
@@ -69,22 +93,22 @@ public class FSTSettingsDialog extends JDialog {
         mainPanel.add(Box.createVerticalStrut(10));
         
         // Size栏（空）
-        JPanel sizePanel = createEmptyPanel("Size");
+        JPanel sizePanel = createEmptyPanel(I18n.t("dialog.fstSettings.section.size"));
         mainPanel.add(sizePanel);
         mainPanel.add(Box.createVerticalStrut(10));
         
         // Window栏（空）
-        JPanel windowPanel = createEmptyPanel("Window");
+        JPanel windowPanel = createEmptyPanel(I18n.t("dialog.fstSettings.section.window"));
         mainPanel.add(windowPanel);
         mainPanel.add(Box.createVerticalStrut(10));
         
         // Show栏（空）
-        JPanel showPanel = createEmptyPanel("Show");
+        JPanel showPanel = createEmptyPanel(I18n.t("dialog.fstSettings.section.show"));
         mainPanel.add(showPanel);
         mainPanel.add(Box.createVerticalStrut(10));
         
         // Genome栏（空）
-        JPanel genomePanel = createEmptyPanel("Genome");
+        JPanel genomePanel = createEmptyPanel(I18n.t("dialog.fstSettings.section.genome"));
         mainPanel.add(genomePanel);
         
         // 添加滚动面板
@@ -94,12 +118,12 @@ public class FSTSettingsDialog extends JDialog {
         
         // 添加按钮面板
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton okButton = new JButton("OK");
+        JButton okButton = new JButton(I18n.t("common.ok"));
         okButton.addActionListener(e -> {
             settingsChanged = true;
             dispose();
         });
-        JButton cancelButton = new JButton("Cancel");
+        JButton cancelButton = new JButton(I18n.t("common.cancel"));
         cancelButton.addActionListener(e -> dispose());
         buttonPanel.add(okButton);
         buttonPanel.add(cancelButton);
@@ -111,23 +135,23 @@ public class FSTSettingsDialog extends JDialog {
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBorder(BorderFactory.createTitledBorder(
             BorderFactory.createEtchedBorder(),
-            "Color",
+            I18n.t("dialog.fstSettings.section.color"),
             TitledBorder.LEFT,
             TitledBorder.TOP
         ));
         
         // First Color
-        JPanel firstPanel = createColorRow("First Color", firstColor, c -> firstColor = c);
+        JPanel firstPanel = createColorRow(ColorSlot.FIRST, firstColor, c -> firstColor = c);
         panel.add(firstPanel);
         panel.add(Box.createVerticalStrut(5));
         
         // Second Color
-        JPanel secondPanel = createColorRow("Second Color", secondColor, c -> secondColor = c);
+        JPanel secondPanel = createColorRow(ColorSlot.SECOND, secondColor, c -> secondColor = c);
         panel.add(secondPanel);
         panel.add(Box.createVerticalStrut(5));
         
         // Top Color
-        JPanel topPanel = createColorRow("Top Color", topColor, c -> topColor = c);
+        JPanel topPanel = createColorRow(ColorSlot.TOP, topColor, c -> topColor = c);
         panel.add(topPanel);
         
         return panel;
@@ -138,31 +162,32 @@ public class FSTSettingsDialog extends JDialog {
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBorder(BorderFactory.createTitledBorder(
             BorderFactory.createEtchedBorder(),
-            "Gene Color",
+            I18n.t("dialog.fstSettings.section.geneColor"),
             TitledBorder.LEFT,
             TitledBorder.TOP
         ));
         
         // Intron Color
-        JPanel intronPanel = createColorRow("Intron Color", intronColor, c -> intronColor = c);
+        JPanel intronPanel = createColorRow(ColorSlot.INTRON, intronColor, c -> intronColor = c);
         panel.add(intronPanel);
         panel.add(Box.createVerticalStrut(5));
         
         // Forward Exon Color
-        JPanel forwardPanel = createColorRow("Forward Exon Color", forwardExonColor, c -> forwardExonColor = c);
+        JPanel forwardPanel = createColorRow(ColorSlot.FORWARD_EXON, forwardExonColor, c -> forwardExonColor = c);
         panel.add(forwardPanel);
         panel.add(Box.createVerticalStrut(5));
         
         // Reverse Exon Color
-        JPanel reversePanel = createColorRow("Reverse Exon Color", reverseExonColor, c -> reverseExonColor = c);
+        JPanel reversePanel = createColorRow(ColorSlot.REVERSE_EXON, reverseExonColor, c -> reverseExonColor = c);
         panel.add(reversePanel);
         
         return panel;
     }
     
-    private JPanel createColorRow(String label, Color initialColor, java.util.function.Consumer<Color> colorSetter) {
+    private JPanel createColorRow(ColorSlot slot, Color initialColor, java.util.function.Consumer<Color> colorSetter) {
         JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        row.add(new JLabel(label + ":"));
+        String label = slot.label();
+        row.add(new JLabel(I18n.t("dialog.fstSettings.color.label", "name", label)));
         
         JButton colorButton = new JButton();
         colorButton.setPreferredSize(new Dimension(30, 30));  // 正方形
@@ -173,25 +198,36 @@ public class FSTSettingsDialog extends JDialog {
         colorButton.setBorderPainted(true);
         
         colorButton.addActionListener(e -> {
-            Color newColor = JColorChooser.showDialog(this, "Choose " + label, initialColor);
+            Color newColor = JColorChooser.showDialog(this,
+                I18n.t("dialog.fstSettings.color.chooserTitle", "name", label), initialColor);
             if (newColor != null) {
                 colorSetter.accept(newColor);
                 colorButton.setBackground(newColor);
             }
         });
         
-        if (label.equals("First Color")) {
-            firstColorButton = colorButton;
-        } else if (label.equals("Second Color")) {
-            secondColorButton = colorButton;
-        } else if (label.equals("Top Color")) {
-            topColorButton = colorButton;
-        } else if (label.equals("Intron Color")) {
-            intronColorButton = colorButton;
-        } else if (label.equals("Forward Exon Color")) {
-            forwardExonColorButton = colorButton;
-        } else if (label.equals("Reverse Exon Color")) {
-            reverseExonColorButton = colorButton;
+        // 按稳定的配置键（枚举）分派，而不是比较（可能已被翻译的）标签文本
+        switch (slot) {
+            case FIRST:
+                firstColorButton = colorButton;
+                break;
+            case SECOND:
+                secondColorButton = colorButton;
+                break;
+            case TOP:
+                topColorButton = colorButton;
+                break;
+            case INTRON:
+                intronColorButton = colorButton;
+                break;
+            case FORWARD_EXON:
+                forwardExonColorButton = colorButton;
+                break;
+            case REVERSE_EXON:
+                reverseExonColorButton = colorButton;
+                break;
+            default:
+                break;
         }
         
         row.add(colorButton);
@@ -287,18 +323,20 @@ public class FSTSettingsDialog extends JDialog {
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setBorder(BorderFactory.createTitledBorder(
             BorderFactory.createEtchedBorder(),
-            "Lucky Color",
+            I18n.t("dialog.fstSettings.section.luckyColor"),
             TitledBorder.LEFT,
             TitledBorder.TOP
         ));
         
         // PI Color
-        JPanel piColorSection = createColorSectionWithSwatches("PI Color", getPIColorSwatchesPrivate());
+        JPanel piColorSection = createColorSectionWithSwatches(I18n.t("dialog.fstSettings.color.pi"),
+            getPIColorSwatchesPrivate());
         panel.add(piColorSection);
         panel.add(Box.createVerticalStrut(10));
         
         // TajimaD Color
-        JPanel tajimaDColorSection = createColorSectionWithSwatches("TajimaD Color", getTajimaDColorSwatchesPrivate());
+        JPanel tajimaDColorSection = createColorSectionWithSwatches(I18n.t("dialog.fstSettings.color.tajimaD"),
+            getTajimaDColorSwatchesPrivate());
         panel.add(tajimaDColorSection);
         
         return panel;
@@ -310,7 +348,7 @@ public class FSTSettingsDialog extends JDialog {
         section.setLayout(new BoxLayout(section, BoxLayout.Y_AXIS));
         
         // 标签
-        JLabel labelComponent = new JLabel(label + ":");
+        JLabel labelComponent = new JLabel(I18n.t("dialog.fstSettings.color.label", "name", label));
         section.add(labelComponent);
         section.add(Box.createVerticalStrut(5));
         

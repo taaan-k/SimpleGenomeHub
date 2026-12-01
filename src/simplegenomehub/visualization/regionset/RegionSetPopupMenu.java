@@ -1,5 +1,6 @@
 package simplegenomehub.visualization.regionset;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.util.fileio.RegionSetSupport;
 
 import javax.swing.JMenu;
@@ -24,22 +25,22 @@ public final class RegionSetPopupMenu {
         JPopupMenu menu = new JPopupMenu();
 
         if (context == null || !context.isAvailable()) {
-            JMenuItem addItem = new JMenuItem("Add to Region Set");
+            JMenuItem addItem = new JMenuItem(I18n.t("dialog.regionSetMenu.menu.addToRegionSet"));
             addItem.setEnabled(false);
-            addItem.setToolTipText("No genome unit is associated with this visualization.");
-            JMenuItem createItem = new JMenuItem("Create Region Set...");
+            addItem.setToolTipText(I18n.t("dialog.regionSetMenu.tip.noGenomeUnit"));
+            JMenuItem createItem = new JMenuItem(I18n.t("dialog.regionSetMenu.menu.createRegionSet"));
             createItem.setEnabled(false);
-            createItem.setToolTipText("No genome unit is associated with this visualization.");
+            createItem.setToolTipText(I18n.t("dialog.regionSetMenu.tip.noGenomeUnit"));
             menu.add(addItem);
             menu.add(createItem);
             menu.show(invoker, x, y);
             return;
         }
 
-        JMenu addMenu = new JMenu("Add to Region Set");
+        JMenu addMenu = new JMenu(I18n.t("dialog.regionSetMenu.menu.addToRegionSet"));
         List<File> regionSets = RegionSetActions.listRegionSets(context);
         if (regionSets.isEmpty()) {
-            JMenuItem none = new JMenuItem("(No Region Sets)");
+            JMenuItem none = new JMenuItem(I18n.t("dialog.regionSetMenu.menu.noRegionSets"));
             none.setEnabled(false);
             addMenu.add(none);
         } else {
@@ -51,7 +52,7 @@ public final class RegionSetPopupMenu {
         }
         menu.add(addMenu);
 
-        JMenuItem createItem = new JMenuItem("Create Region Set...");
+        JMenuItem createItem = new JMenuItem(I18n.t("dialog.regionSetMenu.menu.createRegionSet"));
         createItem.addActionListener(e -> createRegionSet(invoker, context, interval));
         menu.add(createItem);
 
@@ -64,7 +65,7 @@ public final class RegionSetPopupMenu {
             return;
         }
         RegionSetActions.Result result = RegionSetActions.addToRegionSet(context, regionSetFile, interval);
-        showResult(parent, result, "Add to Region Set");
+        showResult(parent, result, I18n.t("dialog.regionSetMenu.dialogTitle.addToRegionSet"));
     }
 
     private static void createRegionSet(Component parent, RegionSetContext context, GenomicInterval interval) {
@@ -83,12 +84,12 @@ public final class RegionSetPopupMenu {
             if (result.getStatus() == RegionSetActions.Status.INVALID_NAME
                 || result.getStatus() == RegionSetActions.Status.NAME_CONFLICT) {
                 JOptionPane.showMessageDialog(parent, result.getMessage(),
-                    "Create Region Set", JOptionPane.WARNING_MESSAGE);
+                    I18n.t("dialog.regionSetMenu.dialogTitle.createRegionSet"), JOptionPane.WARNING_MESSAGE);
                 suggestedName = name;
                 continue;
             }
 
-            showResult(parent, result, "Create Region Set");
+            showResult(parent, result, I18n.t("dialog.regionSetMenu.dialogTitle.createRegionSet"));
             return;
         }
     }
@@ -96,10 +97,11 @@ public final class RegionSetPopupMenu {
     private static String promptForName(Component parent, String initialValue) {
         JTextField nameField = new JTextField(initialValue == null ? "" : initialValue, 26);
         nameField.selectAll();
-        Object[] message = {"Region Set Name:", nameField};
-        Object[] options = {"Create", "Cancel"};
+        Object[] message = {I18n.t("dialog.regionSetMenu.label.name"), nameField};
+        Object[] options = {I18n.t("dialog.regionSetMenu.button.create"), I18n.t("common.cancel")};
 
-        int choice = JOptionPane.showOptionDialog(parent, message, "Create Region Set",
+        int choice = JOptionPane.showOptionDialog(parent, message,
+            I18n.t("dialog.regionSetMenu.dialogTitle.createRegionSet"),
             JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE, null, options, options[0]);
         if (choice != 0) {
             return null;
@@ -113,13 +115,15 @@ public final class RegionSetPopupMenu {
             return true;
         }
 
-        StringBuilder builder = new StringBuilder("The selected region may not match the genome:\n\n");
+        StringBuilder warningList = new StringBuilder();
         for (String warning : warnings) {
-            builder.append("- ").append(warning).append('\n');
+            warningList.append("- ").append(warning).append('\n');
         }
-        builder.append("\nUse it anyway?");
+        String message = I18n.t("dialog.regionSetMenu.message.regionMismatch",
+            "warnings", warningList.toString());
 
-        int choice = JOptionPane.showConfirmDialog(parent, builder.toString(), "Region Check",
+        int choice = JOptionPane.showConfirmDialog(parent, message,
+            I18n.t("dialog.regionSetMenu.dialogTitle.regionCheck"),
             JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
         return choice == JOptionPane.YES_OPTION;
     }

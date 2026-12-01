@@ -1,5 +1,7 @@
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
+
 import javax.swing.*;
 import java.awt.*;
 
@@ -19,15 +21,15 @@ final class SpeciesActionsPanel extends JPanel {
 
     SpeciesActionsPanel() {
         Dimension buttonSize = new Dimension(162, 30);
-        fileOperationsButton = createMenuButton("File Operations", buttonSize);
-        sequenceLookupButton = createMenuButton("Sequence Tools", buttonSize);
-        expressionDataButton = createMenuButton("Gene Expression", buttonSize);
-        functionAnnotationButton = createMenuButton("Function Annotation", buttonSize);
-        geneSetButton = createMenuButton("Gene Set", buttonSize);
-        geneViewerButton = createMenuButton("Gene Info.", buttonSize);
-        genomeAnalysisButton = createMenuButton("Genome Analysis", buttonSize);
-        blastAnalysisButton = SimpleGenomeHubUi.createSoftButton("BLAST Analysis", buttonSize);
-        populationAnalysisButton = createMenuButton("Population Analysis", buttonSize);
+        fileOperationsButton = createMenuButton(I18n.t("speciesInfo.actions.fileOperations"), buttonSize);
+        sequenceLookupButton = createMenuButton(I18n.t("speciesInfo.actions.sequenceTools"), buttonSize);
+        expressionDataButton = createMenuButton(I18n.t("speciesInfo.actions.geneExpression"), buttonSize);
+        functionAnnotationButton = createMenuButton(I18n.t("speciesInfo.actions.functionAnnotation"), buttonSize);
+        geneSetButton = createMenuButton(I18n.t("speciesInfo.actions.geneSet"), buttonSize);
+        geneViewerButton = createMenuButton(I18n.t("speciesInfo.actions.geneInfo"), buttonSize);
+        genomeAnalysisButton = createMenuButton(I18n.t("speciesInfo.actions.genomeAnalysis"), buttonSize);
+        blastAnalysisButton = SimpleGenomeHubUi.createSoftButton(I18n.t("speciesInfo.actions.blastAnalysis"), buttonSize);
+        populationAnalysisButton = createMenuButton(I18n.t("speciesInfo.actions.populationAnalysis"), buttonSize);
 
         setupLayout();
     }
@@ -41,7 +43,7 @@ final class SpeciesActionsPanel extends JPanel {
         setLayout(new BorderLayout(0, 10));
 
         Color titleColor = new Color(79, 122, 68);
-        JLabel titleLabel = new JLabel("File Operations & Functional Analysis");
+        JLabel titleLabel = new JLabel(I18n.t("speciesInfo.actions.title"));
         titleLabel.setForeground(titleColor);
         titleLabel.setFont(SimpleGenomeHubStyle.FONT_SANS_BOLD_18);
 

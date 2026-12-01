@@ -4,6 +4,7 @@
  */
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.*;
 import simplegenomehub.model.GeneAnnotationData.AnnotationType;
 
@@ -39,7 +40,7 @@ public class AnnotationTypeSelectionDialog extends JDialog {
      * Constructor
      */
     public AnnotationTypeSelectionDialog(Window parent, SpeciesInfo species) {
-        super(parent, "Select Annotation Type - " + species.getSpeciesName(), ModalityType.MODELESS);
+        super(parent, I18n.t("dialog.annotationType.title", "name", species.getSpeciesName()), ModalityType.MODELESS);
         this.targetSpecies = species;
         this.annotationData = FunctionalAnnotationSummarySupport.ensureAnnotationMetadataLoaded(species);
         
@@ -65,10 +66,10 @@ public class AnnotationTypeSelectionDialog extends JDialog {
         summaryArea.setFont(SimpleGenomeHubStyle.FONT_MONOSPACED_PLAIN_12);
         summaryArea.setBackground(new Color(248, 248, 248));
         
-        viewAllButton = new JButton("View All Types Mixed");
-        viewAllButton.setToolTipText("Open annotation management with all types displayed together");
+        viewAllButton = new JButton(I18n.t("dialog.annotationType.button.viewAll"));
+        viewAllButton.setToolTipText(I18n.t("dialog.annotationType.tip.viewAll"));
         
-        cancelButton = new JButton("Cancel");
+        cancelButton = new JButton(I18n.t("common.cancel"));
     }
     
     /**
@@ -78,9 +79,7 @@ public class AnnotationTypeSelectionDialog extends JDialog {
         setLayout(new BorderLayout(10, 10));
         
         // Top: Instructions
-        JLabel instructionLabel = new JLabel(
-            "<html><b>Functional Annotation Type Selection</b><br>" + 
-            "Choose a specific annotation type to view and manage, or view all types together.</html>");
+        JLabel instructionLabel = new JLabel(I18n.t("dialog.annotationType.header.instructions"));
         instructionLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 5, 10));
         add(instructionLabel, BorderLayout.NORTH);
         
@@ -90,7 +89,7 @@ public class AnnotationTypeSelectionDialog extends JDialog {
         
         // Left: Type selection buttons
         JPanel leftPanel = new JPanel(new BorderLayout());
-        leftPanel.setBorder(new TitledBorder("Available Annotation Types"));
+        leftPanel.setBorder(new TitledBorder(I18n.t("dialog.annotationType.section.availableTypes")));
         
         createTypeSelectionButtons();
         
@@ -102,7 +101,7 @@ public class AnnotationTypeSelectionDialog extends JDialog {
         
         // Right: Summary information
         JPanel rightPanel = new JPanel(new BorderLayout());
-        rightPanel.setBorder(new TitledBorder("Summary Information"));
+        rightPanel.setBorder(new TitledBorder(I18n.t("dialog.annotationType.section.summary")));
         
         JScrollPane summaryScrollPane = new JScrollPane(summaryArea);
         rightPanel.add(summaryScrollPane, BorderLayout.CENTER);
@@ -130,8 +129,7 @@ public class AnnotationTypeSelectionDialog extends JDialog {
         java.util.Set<AnnotationType> availableTypes = targetSpecies.getAvailableAnnotationTypes();
         
         if (availableTypes.isEmpty()) {
-            JLabel noAnnotationsLabel = new JLabel("<html><i>No functional annotations imported yet.<br>" +
-                "Use 'Import Annotations' to add data.</i></html>");
+            JLabel noAnnotationsLabel = new JLabel(I18n.t("dialog.annotationType.message.noAnnotations"));
             noAnnotationsLabel.setHorizontalAlignment(SwingConstants.CENTER);
             noAnnotationsLabel.setForeground(Color.GRAY);
             typeButtonPanel.add(noAnnotationsLabel);
@@ -163,12 +161,10 @@ public class AnnotationTypeSelectionDialog extends JDialog {
      */
     private JButton createTypeButton(AnnotationType type, int count) {
         // Create button with detailed information
-        String buttonText = String.format(
-            "<html><b>%s</b> (%d annotations)<br><i>%s</i></html>",
-            type.getShortName(),
-            count,
-            type.getDescription()
-        );
+        String buttonText = I18n.t("dialog.annotationType.button.type",
+            "name", type.getShortName(),
+            "count", count,
+            "description", type.getDescription());
         
         JButton button = new JButton(buttonText);
         button.setHorizontalAlignment(SwingConstants.LEFT);

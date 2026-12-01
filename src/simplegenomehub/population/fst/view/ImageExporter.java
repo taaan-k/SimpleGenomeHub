@@ -18,6 +18,8 @@ import de.erichseifert.vectorgraphics2d.VectorGraphics2D;
 import de.erichseifert.vectorgraphics2d.VectorHints;
 import de.erichseifert.vectorgraphics2d.util.PageSize;
 
+import simplegenomehub.i18n.I18n;
+
 /**
  * 可视化区域导出：PNG / SVG / PDF。
  * <p>
@@ -54,7 +56,7 @@ public class ImageExporter {
      */
     public static void exportFigure(FigureRenderer renderer, int width, int height,
                                     Format format, File outFile) throws IOException {
-        if (renderer == null) throw new IOException("Nothing to export.");
+        if (renderer == null) throw new IOException(I18n.t("dialog.fstExport.error.nothingToExport"));
         int w = Math.max(1, width);
         int h = Math.max(1, height);
 
@@ -95,7 +97,7 @@ public class ImageExporter {
      */
     public static void export(Component component, Format format, File outFile) throws IOException {
         if (component == null) {
-            throw new IOException("No component to export.");
+            throw new IOException(I18n.t("dialog.fstExport.error.noComponent"));
         }
         int width = Math.max(1, component.getWidth());
         int height = Math.max(1, component.getHeight());

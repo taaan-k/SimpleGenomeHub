@@ -25,7 +25,6 @@ public final class FSTChartStyle {
     public static final Stroke STROKE_LINE = new BasicStroke(1.5f);
     public static final Stroke STROKE_THIN = new BasicStroke(1f);
     public static final Stroke STROKE_HOVER = new BasicStroke(2f);
-    public static final Stroke STROKE_SELECTED = new BasicStroke(3f);
 
     public static final Stroke STROKE_DASH = new BasicStroke(
             1f, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER,

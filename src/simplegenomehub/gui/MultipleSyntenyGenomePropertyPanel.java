@@ -1,5 +1,6 @@
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.util.MultipleSynteny.MultipleSyntenyAnchorMode;
 import simplegenomehub.util.MultipleSynteny.MultipleSyntenyGenomeModel;
 
@@ -65,7 +66,8 @@ public class MultipleSyntenyGenomePropertyPanel extends JPanel {
 
     private void initializeGui() {
         setLayout(new BorderLayout());
-        setBorder(BorderFactory.createTitledBorder("Genome Properties"));
+        setBorder(BorderFactory.createTitledBorder(
+            I18n.t("dialog.multipleSyntenyProperty.section.genomeProperties")));
         setOpaque(false);
         setAlignmentX(Component.LEFT_ALIGNMENT);
         setMaximumSize(new Dimension(Integer.MAX_VALUE, 680));
@@ -82,7 +84,7 @@ public class MultipleSyntenyGenomePropertyPanel extends JPanel {
         gbc.weightx = 1.0;
         gbc.insets = new Insets(0, 0, 6, 0);
 
-        content.add(createSectionLabel("Name"), gbc);
+        content.add(createSectionLabel(I18n.t("dialog.multipleSyntenyProperty.label.name")), gbc);
 
         gbc.gridy++;
         nameField = new JTextField();
@@ -91,7 +93,7 @@ public class MultipleSyntenyGenomePropertyPanel extends JPanel {
 
         gbc.gridy++;
         gbc.insets = new Insets(12, 0, 6, 0);
-        content.add(createSectionLabel("Chromosome"), gbc);
+        content.add(createSectionLabel(I18n.t("dialog.multipleSyntenyProperty.label.chromosome")), gbc);
 
         gbc.gridy++;
         gbc.insets = new Insets(0, 0, 6, 0);
@@ -110,7 +112,7 @@ public class MultipleSyntenyGenomePropertyPanel extends JPanel {
         if (highlightsPanel != null) {
             gbc.gridy++;
             gbc.insets = new Insets(16, 0, 6, 0);
-            content.add(createSectionLabel("Highlights"), gbc);
+            content.add(createSectionLabel(I18n.t("dialog.multipleSyntenyProperty.label.highlights")), gbc);
 
             gbc.gridy++;
             gbc.insets = new Insets(0, 0, 0, 0);
@@ -124,14 +126,15 @@ public class MultipleSyntenyGenomePropertyPanel extends JPanel {
 
         gbc.gridy++;
         gbc.insets = new Insets(10, 0, 0, 0);
-        emptyHintLabel = new JLabel("Select a genome bar in the layout workspace to edit it.");
+        emptyHintLabel = new JLabel(I18n.t("dialog.multipleSyntenyProperty.label.emptyHint"));
         emptyHintLabel.setFont(SimpleGenomeHubStyle.italic(emptyHintLabel.getFont(), 11f));
         emptyHintLabel.setForeground(new Color(118, 128, 142));
         content.add(emptyHintLabel, gbc);
 
         gbc.gridy++;
         gbc.insets = new Insets(16, 0, 0, 0);
-        layoutControlsSection = new CollapsibleSectionPanel("Layout Controls", false);
+        layoutControlsSection = new CollapsibleSectionPanel(
+            I18n.t("dialog.multipleSyntenyProperty.section.layoutControls"), false);
         layoutControlsSection.setContent(createLayoutControlsPanel());
         content.add(layoutControlsSection, gbc);
 
@@ -149,9 +152,12 @@ public class MultipleSyntenyGenomePropertyPanel extends JPanel {
         JPanel panel = new JPanel(new GridLayout(1, 3, 8, 0));
         panel.setOpaque(false);
 
-        leftAnchorButton = createAnchorButton("L", MultipleSyntenyAnchorMode.LEFT);
-        centerAnchorButton = createAnchorButton("C", MultipleSyntenyAnchorMode.CENTER);
-        rightAnchorButton = createAnchorButton("R", MultipleSyntenyAnchorMode.RIGHT);
+        leftAnchorButton = createAnchorButton(
+            I18n.t("dialog.multipleSyntenyProperty.button.anchorLeft"), MultipleSyntenyAnchorMode.LEFT);
+        centerAnchorButton = createAnchorButton(
+            I18n.t("dialog.multipleSyntenyProperty.button.anchorCenter"), MultipleSyntenyAnchorMode.CENTER);
+        rightAnchorButton = createAnchorButton(
+            I18n.t("dialog.multipleSyntenyProperty.button.anchorRight"), MultipleSyntenyAnchorMode.RIGHT);
 
         ButtonGroup group = new ButtonGroup();
         group.add(leftAnchorButton);
@@ -176,14 +182,14 @@ public class MultipleSyntenyGenomePropertyPanel extends JPanel {
         gbc.weightx = 1.0;
         gbc.insets = new Insets(0, 0, 6, 0);
 
-        panel.add(createSectionLabel("Center Select"), gbc);
+        panel.add(createSectionLabel(I18n.t("dialog.multipleSyntenyProperty.label.centerSelect")), gbc);
 
         gbc.gridy++;
         panel.add(createAnchorSelector(), gbc);
 
         gbc.gridy++;
         gbc.insets = new Insets(12, 0, 6, 0);
-        panel.add(createSectionLabel("Position"), gbc);
+        panel.add(createSectionLabel(I18n.t("dialog.multipleSyntenyProperty.label.position")), gbc);
 
         gbc.gridy++;
         gbc.insets = new Insets(0, 0, 6, 0);
@@ -191,7 +197,7 @@ public class MultipleSyntenyGenomePropertyPanel extends JPanel {
 
         gbc.gridy++;
         gbc.insets = new Insets(12, 0, 6, 0);
-        panel.add(createSectionLabel("Rotation"), gbc);
+        panel.add(createSectionLabel(I18n.t("dialog.multipleSyntenyProperty.label.rotation")), gbc);
 
         gbc.gridy++;
         gbc.insets = new Insets(0, 0, 0, 0);

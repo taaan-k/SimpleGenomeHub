@@ -7,6 +7,8 @@ package simplegenomehub.gui;
 import simplegenomehub.model.*;
 import simplegenomehub.model.GeneAnnotationData.AnnotationType;
 import simplegenomehub.model.GeneAnnotationData.GeneAnnotation;
+import simplegenomehub.util.fileio.GeneSetSupport;
+import simplegenomehub.i18n.I18n;
 
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
@@ -20,6 +22,8 @@ import javax.swing.SortOrder;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
@@ -48,12 +52,21 @@ public class AnnotationDataPanel extends JDialog {
     private JTable annotationTable;
     private MetadataDrivenTableModel tableModel;
     private MixedAnnotationTableModel mixedTableModel;
+    private JLabel instructionLabel;
+    private JLabel typeFilterLabel;
     private JComboBox<AnnotationType> typeFilterCombo;
-    private JTextField geneFilterField;
-    private JTextArea batchGeneIdArea;
-    private JButton batchFilterButton;
-    private JCheckBox batchPartialMatchCheckbox;
+    private JTextArea geneIdArea;
+    private JCheckBox partialMatchCheckbox;
+    private JButton showButton;
     private JButton clearFiltersButton;
+    private JComboBox<String> geneSetCombo;
+    private List<File> geneSetFiles = Collections.emptyList();
+    private boolean adjustingGeneSetSelection = false;
+    private boolean suppressFilterEvents = false;
+    private GeneSetImportSupport.AnnotationIndex annotationIndexCache;
+    private Set<String> appliedGeneIds = Collections.emptySet();
+    private boolean appliedPartialMatch = false;
+    private List<GeneAnnotation> allAnnotationsCache;
     private boolean isTypeSpecificView = false;
     private AnnotationType specificType = null;
     private JTextArea detailsArea;
@@ -65,6 +78,7 @@ public class AnnotationDataPanel extends JDialog {
     private JButton refreshButton;
     private JButton importMoreButton;
     private JLabel statusLabel;
+    private JSplitPane splitPane;
     
     private static final String[] MIXED_VIEW_COLUMNS = {
         "Gene ID", "Type", "Annotation ID", "Term", "Description"
@@ -74,7 +88,8 @@ public class AnnotationDataPanel extends JDialog {
      * Constructor
      */
     public AnnotationDataPanel(Window parent, SpeciesInfo species) {
-        super(parent, "Annotation Data Management - " + species.getSpeciesName(), ModalityType.MODELESS);
+        super(parent, I18n.t("dialog.annotationData.windowTitle", "name", species.getSpeciesName()),
+                ModalityType.MODELESS);
         this.targetSpecies = species;
         this.annotationData = species.getFunctionalAnnotations();
         
@@ -85,6 +100,12 @@ public class AnnotationDataPanel extends JDialog {
         
         setSize(900, 600);
         setLocationRelativeTo(parent);
+        // Keep the details pane visible after the taller filter block is laid out.
+        SwingUtilities.invokeLater(() -> {
+            if (splitPane != null) {
+                splitPane.setDividerLocation(0.65);
+            }
+        });
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
     }
     
@@ -96,14 +117,19 @@ public class AnnotationDataPanel extends JDialog {
             this.isTypeSpecificView = true;
             this.specificType = type;
             
-            typeFilterCombo.setSelectedItem(type);
+            suppressFilterEvents = true;
+            try {
+                typeFilterCombo.setSelectedItem(type);
+            } finally {
+                suppressFilterEvents = false;
+            }
             
             // Refresh data immediately with the correct type context
             refreshData();
             
             // Update window title to reflect the filter
-            setTitle("Annotation Data Management - " + targetSpecies.getSpeciesName() + 
-                    " [" + type.getShortName() + " Only]");
+            setTitle(I18n.t("dialog.annotationData.windowTitleFiltered",
+                    "name", targetSpecies.getSpeciesName(), "type", type.getShortName()));
             
             // Simplify interface for single type view
             simplifyInterfaceForSingleType();
@@ -115,27 +141,16 @@ public class AnnotationDataPanel extends JDialog {
      */
     private void simplifyInterfaceForSingleType() {
         if (isTypeSpecificView && specificType != null) {
-            // Hide type filter since we're viewing only one type
+            // Hide only the type controls; Show stays because it applies the gene ID list.
+            typeFilterLabel.setVisible(false);
             typeFilterCombo.setVisible(false);
-            Component typeLabel = findComponentWithText("Annotation Type:");
-            if (typeLabel != null) {
-                typeLabel.setVisible(false);
-            }
-            
-            // Hide "Show All Types" button since user came from type selection
-            Component showAllButton = findComponentWithText("Show All Types");
-            if (showAllButton != null) {
-                showAllButton.setVisible(false);
-            }
-            
-            // Update instruction text
+
+            showButton.setToolTipText(I18n.t("dialog.annotationData.tip.showFiltered",
+                "type", specificType.getShortName()));
+
             updateInstructionForSingleType();
-            
-            // Table model already initialized for single type view
-            
-            // Update Clear All Filters button for single-type view
             updateClearFiltersButton();
-            
+
             // Force revalidate to ensure UI updates are visible
             SwingUtilities.invokeLater(() -> {
                 revalidate();
@@ -145,48 +160,14 @@ public class AnnotationDataPanel extends JDialog {
     }
     
     /**
-     * Find component by text (helper method)
-     */
-    private Component findComponentWithText(String text) {
-        return findComponentWithTextRecursive(this, text);
-    }
-    
-    private Component findComponentWithTextRecursive(Container container, String text) {
-        for (Component comp : container.getComponents()) {
-            if (comp instanceof JLabel && ((JLabel) comp).getText().equals(text)) {
-                return comp;
-            } else if (comp instanceof JButton && ((JButton) comp).getText().equals(text)) {
-                return comp;
-            } else if (comp instanceof Container) {
-                Component found = findComponentWithTextRecursive((Container) comp, text);
-                if (found != null) return found;
-            }
-        }
-        return null;
-    }
-    
-    /**
      * Update instruction text for single type view
      */
     private void updateInstructionForSingleType() {
-        if (specificType != null) {
-            // Find and update the instruction label
-            Container topPanel = (Container) ((BorderLayout) getLayout()).getLayoutComponent(BorderLayout.NORTH);
-            if (topPanel != null) {
-                Component[] components = topPanel.getComponents();
-                for (Component comp : components) {
-                    if (comp instanceof JLabel) {
-                        JLabel label = (JLabel) comp;
-                        if (label.getText().contains("Functional Annotation Data Management")) {
-                            label.setText(
-                                "<html><b>" + specificType.getDescription() + " Annotation Management</b><br>" + 
-                                "Viewing and managing " + specificType.getShortName() + " annotations for " + targetSpecies.getSpeciesName() + "<br>" +
-                                "<i>Tip: Use gene ID filters and batch operations for focused analysis</i></html>");
-                            break;
-                        }
-                    }
-                }
-            }
+        if (specificType != null && instructionLabel != null) {
+            instructionLabel.setText(I18n.t("dialog.annotationData.instructions.singleType",
+                "description", specificType.getDescription(),
+                "type", specificType.getShortName(),
+                "name", targetSpecies.getSpeciesName()));
         }
     }
     
@@ -195,9 +176,9 @@ public class AnnotationDataPanel extends JDialog {
      */
     private void updateClearFiltersButton() {
         if (isTypeSpecificView && specificType != null) {
-            clearFiltersButton.setText("Clear Gene Filters");
-            clearFiltersButton.setToolTipText("Clear gene ID and batch filters (keep viewing " + 
-                                            specificType.getShortName() + " annotations only)");
+            clearFiltersButton.setText(I18n.t("dialog.annotationData.button.clearGeneFilters"));
+            clearFiltersButton.setToolTipText(I18n.t("dialog.annotationData.tip.clearGeneFilters",
+                                            "type", specificType.getShortName()));
         }
     }
     
@@ -235,30 +216,47 @@ public class AnnotationDataPanel extends JDialog {
         // Column widths will be set dynamically based on actual data structure
         
         // Filter components
+        typeFilterLabel = new JLabel(I18n.t("dialog.annotationData.label.annotationType"));
         typeFilterCombo = new JComboBox<>();
-        typeFilterCombo.addItem(null); // "All types" option
+        typeFilterCombo.addItem(null); // rendered as "All Types"
         for (AnnotationType type : AnnotationType.values()) {
             typeFilterCombo.addItem(type);
         }
+        typeFilterCombo.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                                                          boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                if (value == null) {
+                    setText(I18n.t("dialog.annotationData.label.allTypes"));
+                } else if (value instanceof AnnotationType) {
+                    setText(((AnnotationType) value).getShortName());
+                }
+                return this;
+            }
+        });
+        typeFilterCombo.setToolTipText(I18n.t("dialog.annotationData.tip.typeFilter"));
         SimpleGenomeHubUi.setComboBoxMinimumWidth(typeFilterCombo, 150);
-        
-        geneFilterField = new JTextField(20);
-        geneFilterField.setToolTipText("Filter by gene ID (partial match)");
-        
-        // Batch gene ID input area
-        batchGeneIdArea = new JTextArea(3, 30);
-        batchGeneIdArea.setToolTipText("Enter multiple gene IDs (one per line or comma-separated) for batch filtering");
-        batchGeneIdArea.setFont(SimpleGenomeHubStyle.FONT_MONOSPACED_PLAIN_12);
-        batchGeneIdArea.setBorder(BorderFactory.createLoweredBevelBorder());
-        
-        // Batch filter controls
-        batchFilterButton = new JButton("Filter by List");
-        batchFilterButton.setToolTipText("Apply filter using the gene ID list");
-        batchPartialMatchCheckbox = new JCheckBox("Partial Match");
-        batchPartialMatchCheckbox.setToolTipText("Enable partial matching for batch gene ID filtering (e.g., 'AT1G' matches 'AT1G01010')");
-        batchPartialMatchCheckbox.setSelected(false); // Default to exact match
-        clearFiltersButton = new JButton("Clear All Filters");
-        clearFiltersButton.setToolTipText("Clear all applied filters");
+
+        // One gene ID list; typing no longer triggers a whole-table scan.
+        geneIdArea = new JTextArea(5, 40);
+        geneIdArea.setToolTipText(I18n.t("dialog.annotationData.tip.geneIdInput"));
+        geneIdArea.setFont(SimpleGenomeHubStyle.FONT_MONOSPACED_PLAIN_12);
+        geneIdArea.setBorder(BorderFactory.createEmptyBorder(2, 4, 2, 4));
+
+        partialMatchCheckbox = new JCheckBox(I18n.t("dialog.annotationData.check.partialMatch"));
+        partialMatchCheckbox.setToolTipText(I18n.t("dialog.annotationData.tip.partialMatch"));
+        partialMatchCheckbox.setSelected(false);
+
+        showButton = new JButton(I18n.t("dialog.annotationData.button.show"));
+        showButton.setToolTipText(I18n.t("dialog.annotationData.tip.show"));
+
+        clearFiltersButton = new JButton(I18n.t("dialog.annotationData.button.clearAllFilters"));
+        clearFiltersButton.setToolTipText(I18n.t("dialog.annotationData.tip.clearAllFilters"));
+
+        geneSetCombo = new JComboBox<>();
+        geneSetCombo.setToolTipText(I18n.t("dialog.annotationData.tip.geneSet"));
+        SimpleGenomeHubUi.setComboBoxMinimumWidth(geneSetCombo, 190);
         
         // Details area
         detailsArea = new JTextArea(6, 40);
@@ -267,24 +265,24 @@ public class AnnotationDataPanel extends JDialog {
         detailsArea.setBackground(new Color(248, 248, 248));
         
         // Action buttons
-        deleteButton = new JButton("Delete Selected");
-        deleteButton.setToolTipText("Delete the selected annotation (select a row first)");
-        deleteAllButton = new JButton("Delete All Type");
-        deleteAllButton.setToolTipText("Delete all annotations of the selected type");
-        exportButton = new JButton("Export Annotations");
-        statisticsButton = new JButton("Show Statistics");
-        refreshButton = new JButton("Refresh");
-        importMoreButton = new JButton("Import More");
+        deleteButton = new JButton(I18n.t("dialog.annotationData.button.deleteSelected"));
+        deleteButton.setToolTipText(I18n.t("dialog.annotationData.tip.deleteSelected"));
+        deleteAllButton = new JButton(I18n.t("dialog.annotationData.button.deleteAllType"));
+        deleteAllButton.setToolTipText(I18n.t("dialog.annotationData.tip.deleteAllType"));
+        exportButton = new JButton(I18n.t("dialog.annotationData.button.export"));
+        statisticsButton = new JButton(I18n.t("dialog.annotationData.button.statistics"));
+        refreshButton = new JButton(I18n.t("common.refresh"));
+        importMoreButton = new JButton(I18n.t("dialog.annotationData.button.importMore"));
         
         // Add edit button
-        editButton = new JButton("Edit Selected");
+        editButton = new JButton(I18n.t("dialog.annotationData.button.editSelected"));
         editButton.setEnabled(false);
-        editButton.setToolTipText("Edit the selected annotation (select a row first)");
+        editButton.setToolTipText(I18n.t("dialog.annotationData.tip.editSelected"));
         
         deleteButton.setEnabled(false);
         
         // Status label
-        statusLabel = new JLabel("Ready");
+        statusLabel = new JLabel(I18n.t("common.ready"));
     }
     
     /**
@@ -296,71 +294,64 @@ public class AnnotationDataPanel extends JDialog {
         // Top: Instructions and filters
         JPanel topPanel = new JPanel(new BorderLayout());
         
-        JLabel instructionLabel = new JLabel(
-            "<html><b>Functional Annotation Data Management</b><br>" + 
-            "View, filter, and manage imported functional annotations for " + targetSpecies.getSpeciesName() + "<br>" +
-            "<i>Tip: Use filters to focus on specific annotation types or gene sets</i></html>");
+        instructionLabel = new JLabel(I18n.t("dialog.annotationData.instructions.allTypes",
+            "name", targetSpecies.getSpeciesName()));
         instructionLabel.setBorder(BorderFactory.createEmptyBorder(10, 10, 5, 10));
         topPanel.add(instructionLabel, BorderLayout.NORTH);
         
-        // Enhanced filter panel with batch operations
-        JPanel filterPanel = new JPanel(new BorderLayout());
-        filterPanel.setBorder(new TitledBorder("Filters"));
+        JPanel filterPanel = new JPanel(new BorderLayout(0, 6));
+        filterPanel.setBorder(new TitledBorder(I18n.t("dialog.annotationData.section.filters")));
         
-        // Top row: Type and single gene ID filters
-        JPanel simpleFilterPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        simpleFilterPanel.add(new JLabel("Annotation Type:"));
-        simpleFilterPanel.add(typeFilterCombo);
-        simpleFilterPanel.add(Box.createHorizontalStrut(20));
-        simpleFilterPanel.add(new JLabel("Gene ID:"));
-        simpleFilterPanel.add(geneFilterField);
+        // Row 1: type and Partial Match on the left; Show fills the remaining width.
+        JPanel typeOptionsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        typeOptionsPanel.add(typeFilterLabel);
+        typeOptionsPanel.add(typeFilterCombo);
+        typeOptionsPanel.add(Box.createHorizontalStrut(10));
+        typeOptionsPanel.add(partialMatchCheckbox);
+
+        JPanel firstRow = new JPanel(new BorderLayout(8, 0));
+        firstRow.add(typeOptionsPanel, BorderLayout.WEST);
+        firstRow.add(showButton, BorderLayout.CENTER);
         
-        // Add quick filter buttons
-        JButton showAllTypesButton = new JButton("Show All Types");
-        showAllTypesButton.setToolTipText("Clear type filter to show all annotation types");
-        showAllTypesButton.addActionListener(e -> {
-            typeFilterCombo.setSelectedIndex(0);
-            setTitle("Annotation Data Management - " + targetSpecies.getSpeciesName());
-        });
-        simpleFilterPanel.add(Box.createHorizontalStrut(20));
-        simpleFilterPanel.add(showAllTypesButton);
+        // Row 2: gene ID list on the left; Gene Set selector and Clear on the right.
+        JPanel geneFilterPanel = new JPanel(new BorderLayout(8, 0));
+        JScrollPane geneIdScrollPane = new JScrollPane(geneIdArea);
+        geneIdScrollPane.setPreferredSize(new Dimension(620, 92));
+        geneFilterPanel.add(geneIdScrollPane, BorderLayout.CENTER);
         
-        // Bottom section: Batch gene ID filtering
-        JPanel batchFilterPanel = new JPanel(new BorderLayout());
-        batchFilterPanel.setBorder(BorderFactory.createTitledBorder("Batch Gene ID Filter"));
+        JPanel geneSetPanel = new JPanel();
+        geneSetPanel.setLayout(new BoxLayout(geneSetPanel, BoxLayout.Y_AXIS));
+        geneSetPanel.setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 0));
         
-        JScrollPane batchScrollPane = new JScrollPane(batchGeneIdArea);
-        batchScrollPane.setPreferredSize(new Dimension(300, 80));
-        batchFilterPanel.add(batchScrollPane, BorderLayout.CENTER);
+        JLabel geneSetLabel = new JLabel(I18n.t("dialog.annotationData.label.geneSet"));
+        geneSetLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        geneSetCombo.setAlignmentX(Component.LEFT_ALIGNMENT);
+        geneSetCombo.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+        clearFiltersButton.setAlignmentX(Component.LEFT_ALIGNMENT);
+        clearFiltersButton.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
         
-        JPanel batchButtonPanel = new JPanel(new BorderLayout());
+        geneSetPanel.add(geneSetLabel);
+        geneSetPanel.add(Box.createVerticalStrut(2));
+        geneSetPanel.add(geneSetCombo);
+        geneSetPanel.add(Box.createVerticalStrut(4));
+        geneSetPanel.add(clearFiltersButton);
+        geneSetPanel.add(Box.createVerticalGlue());
+        geneFilterPanel.add(geneSetPanel, BorderLayout.EAST);
         
-        // Top: Partial match option
-        JPanel optionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        optionPanel.add(batchPartialMatchCheckbox);
-        batchButtonPanel.add(optionPanel, BorderLayout.NORTH);
-        
-        // Bottom: Action buttons
-        JPanel batchActionPanel = new JPanel(new FlowLayout());
-        batchActionPanel.add(batchFilterButton);
-        batchActionPanel.add(clearFiltersButton);
-        batchButtonPanel.add(batchActionPanel, BorderLayout.SOUTH);
-        
-        batchFilterPanel.add(batchButtonPanel, BorderLayout.EAST);
-        
-        filterPanel.add(simpleFilterPanel, BorderLayout.NORTH);
-        filterPanel.add(batchFilterPanel, BorderLayout.CENTER);
+        filterPanel.add(firstRow, BorderLayout.NORTH);
+        filterPanel.add(geneFilterPanel, BorderLayout.CENTER);
         
         topPanel.add(filterPanel, BorderLayout.CENTER);
         add(topPanel, BorderLayout.NORTH);
         
         // Center: Split pane with table and details
-        JSplitPane splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
+        splitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
+        splitPane.setResizeWeight(0.65);
         SimpleGenomeHubUi.styleSplitPane(splitPane);
         
         // Top part: annotation table
         JPanel tablePanel = new JPanel(new BorderLayout());
-        tablePanel.setBorder(new TitledBorder("Annotations"));
+        tablePanel.setBorder(new TitledBorder(I18n.t("dialog.annotationData.section.annotations")));
         
         JScrollPane tableScrollPane = new JScrollPane(annotationTable);
         tableScrollPane.setPreferredSize(new Dimension(850, 300));
@@ -370,13 +361,12 @@ public class AnnotationDataPanel extends JDialog {
         
         // Bottom part: details
         JPanel detailsPanel = new JPanel(new BorderLayout());
-        detailsPanel.setBorder(new TitledBorder("Annotation Details"));
+        detailsPanel.setBorder(new TitledBorder(I18n.t("dialog.annotationData.section.details")));
         
         JScrollPane detailsScrollPane = new JScrollPane(detailsArea);
         detailsPanel.add(detailsScrollPane, BorderLayout.CENTER);
         
         splitPane.setBottomComponent(detailsPanel);
-        splitPane.setDividerLocation(350);
         
         add(splitPane, BorderLayout.CENTER);
         
@@ -412,30 +402,36 @@ public class AnnotationDataPanel extends JDialog {
                 editButton.setEnabled(hasSelection);
                 
                 if (hasSelection) {
-                    statusLabel.setText("Row selected - Edit/Delete buttons are now available");
+                    statusLabel.setText(I18n.t("dialog.annotationData.status.rowSelected"));
                 } else {
-                    statusLabel.setText("Select a table row to enable Edit/Delete operations");
+                    statusLabel.setText(I18n.t("dialog.annotationData.status.selectRow"));
                 }
             }
         });
         
-        // Enhanced filter listeners with batch support
-        typeFilterCombo.addActionListener(e -> applyFilters());
-        geneFilterField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-            public void insertUpdate(javax.swing.event.DocumentEvent e) { applyFilters(); }
-            public void removeUpdate(javax.swing.event.DocumentEvent e) { applyFilters(); }
-            public void changedUpdate(javax.swing.event.DocumentEvent e) { applyFilters(); }
+        // Filters: typing never re-queries the whole table; Show applies the gene ID list.
+        typeFilterCombo.addActionListener(e -> {
+            if (!suppressFilterEvents) {
+                applyFilters();
+            }
         });
-        batchGeneIdArea.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
-            public void insertUpdate(javax.swing.event.DocumentEvent e) { applyFilters(); }
-            public void removeUpdate(javax.swing.event.DocumentEvent e) { applyFilters(); }
-            public void changedUpdate(javax.swing.event.DocumentEvent e) { applyFilters(); }
+        partialMatchCheckbox.addActionListener(e -> {
+            if (!suppressFilterEvents) {
+                applyFilters();
+            }
         });
-        batchPartialMatchCheckbox.addActionListener(e -> applyFilters());
-        
-        // Batch filter button listeners
-        batchFilterButton.addActionListener(e -> applyBatchGeneFilter());
+        showButton.addActionListener(e -> applyFilters());
         clearFiltersButton.addActionListener(e -> clearAllFilters());
+        geneSetCombo.addActionListener(e -> loadSelectedGeneSetIntoFilter());
+        geneIdArea.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_ENTER && (e.isControlDown() || e.isMetaDown())) {
+                    e.consume();
+                    applyFilters();
+                }
+            }
+        });
         
         // Add column selection listener for enhanced interaction
         annotationTable.getColumnModel().getSelectionModel().addListSelectionListener(e -> {
@@ -596,15 +592,16 @@ public class AnnotationDataPanel extends JDialog {
     }
     
     private void refreshData() {
+        allAnnotationsCache = null;
+        refreshGeneSetOptions();
+
         if (isTypeSpecificView && specificType != null) {
             // Refresh specific type view using metadata-driven approach
             initializeTableForType(specificType);
-            applyFiltersToMetadataModel();
         } else {
             initializeMixedTable();
-            applyMixedViewFilters();
         }
-        updateStatusLabel();
+        applyFilters();
     }
     
     /**
@@ -715,6 +712,10 @@ public class AnnotationDataPanel extends JDialog {
      * Get all annotations as a flat list
      */
     private java.util.List<GeneAnnotation> getAllAnnotations() {
+        if (allAnnotationsCache != null) {
+            return allAnnotationsCache;
+        }
+        
         java.util.List<GeneAnnotation> allAnnotations = new ArrayList<>();
         
         if (!ensureAnnotationDataLoaded()) {
@@ -734,18 +735,22 @@ public class AnnotationDataPanel extends JDialog {
             .thenComparing(annotation -> annotation.getType() != null ? annotation.getType().getShortName() : "")
             .thenComparing(annotation -> safeLower(getDisplayAnnotationId(annotation))));
         
-        return allAnnotations;
+        allAnnotationsCache = allAnnotations;
+        return allAnnotationsCache;
     }
     
     /**
      * Apply filters to the table
      */
     private void applyFilters() {
+        appliedGeneIds = getGeneFilterIds();
+        appliedPartialMatch = partialMatchCheckbox.isSelected();
+        
         if (isTypeSpecificView && specificType != null) {
             // For specific type view, use metadata-driven filtering
             applyFiltersToMetadataModel();
         } else {
-            // For mixed view, filter the combined mixed table in real time
+            // For mixed view, filter the combined mixed table
             applyMixedViewFilters();
         }
         updateStatusLabel();
@@ -759,22 +764,8 @@ public class AnnotationDataPanel extends JDialog {
             return;
         }
         
-        String geneFilter = geneFilterField.getText().trim().toLowerCase();
-        Set<String> batchGeneIds = getBatchFilterGeneIds();
-        boolean hasBatchFilter = !batchGeneIds.isEmpty();
-        
-        if (hasBatchFilter) {
-            // Use batch filter with optional partial matching
-            Set<String> filterGenes = new HashSet<>();
-            for (String geneId : batchGeneIds) {
-                filterGenes.add(geneId.toLowerCase());
-            }
-            // Check if partial matching is enabled for batch filter
-            boolean usePartialMatch = batchPartialMatchCheckbox != null && batchPartialMatchCheckbox.isSelected();
-            tableModel.filterByGenes(filterGenes, usePartialMatch);
-        } else if (!geneFilter.isEmpty()) {
-            // Use single gene filter with partial matching
-            tableModel.filterByPartialGeneId(geneFilter);
+        if (!appliedGeneIds.isEmpty()) {
+            tableModel.filterByGenes(appliedGeneIds, appliedPartialMatch);
         } else {
             // No filter - reload all data
             tableModel.loadData();
@@ -782,7 +773,7 @@ public class AnnotationDataPanel extends JDialog {
     }
     
     /**
-     * Apply legacy filters for mixed annotation view
+     * Apply filters for mixed annotation view
      */
     private void applyMixedViewFilters() {
         if (!ensureAnnotationDataLoaded()) {
@@ -793,46 +784,35 @@ public class AnnotationDataPanel extends JDialog {
             initializeMixedTable();
         }
         
-        java.util.List<GeneAnnotation> filteredAnnotations = new ArrayList<>();
-        java.util.List<GeneAnnotation> allAnnotations = getAllAnnotations();
-        
         AnnotationType selectedType = (AnnotationType) typeFilterCombo.getSelectedItem();
-        String geneFilter = geneFilterField.getText().trim().toLowerCase();
+        Set<String> requested = new HashSet<>();
+        for (String geneId : appliedGeneIds) {
+            requested.add(geneId.toLowerCase(Locale.ROOT));
+        }
+        boolean hasGeneFilter = !requested.isEmpty();
         
-        // Get batch filter gene IDs if any
-        Set<String> batchGeneIds = getBatchFilterGeneIds();
-        boolean hasBatchFilter = !batchGeneIds.isEmpty();
-        boolean usePartialBatchMatch = batchPartialMatchCheckbox != null && batchPartialMatchCheckbox.isSelected();
-        
-        for (GeneAnnotation annotation : allAnnotations) {
+        java.util.List<GeneAnnotation> filteredAnnotations = new ArrayList<>();
+        for (GeneAnnotation annotation : getAllAnnotations()) {
             // Type filter
             if (selectedType != null && annotation.getType() != selectedType) {
                 continue;
             }
             
-            String lowerGeneId = safeLower(annotation.getGeneId());
-            
-            // Gene ID filter (single field)
-            if (!hasBatchFilter && !geneFilter.isEmpty() && !lowerGeneId.contains(geneFilter)) {
-                continue;
-            }
-            
-            // Batch gene ID filter (if active, takes precedence)
-            if (hasBatchFilter) {
-                boolean matchesBatchFilter = false;
-                
-                if (usePartialBatchMatch) {
-                    for (String batchGeneId : batchGeneIds) {
-                        if (lowerGeneId.contains(batchGeneId)) {
-                            matchesBatchFilter = true;
+            // Gene ID list filter
+            if (hasGeneFilter) {
+                String lowerGeneId = safeLower(annotation.getGeneId());
+                if (appliedPartialMatch) {
+                    boolean matches = false;
+                    for (String term : requested) {
+                        if (lowerGeneId.contains(term)) {
+                            matches = true;
                             break;
                         }
                     }
-                } else {
-                    matchesBatchFilter = batchGeneIds.contains(lowerGeneId);
-                }
-                
-                if (!matchesBatchFilter) {
+                    if (!matches) {
+                        continue;
+                    }
+                } else if (!requested.contains(lowerGeneId)) {
                     continue;
                 }
             }
@@ -843,84 +823,56 @@ public class AnnotationDataPanel extends JDialog {
         if (mixedTableModel != null) {
             mixedTableModel.setAnnotations(filteredAnnotations);
         }
-        
-        // Enhanced status message
-        String statusMsg = "Showing " + filteredAnnotations.size() + " annotations";
-        if (hasBatchFilter) {
-            statusMsg += " (batch filter: " + batchGeneIds.size() + " gene IDs)";
-        } else if (!geneFilter.isEmpty()) {
-            statusMsg += " (filtered by: " + geneFilter + ")";
-        }
-        if (selectedType != null) {
-            statusMsg += " [" + selectedType.getShortName() + " only]";
-        }
-        statusLabel.setText(statusMsg);
     }
     
     /**
-     * Apply batch gene ID filter
-     */
-    private void applyBatchGeneFilter() {
-        String batchText = batchGeneIdArea.getText().trim();
-        if (batchText.isEmpty()) {
-            JOptionPane.showMessageDialog(this,
-                "Please enter gene IDs in the batch filter area.",
-                "No Gene IDs", JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        // Apply filters
-        applyFilters();
-        
-        // Show confirmation with type context
-        Set<String> batchGeneIds = getBatchFilterGeneIds();
-        String typeContext = isTypeSpecificView && specificType != null ? 
-            " (in " + specificType.getShortName() + " annotations)" : "";
-        statusLabel.setText("Applied batch filter with " + batchGeneIds.size() + " gene IDs" + typeContext);
-    }
-    
-    /**
-     * Clear all applied filters (but preserve type filter in single-type view)
+     * Clear all applied filters (but preserve the type in single-type view)
      */
     private void clearAllFilters() {
-        // In single-type view, don't clear the type filter
-        if (!isTypeSpecificView) {
-            typeFilterCombo.setSelectedIndex(0); // "All types"
+        suppressFilterEvents = true;
+        try {
+            if (!isTypeSpecificView) {
+                typeFilterCombo.setSelectedIndex(0); // "All Types"
+            }
+            geneIdArea.setText("");
+            partialMatchCheckbox.setSelected(false);
+        } finally {
+            suppressFilterEvents = false;
         }
-        
-        // Always clear gene ID and batch filters
-        geneFilterField.setText("");
-        batchGeneIdArea.setText("");
         
         applyFilters();
         
         // Update status message based on view mode
         if (isTypeSpecificView && specificType != null) {
-            statusLabel.setText("Gene ID filters cleared (still showing " + specificType.getShortName() + " only)");
+            statusLabel.setText(I18n.t("dialog.annotationData.status.filtersClearedSingleType",
+                "type", specificType.getShortName()));
         } else {
-            statusLabel.setText("All filters cleared");
+            statusLabel.setText(I18n.t("dialog.annotationData.status.allFiltersCleared"));
         }
     }
     
     /**
-     * Get batch filter gene IDs from the text area
+     * Read the gene ID list, ignoring blank lines and case-insensitive duplicates.
      */
-    private Set<String> getBatchFilterGeneIds() {
-        Set<String> geneIds = new HashSet<>();
-        String batchText = batchGeneIdArea.getText().trim();
+    private Set<String> getGeneFilterIds() {
+        LinkedHashSet<String> geneIds = new LinkedHashSet<>();
+        Set<String> seenLower = new HashSet<>();
+        String text = geneIdArea.getText();
         
-        if (batchText.isEmpty()) {
+        if (text == null || text.trim().isEmpty()) {
             return geneIds;
         }
         
-        // Split by lines and commas
-        String[] lines = batchText.split("\n");
+        String[] lines = text.replace("\r\n", "\n").replace('\r', '\n').split("\n");
         for (String line : lines) {
             String[] parts = line.split(",");
             for (String part : parts) {
                 String geneId = part.trim();
-                if (!geneId.isEmpty()) {
-                    geneIds.add(geneId.toLowerCase());
+                if (geneId.isEmpty() || geneId.startsWith("#")) {
+                    continue;
+                }
+                if (seenLower.add(geneId.toLowerCase(Locale.ROOT))) {
+                    geneIds.add(geneId);
                 }
             }
         }
@@ -929,12 +881,152 @@ public class AnnotationDataPanel extends JDialog {
     }
     
     /**
+     * Refresh the Gene Set selector from the species' GeneSet directory.
+     */
+    private void refreshGeneSetOptions() {
+        if (geneSetCombo == null) {
+            return;
+        }
+        
+        geneSetFiles = GeneSetSupport.listGeneSetFiles(
+            targetSpecies != null ? targetSpecies.getGeneSetDir() : null);
+        
+        DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
+        model.addElement(geneSetFiles.isEmpty()
+            ? I18n.t("dialog.annotationData.placeholder.noGeneSets")
+            : I18n.t("dialog.annotationData.placeholder.geneSet"));
+        for (File geneSetFile : geneSetFiles) {
+            model.addElement(GeneSetSupport.extractDisplayName(geneSetFile));
+        }
+        
+        adjustingGeneSetSelection = true;
+        try {
+            geneSetCombo.setModel(model);
+            geneSetCombo.setSelectedIndex(0);
+            geneSetCombo.setEnabled(!geneSetFiles.isEmpty());
+        } finally {
+            adjustingGeneSetSelection = false;
+        }
+    }
+    
+    /**
+     * Replace the gene ID list with the gene IDs of the selected Gene Set.
+     */
+    private void loadSelectedGeneSetIntoFilter() {
+        if (adjustingGeneSetSelection || geneSetCombo == null) {
+            return;
+        }
+        
+        int selectedIndex = geneSetCombo.getSelectedIndex();
+        if (selectedIndex <= 0 || selectedIndex - 1 >= geneSetFiles.size()) {
+            return;
+        }
+        
+        final File geneSetFile = geneSetFiles.get(selectedIndex - 1);
+        final String displayName = GeneSetSupport.extractDisplayName(geneSetFile);
+        
+        geneSetCombo.setEnabled(false);
+        setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        statusLabel.setText(I18n.t("dialog.annotationData.status.loadingGeneSet", "name", displayName));
+        
+        new SwingWorker<GeneSetLoadResult, Void>() {
+            @Override
+            protected GeneSetLoadResult doInBackground() throws Exception {
+                List<String> rawIds = GeneSetSupport.parseIds(GeneSetSupport.readContent(geneSetFile));
+                if (annotationIndexCache == null) {
+                    annotationIndexCache = GeneSetImportSupport.loadAnnotationIndex(targetSpecies);
+                }
+                
+                LinkedHashSet<String> geneIds = new LinkedHashSet<>();
+                Set<String> seenLower = new HashSet<>();
+                int resolvedInputs = 0;
+                for (String rawId : rawIds) {
+                    String geneId = annotationIndexCache.findCanonicalGeneId(rawId);
+                    if (geneId == null || geneId.trim().isEmpty()) {
+                        continue;
+                    }
+                    resolvedInputs++;
+                    String trimmedGeneId = geneId.trim();
+                    if (seenLower.add(trimmedGeneId.toLowerCase(Locale.ROOT))) {
+                        geneIds.add(trimmedGeneId);
+                    }
+                }
+                return new GeneSetLoadResult(new ArrayList<>(geneIds),
+                    rawIds.size() - resolvedInputs);
+            }
+            
+            @Override
+            protected void done() {
+                setCursor(Cursor.getDefaultCursor());
+                geneSetCombo.setEnabled(!geneSetFiles.isEmpty());
+                try {
+                    GeneSetLoadResult result = get();
+                    if (result.geneIds.isEmpty()) {
+                        resetGeneSetSelection();
+                        statusLabel.setText(I18n.t("dialog.annotationData.status.noGeneIdsMapped",
+                            "name", displayName));
+                        JOptionPane.showMessageDialog(
+                            AnnotationDataPanel.this,
+                            I18n.t("dialog.annotationData.message.noGeneFound", "name", displayName),
+                            I18n.t("dialog.annotationData.dialogTitle.noGeneFound"),
+                            JOptionPane.WARNING_MESSAGE
+                        );
+                        return;
+                    }
+                    
+                    geneIdArea.setText(String.join("\n", result.geneIds));
+                    geneIdArea.setCaretPosition(0);
+                    resetGeneSetSelection();
+                    
+                    String message;
+                    if (result.skippedInputs > 0) {
+                        message = I18n.t("dialog.annotationData.status.geneSetLoadedSkipped",
+                            "count", result.geneIds.size(), "name", displayName,
+                            "skipped", result.skippedInputs);
+                    } else {
+                        message = I18n.t("dialog.annotationData.status.geneSetLoaded",
+                            "count", result.geneIds.size(), "name", displayName);
+                    }
+                    statusLabel.setText(message);
+                } catch (Exception ex) {
+                    resetGeneSetSelection();
+                    Throwable cause = ex instanceof java.util.concurrent.ExecutionException && ex.getCause() != null
+                        ? ex.getCause()
+                        : ex;
+                    statusLabel.setText(I18n.t("dialog.annotationData.status.geneSetLoadFailed",
+                        "name", displayName));
+                    JOptionPane.showMessageDialog(
+                        AnnotationDataPanel.this,
+                        I18n.t("dialog.annotationData.message.geneSetLoadFailed",
+                            "error", cause.getMessage()),
+                        I18n.t("dialog.annotationData.dialogTitle.geneSetLoadError"),
+                        JOptionPane.ERROR_MESSAGE
+                    );
+                }
+            }
+        }.execute();
+    }
+    
+    private void resetGeneSetSelection() {
+        if (geneSetCombo == null) {
+            return;
+        }
+        adjustingGeneSetSelection = true;
+        try {
+            geneSetCombo.setSelectedIndex(0);
+            geneSetCombo.setEnabled(!geneSetFiles.isEmpty());
+        } finally {
+            adjustingGeneSetSelection = false;
+        }
+    }
+    
+    /**
      * Update selection details
      */
     private void updateSelectionDetails() {
         int selectedRow = annotationTable.getSelectedRow();
         if (selectedRow == -1) {
-            detailsArea.setText("Select an annotation to view details");
+            detailsArea.setText(I18n.t("dialog.annotationData.details.noSelection"));
             return;
         }
         
@@ -949,7 +1041,8 @@ public class AnnotationDataPanel extends JDialog {
         
         // For now, show basic selection info until we implement getAnnotationAt in MetadataDrivenTableModel
         String geneId = String.valueOf(annotationTable.getModel().getValueAt(modelRow, 0));
-        String details = "Selected gene: " + geneId + "\nRow: " + selectedRow + "\n\nNote: Detailed annotation view will be enhanced in next update.";
+        String details = I18n.t("dialog.annotationData.details.basic",
+            "gene", geneId, "row", selectedRow);
         
         detailsArea.setText(details);
     }
@@ -959,38 +1052,44 @@ public class AnnotationDataPanel extends JDialog {
      */
     private String buildMixedAnnotationDetails(GeneAnnotation annotation, int modelRow) {
         StringBuilder details = new StringBuilder();
-        details.append("Gene ID: ").append(safeText(annotation.getGeneId())).append("\n");
-        details.append("Type: ").append(annotation.getType() != null ? annotation.getType().getShortName() : "").append("\n");
-        details.append("Annotation ID: ").append(getDisplayAnnotationId(annotation)).append("\n");
+        details.append(I18n.t("dialog.annotationData.details.geneIdLine",
+            "gene", safeText(annotation.getGeneId()))).append("\n");
+        details.append(I18n.t("dialog.annotationData.details.typeLine", "type",
+            annotation.getType() != null ? annotation.getType().getShortName() : "")).append("\n");
+        details.append(I18n.t("dialog.annotationData.details.annotationIdLine",
+            "id", getDisplayAnnotationId(annotation))).append("\n");
         
         String term = getDisplayTerm(annotation);
         if (!term.isEmpty()) {
-            details.append("Term: ").append(term).append("\n");
+            details.append(I18n.t("dialog.annotationData.details.termLine", "term", term)).append("\n");
         }
         
         String description = getDisplayDescription(annotation);
         if (!description.isEmpty()) {
-            details.append("Description: ").append(description).append("\n");
+            details.append(I18n.t("dialog.annotationData.details.descriptionLine",
+                "description", description)).append("\n");
         }
         
         if (annotation.getEvidence() != null && !annotation.getEvidence().trim().isEmpty()) {
-            details.append("Evidence: ").append(annotation.getEvidence().trim()).append("\n");
+            details.append(I18n.t("dialog.annotationData.details.evidenceLine",
+                "evidence", annotation.getEvidence().trim())).append("\n");
         }
         
         String[] headers = annotation.getColumnHeaders();
         String[] values = annotation.getColumnValues();
         if (headers != null && values != null && headers.length == values.length) {
-            details.append("\nColumns:\n");
+            details.append(I18n.t("dialog.annotationData.details.columnsHeader"));
             for (int i = 0; i < headers.length; i++) {
                 String header = headers[i] != null ? headers[i].trim() : "";
                 String value = values[i] != null ? values[i].trim() : "";
                 if (!header.isEmpty() && !value.isEmpty()) {
-                    details.append(header).append(": ").append(value).append("\n");
+                    details.append(I18n.t("dialog.annotationData.details.columnLine",
+                        "header", header, "value", value)).append("\n");
                 }
             }
         }
         
-        details.append("\nRow: ").append(modelRow);
+        details.append(I18n.t("dialog.annotationData.details.row", "row", modelRow));
         return details.toString();
     }
     
@@ -1003,9 +1102,8 @@ public class AnnotationDataPanel extends JDialog {
         
         // For now, show basic info until we implement editing in MetadataDrivenTableModel
         JOptionPane.showMessageDialog(this, 
-            "Editing is not yet implemented for the new metadata-driven annotation system.\n" +
-            "This feature will be enhanced in the next update.", 
-            "Edit Not Available", JOptionPane.INFORMATION_MESSAGE);
+            I18n.t("dialog.annotationData.message.editNotAvailable"), 
+            I18n.t("dialog.annotationData.dialogTitle.editNotAvailable"), JOptionPane.INFORMATION_MESSAGE);
         return;
         
         /*
@@ -1027,9 +1125,8 @@ public class AnnotationDataPanel extends JDialog {
         
         // For now, show basic info until we implement deletion in MetadataDrivenTableModel
         JOptionPane.showMessageDialog(this, 
-            "Individual annotation deletion is not yet implemented for the new metadata-driven system.\n" +
-            "Please use 'Delete All Type' for now, or this feature will be enhanced in the next update.", 
-            "Delete Not Available", JOptionPane.INFORMATION_MESSAGE);
+            I18n.t("dialog.annotationData.message.deleteNotAvailable"), 
+            I18n.t("dialog.annotationData.dialogTitle.deleteNotAvailable"), JOptionPane.INFORMATION_MESSAGE);
         return;
         
         /*
@@ -1060,12 +1157,12 @@ public class AnnotationDataPanel extends JDialog {
             try {
                 exportTableToFile(file);
                 JOptionPane.showMessageDialog(this,
-                    "Annotations exported successfully to:\n" + file.getAbsolutePath(),
-                    "Export Complete", JOptionPane.INFORMATION_MESSAGE);
+                    I18n.t("dialog.annotationData.message.exportComplete", "path", file.getAbsolutePath()),
+                    I18n.t("dialog.annotationData.dialogTitle.exportComplete"), JOptionPane.INFORMATION_MESSAGE);
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this,
-                    "Export failed: " + e.getMessage(),
-                    "Export Error", JOptionPane.ERROR_MESSAGE);
+                    I18n.t("dialog.annotationData.message.exportFailed", "error", e.getMessage()),
+                    I18n.t("dialog.annotationData.dialogTitle.exportError"), JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -1077,27 +1174,30 @@ public class AnnotationDataPanel extends JDialog {
         if (annotationData == null) return;
         
         StringBuilder stats = new StringBuilder();
-        stats.append("ANNOTATION STATISTICS\n");
+        stats.append(I18n.t("dialog.annotationData.stats.heading")).append("\n");
         stats.append("=====================\n\n");
-        stats.append("Total annotated genes: ").append(annotationData.getAnnotatedGenes()).append("\n\n");
+        stats.append(I18n.t("dialog.annotationData.stats.totalGenes",
+            "count", annotationData.getAnnotatedGenes())).append("\n\n");
         
         Map<AnnotationType, Integer> counts = annotationData.getAnnotationCounts();
         for (AnnotationType type : AnnotationType.values()) {
             int count = counts.getOrDefault(type, 0);
             if (count > 0) {
-                stats.append(type.getDescription()).append(": ").append(count).append(" annotations\n");
+                stats.append(I18n.t("dialog.annotationData.stats.typeLine",
+                    "type", type.getDescription(), "count", count)).append("\n");
             }
         }
         
-        stats.append("\nImport time: ");
         if (annotationData.getImportTime() != null) {
-            stats.append(annotationData.getImportTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
+            stats.append(I18n.t("dialog.annotationData.stats.importTime", "time",
+                annotationData.getImportTime().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))));
         } else {
-            stats.append("Unknown");
+            stats.append(I18n.t("dialog.annotationData.stats.importTime",
+                "time", I18n.t("dialog.annotationData.stats.unknown")));
         }
         
         JOptionPane.showMessageDialog(this, stats.toString(), 
-            "Annotation Statistics", JOptionPane.INFORMATION_MESSAGE);
+            I18n.t("dialog.annotationData.dialogTitle.statistics"), JOptionPane.INFORMATION_MESSAGE);
     }
     
     /**
@@ -1146,13 +1246,12 @@ public class AnnotationDataPanel extends JDialog {
                     return;
                 }
 
+                // The import dialog already confirmed the result; show the new records in place.
                 refreshData();
-                JOptionPane.showMessageDialog(
-                    AnnotationDataPanel.this,
-                    "Additional annotations imported successfully!",
-                    "Import Complete",
-                    JOptionPane.INFORMATION_MESSAGE
-                );
+                AnnotationType importedType = dialog.getImportedType();
+                if (importedType != null && !isTypeSpecificView) {
+                    typeFilterCombo.setSelectedItem(importedType);
+                }
             }
         });
         dialog.setVisible(true);
@@ -1192,8 +1291,8 @@ public class AnnotationDataPanel extends JDialog {
         AnnotationType selectedType = (AnnotationType) typeFilterCombo.getSelectedItem();
         if (selectedType == null) {
             JOptionPane.showMessageDialog(this,
-                "Please select an annotation type from the filter to delete.",
-                "No Type Selected", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.annotationData.message.noTypeSelected"),
+                I18n.t("dialog.annotationData.dialogTitle.noTypeSelected"), JOptionPane.WARNING_MESSAGE);
             return;
         }
         
@@ -1201,27 +1300,21 @@ public class AnnotationDataPanel extends JDialog {
         int count = annotationData.getAnnotationCounts().get(selectedType);
         if (count == 0) {
             JOptionPane.showMessageDialog(this,
-                "No annotations of type " + selectedType.getShortName() + " found.",
-                "Nothing to Delete", JOptionPane.INFORMATION_MESSAGE);
+                I18n.t("dialog.annotationData.message.nothingToDelete",
+                    "type", selectedType.getShortName()),
+                I18n.t("dialog.annotationData.dialogTitle.nothingToDelete"), JOptionPane.INFORMATION_MESSAGE);
             return;
         }
         
         // Confirmation dialog
-        String message = String.format(
-            "Are you sure you want to delete ALL annotations of type '%s'?\n\n" +
-            "This will permanently remove %d annotations and cannot be undone.\n\n" +
-            "Type: %s\n" +
-            "Count: %d annotations\n" +
-            "This will also save an empty %s.tsv so old annotations cannot reappear.",
-            selectedType.getShortName(),
-            count,
-            selectedType.getDescription(),
-            count,
-            selectedType.getShortName()
-        );
+        String message = I18n.t("dialog.annotationData.message.confirmDeleteAll",
+            "type", selectedType.getShortName(),
+            "count", count,
+            "description", selectedType.getDescription());
         
         int result = JOptionPane.showConfirmDialog(this, message,
-            "Confirm Delete All " + selectedType.getShortName() + " Annotations",
+            I18n.t("dialog.annotationData.dialogTitle.confirmDeleteAll",
+                "type", selectedType.getShortName()),
             JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
             
         if (result == JOptionPane.YES_OPTION) {
@@ -1235,26 +1328,30 @@ public class AnnotationDataPanel extends JDialog {
                     
                     // Clear selection and update status
                     annotationTable.clearSelection();
-                    detailsArea.setText("All " + selectedType.getShortName() + " annotations deleted successfully");
+                    detailsArea.setText(I18n.t("dialog.annotationData.details.deletedAll",
+                        "type", selectedType.getShortName()));
                     
-                    statusLabel.setText("Deleted " + removed + " " + selectedType.getShortName() + " annotations");
+                    statusLabel.setText(I18n.t("dialog.annotationData.status.deletedAll",
+                        "count", removed, "type", selectedType.getShortName()));
                     
                     logger.info("Deleted all " + selectedType.getShortName() + " annotations: " + removed + " items");
                     
                     JOptionPane.showMessageDialog(this,
-                        "Successfully deleted " + removed + " " + selectedType.getShortName() + " annotations.",
-                        "Deletion Complete", JOptionPane.INFORMATION_MESSAGE);
+                        I18n.t("dialog.annotationData.message.deletedAll",
+                            "count", removed, "type", selectedType.getShortName()),
+                        I18n.t("dialog.annotationData.dialogTitle.deletionComplete"),
+                        JOptionPane.INFORMATION_MESSAGE);
                 } else {
                     JOptionPane.showMessageDialog(this,
-                        "Failed to delete annotations from data model.",
-                        "Delete Error", JOptionPane.ERROR_MESSAGE);
+                        I18n.t("dialog.annotationData.message.deleteFailed"),
+                        I18n.t("dialog.annotationData.dialogTitle.deleteError"), JOptionPane.ERROR_MESSAGE);
                 }
                 
             } catch (Exception e) {
                 logger.warning("Error deleting all annotations of type " + selectedType + ": " + e.getMessage());
                 JOptionPane.showMessageDialog(this,
-                    "Error deleting annotations: " + e.getMessage(),
-                    "Delete Error", JOptionPane.ERROR_MESSAGE);
+                    I18n.t("dialog.annotationData.message.deleteError", "error", e.getMessage()),
+                    I18n.t("dialog.annotationData.dialogTitle.deleteError"), JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -1281,14 +1378,22 @@ public class AnnotationDataPanel extends JDialog {
      * Update status label
      */
     private void updateStatusLabel() {
+        String geneFilterSummary = buildGeneFilterSummary();
+        
         if (mixedTableModel != null && annotationTable.getModel() == mixedTableModel) {
             int totalAnnotations = annotationData != null
                 ? annotationData.getAnnotationCounts().values().stream().mapToInt(Integer::intValue).sum()
                 : mixedTableModel.getRowCount();
             AnnotationType selectedType = (AnnotationType) typeFilterCombo.getSelectedItem();
-            String viewLabel = selectedType != null ? selectedType.getShortName() : "All Types";
-            statusLabel.setText(String.format("View: %s | Rows: %d | Total annotations: %d",
-                viewLabel, mixedTableModel.getRowCount(), totalAnnotations));
+            String viewLabel = selectedType != null
+                ? selectedType.getShortName()
+                : I18n.t("dialog.annotationData.label.allTypes");
+            String status = I18n.t("dialog.annotationData.status.viewMixed",
+                "view", viewLabel, "rows", mixedTableModel.getRowCount(), "total", totalAnnotations);
+            if (!geneFilterSummary.isEmpty()) {
+                status += " | " + geneFilterSummary;
+            }
+            statusLabel.setText(status);
             return;
         }
         
@@ -1296,32 +1401,57 @@ public class AnnotationDataPanel extends JDialog {
             // Use metadata-driven information
             AnnotationMetadata metadata = tableModel.getMetadata();
             if (metadata != null) {
-                String status = String.format("Type: %s | Rows: %d | Columns: %d | Quality: %.1f%%",
-                    tableModel.getAnnotationType() != null ? tableModel.getAnnotationType().getShortName() : "Mixed",
-                    tableModel.getRowCount(),
-                    tableModel.getColumnCount(),
-                    metadata.getDataQualityScore() * 100);
+                String status = I18n.t("dialog.annotationData.status.viewType",
+                    "type", tableModel.getAnnotationType() != null
+                        ? tableModel.getAnnotationType().getShortName()
+                        : I18n.t("dialog.annotationData.label.mixed"),
+                    "rows", tableModel.getRowCount(),
+                    "columns", tableModel.getColumnCount(),
+                    "quality", String.format("%.1f", metadata.getDataQualityScore() * 100));
                 
                 if (tableModel.isPaginated()) {
-                    status += String.format(" | Page %d/%d", 
-                        tableModel.getCurrentPage() + 1, 
-                        tableModel.getTotalPages());
+                    status += I18n.t("dialog.annotationData.status.page",
+                        "page", tableModel.getCurrentPage() + 1,
+                        "pages", tableModel.getTotalPages());
+                }
+                if (!geneFilterSummary.isEmpty()) {
+                    status += " | " + geneFilterSummary;
                 }
                 
                 statusLabel.setText(status);
             } else {
-                statusLabel.setText(String.format("Rows: %d | Columns: %d", 
-                    tableModel.getRowCount(), tableModel.getColumnCount()));
+                String status = I18n.t("dialog.annotationData.status.rowsColumns",
+                    "rows", tableModel.getRowCount(), "columns", tableModel.getColumnCount());
+                if (!geneFilterSummary.isEmpty()) {
+                    status += " | " + geneFilterSummary;
+                }
+                statusLabel.setText(status);
             }
         } else if (annotationData != null) {
             // Fallback to old method for mixed view
             int totalAnnotations = annotationData.getAnnotationCounts().values().stream()
                 .mapToInt(Integer::intValue).sum();
-            statusLabel.setText("Total: " + totalAnnotations + " annotations for " + 
-                              annotationData.getAnnotatedGenes() + " genes");
+            String status = I18n.t("dialog.annotationData.status.total",
+                              "total", totalAnnotations, "genes", annotationData.getAnnotatedGenes());
+            if (!geneFilterSummary.isEmpty()) {
+                status += " | " + geneFilterSummary;
+            }
+            statusLabel.setText(status);
         } else {
-            statusLabel.setText("No data loaded");
+            statusLabel.setText(I18n.t("dialog.annotationData.status.noData"));
         }
+    }
+    
+    /**
+     * Describe the filter values that were actually applied (not half-typed text).
+     */
+    private String buildGeneFilterSummary() {
+        if (appliedGeneIds.isEmpty()) {
+            return "";
+        }
+        return appliedPartialMatch
+            ? I18n.t("dialog.annotationData.status.geneFilterPartial", "count", appliedGeneIds.size())
+            : I18n.t("dialog.annotationData.status.geneFilterExact", "count", appliedGeneIds.size());
     }
     
     /**
@@ -1368,12 +1498,12 @@ public class AnnotationDataPanel extends JDialog {
             JPopupMenu contextMenu = new JPopupMenu();
             
             // Copy selected cell
-            JMenuItem copyItem = new JMenuItem("Copy Cell Value");
+            JMenuItem copyItem = new JMenuItem(I18n.t("dialog.annotationData.menu.copyCell"));
             copyItem.addActionListener(ev -> copyCellValue(row, column));
             contextMenu.add(copyItem);
             
             // Copy selected rows
-            JMenuItem copyRowsItem = new JMenuItem("Copy Selected Rows");
+            JMenuItem copyRowsItem = new JMenuItem(I18n.t("dialog.annotationData.menu.copyRows"));
             copyRowsItem.addActionListener(ev -> copySelectedRows());
             contextMenu.add(copyRowsItem);
             
@@ -1381,19 +1511,20 @@ public class AnnotationDataPanel extends JDialog {
             
             // Column operations
             if (column >= 0) {
-                JMenu columnMenu = new JMenu("Column: " + annotationTable.getColumnName(column));
+                JMenu columnMenu = new JMenu(I18n.t("dialog.annotationData.menu.column",
+                    "name", annotationTable.getColumnName(column)));
                 
-                JMenuItem sortAscItem = new JMenuItem("Sort Ascending");
+                JMenuItem sortAscItem = new JMenuItem(I18n.t("dialog.annotationData.menu.sortAscending"));
                 sortAscItem.addActionListener(ev -> sortColumn(column, true));
                 columnMenu.add(sortAscItem);
                 
-                JMenuItem sortDescItem = new JMenuItem("Sort Descending");
+                JMenuItem sortDescItem = new JMenuItem(I18n.t("dialog.annotationData.menu.sortDescending"));
                 sortDescItem.addActionListener(ev -> sortColumn(column, false));
                 columnMenu.add(sortDescItem);
                 
                 columnMenu.addSeparator();
                 
-                JMenuItem removeDuplicatesItem = new JMenuItem("Remove Duplicates in Column");
+                JMenuItem removeDuplicatesItem = new JMenuItem(I18n.t("dialog.annotationData.menu.removeDuplicates"));
                 removeDuplicatesItem.addActionListener(ev -> removeDuplicatesInColumn(column));
                 columnMenu.add(removeDuplicatesItem);
                 
@@ -1403,11 +1534,11 @@ public class AnnotationDataPanel extends JDialog {
             contextMenu.addSeparator();
             
             // Selection operations
-            JMenuItem selectAllItem = new JMenuItem("Select All Rows");
+            JMenuItem selectAllItem = new JMenuItem(I18n.t("dialog.annotationData.menu.selectAll"));
             selectAllItem.addActionListener(ev -> annotationTable.selectAll());
             contextMenu.add(selectAllItem);
             
-            JMenuItem clearSelectionItem = new JMenuItem("Clear Selection");
+            JMenuItem clearSelectionItem = new JMenuItem(I18n.t("dialog.annotationData.menu.clearSelection"));
             clearSelectionItem.addActionListener(ev -> annotationTable.clearSelection());
             contextMenu.add(clearSelectionItem);
             
@@ -1426,7 +1557,7 @@ public class AnnotationDataPanel extends JDialog {
             StringSelection selection = new StringSelection(text);
             Toolkit.getDefaultToolkit().getSystemClipboard().setContents(selection, null);
             
-            statusLabel.setText("Copied cell value to clipboard");
+            statusLabel.setText(I18n.t("dialog.annotationData.status.copiedCell"));
         }
     }
     
@@ -1436,7 +1567,7 @@ public class AnnotationDataPanel extends JDialog {
     private void copySelectedRows() {
         int[] selectedRows = annotationTable.getSelectedRows();
         if (selectedRows.length == 0) {
-            statusLabel.setText("No rows selected");
+            statusLabel.setText(I18n.t("dialog.annotationData.status.noRowsSelected"));
             return;
         }
         
@@ -1462,7 +1593,7 @@ public class AnnotationDataPanel extends JDialog {
         StringSelection selection = new StringSelection(content.toString());
         Toolkit.getDefaultToolkit().getSystemClipboard().setContents(selection, null);
         
-        statusLabel.setText("Copied " + selectedRows.length + " rows to clipboard");
+        statusLabel.setText(I18n.t("dialog.annotationData.status.copiedRows", "count", selectedRows.length));
     }
     
     /**
@@ -1499,12 +1630,11 @@ public class AnnotationDataPanel extends JDialog {
         
         // TODO: Implement setAnnotations for MetadataDrivenTableModel
         // tableModel.setAnnotations(uniqueAnnotations);
-        statusLabel.setText("Remove duplicates feature needs to be reimplemented for metadata-driven model");
+        statusLabel.setText(I18n.t("dialog.annotationData.status.removeDuplicatesUnavailable"));
         
         JOptionPane.showMessageDialog(this,
-            "Remove duplicates feature is not yet implemented for the new metadata-driven system.\n" +
-            "This feature will be enhanced in the next update.",
-            "Feature Not Available", JOptionPane.INFORMATION_MESSAGE);
+            I18n.t("dialog.annotationData.message.featureNotAvailable"),
+            I18n.t("dialog.annotationData.dialogTitle.featureNotAvailable"), JOptionPane.INFORMATION_MESSAGE);
     }
     
     // Legacy table model completely removed - replaced by MetadataDrivenTableModel
@@ -1571,6 +1701,19 @@ public class AnnotationDataPanel extends JDialog {
             return safeText(values[index]);
         }
         return "";
+    }
+    
+    /**
+     * Result of resolving a Gene Set's transcript IDs to gene IDs.
+     */
+    private static final class GeneSetLoadResult {
+        private final List<String> geneIds;
+        private final int skippedInputs;
+
+        private GeneSetLoadResult(List<String> geneIds, int skippedInputs) {
+            this.geneIds = geneIds;
+            this.skippedInputs = skippedInputs;
+        }
     }
     
     /**

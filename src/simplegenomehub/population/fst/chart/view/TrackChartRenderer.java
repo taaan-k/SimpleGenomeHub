@@ -472,14 +472,14 @@ public class TrackChartRenderer {
     
     // 绘制轨道上的数据（屏幕轨道视图）
     public void paintTrackData(Graphics2D g, TrackView trackView, GenomeContext genomeContext,
-                              Integer hoveredIndex, Integer selectedIndex) {
+                              Integer hoveredIndex) {
         paintTrackData(g, trackView.getTrackModel(), trackView.getPlotAreaBounds(), genomeContext,
-                       hoveredIndex, selectedIndex);
+                       hoveredIndex);
     }
     
     // 绘制轨道上的数据（按轨道模型 + 绘图区域；导出纯图时也走这里）
     public void paintTrackData(Graphics2D g, TrackModel trackModel, Rectangle plotBounds,
-                              GenomeContext genomeContext, Integer hoveredIndex, Integer selectedIndex) {
+                              GenomeContext genomeContext, Integer hoveredIndex) {
         if (trackModel == null) return;
         if (plotBounds.width <= 0 || plotBounds.height <= 0) return;
         
@@ -505,7 +505,7 @@ public class TrackChartRenderer {
             renderState.put("dataSet", dataSet);
             renderState.put("displayCache", itemCache);
             renderState.put("hoveredIndex", hoveredIndex);
-            renderState.put("selectedIndex", selectedIndex);
+            renderState.put("hoveredDataSetId", mainPanel.getHoveredDataSetId());
             
             // 根据数据类型选择renderer
             if (dataSet.getType() == DataSet.DataType.FST) {

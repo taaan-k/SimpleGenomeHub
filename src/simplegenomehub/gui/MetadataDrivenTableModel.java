@@ -373,12 +373,22 @@ public class MetadataDrivenTableModel extends AbstractTableModel {
             loadData();
             return;
         }
-        Set<String> requested = new HashSet<>(geneIds);
         Set<String> lower = new HashSet<>();
-        for (String gene : requested) lower.add(gene.toLowerCase(Locale.ROOT));
-        filterRows(gene -> partialMatch
-            ? lower.stream().anyMatch(term -> gene.toLowerCase(Locale.ROOT).contains(term))
-            : requested.contains(gene));
+        for (String gene : geneIds) {
+            if (gene == null) continue;
+            String trimmed = gene.trim();
+            if (!trimmed.isEmpty()) lower.add(trimmed.toLowerCase(Locale.ROOT));
+        }
+        if (lower.isEmpty()) {
+            loadData();
+            return;
+        }
+        filterRows(gene -> {
+            String lowerGene = gene.toLowerCase(Locale.ROOT);
+            return partialMatch
+                ? lower.stream().anyMatch(lowerGene::contains)
+                : lower.contains(lowerGene);
+        });
     }
 
     /** Match every annotation row, including multiple annotations for one gene. */

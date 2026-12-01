@@ -17,6 +17,8 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import simplegenomehub.i18n.I18n;
+
 /**
  * FST1JieMian2 - 界面辅助功能类
  * 包含搜索、窗口设置、文件拖拽等功能
@@ -174,7 +176,7 @@ public class FST1JieMian2 {
                                                        Function<String, String> validator,
                                                        BiConsumer<String, String> onRename) {
         if (label == null) return;
-        label.setToolTipText("Double-click to rename");
+        label.setToolTipText(I18n.t("dialog.fstStrategy.tip.doubleClickRename"));
         label.setCursor(Cursor.getPredefinedCursor(Cursor.TEXT_CURSOR));
         label.addMouseListener(new MouseAdapter() {
             @Override
@@ -233,7 +235,7 @@ public class FST1JieMian2 {
             String newName = field.getText() == null ? "" : field.getText().trim();
             String error = validator != null ? validator.apply(newName) : null;
             if (error != null) {
-                JOptionPane.showMessageDialog(parent, error, "Invalid name", JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(parent, error, I18n.t("dialog.fstStrategy.dialogTitle.invalidName"), JOptionPane.WARNING_MESSAGE);
                 return; // 保持编辑状态，让用户继续输入
             }
             label.setText(newName);
@@ -293,17 +295,17 @@ public class FST1JieMian2 {
      */
     public static String validateDisplayName(String name) {
         if (name == null || name.trim().isEmpty()) {
-            return "Name must not be empty.";
+            return I18n.t("dialog.fstStrategy.message.nameEmpty");
         }
         String n = name.trim();
         if (n.length() > 80) {
-            return "Name is too long (80 characters at most).";
+            return I18n.t("dialog.fstStrategy.message.nameTooLong");
         }
         for (char c : n.toCharArray()) {
             if (c == '\\' || c == '/' || c == ':' || c == '*' || c == '?' ||
                 c == '"' || c == '<' || c == '>' || c == '|' ||
                 c == '\n' || c == '\t' || c == '\r') {
-                return "Name must not contain \\ / : * ? \" < > |";
+                return I18n.t("dialog.fstStrategy.message.nameInvalidChars");
             }
         }
         return null;

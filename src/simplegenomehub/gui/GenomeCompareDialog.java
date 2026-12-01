@@ -4,6 +4,7 @@
  */
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.model.SpeciesManager;
 
@@ -23,7 +24,7 @@ public class GenomeCompareDialog extends JDialog {
     private GenomeComparePanel genomeComparePanel;
 
     public GenomeCompareDialog(Window parent, SpeciesInfo initialSpecies, SpeciesManager speciesManager) {
-        super(parent, "MCscanX (Pure Java)", ModalityType.MODELESS);
+        super(parent, I18n.t("speciesInfo.menu.mcscanx"), ModalityType.MODELESS);
 
         this.initialSpecies = initialSpecies;
         this.speciesManager = speciesManager;

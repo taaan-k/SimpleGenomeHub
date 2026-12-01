@@ -41,6 +41,26 @@ public class DataSet {
     public int getIndex() { return index; }
     public String getDisplayName() { return displayName; }
     public String getDescription() { return description; }
+
+    /**
+     * 按显示置换就地重排窗口列表。仅用于所有数据集已对齐到同一窗口网格的情况。
+     *
+     * @param permutation 新列表第 i 位对应的旧列表下标
+     */
+    public void reorderWindows(int[] permutation) {
+        if (windows == null || permutation == null || permutation.length != windows.size()) {
+            return;
+        }
+        for (int index : permutation) {
+            if (index < 0 || index >= windows.size()) {
+                return;
+            }
+        }
+        FSTWindow[] original = windows.toArray(new FSTWindow[0]);
+        for (int i = 0; i < permutation.length; i++) {
+            windows.set(i, original[permutation[i]]);
+        }
+    }
     
     /**
      * 获取文件名（不包含路径）

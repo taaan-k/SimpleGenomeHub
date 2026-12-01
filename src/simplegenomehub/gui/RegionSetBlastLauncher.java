@@ -1,6 +1,7 @@
 package simplegenomehub.gui;
 
 import simplegenomehub.blast.BlastConfig;
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.model.SpeciesManager;
 import simplegenomehub.util.fileio.SequenceExtractor;
@@ -35,15 +36,17 @@ final class RegionSetBlastLauncher {
 
         Window owner = SwingUtilities.getWindowAncestor(parentComponent);
         JDialog progressDialog = createProgressDialog(owner,
-            "Preparing " + getSequenceDisplayName(sequenceType) + " BLAST Query",
-            "Reading Region Set and resolving overlapping genes...");
+            I18n.t("dialog.blastLaunch.progress.preparingQuery",
+                "type", getSequenceDisplayName(sequenceType)),
+            I18n.t("dialog.blastLaunch.progress.readingRegionSetOverlap"));
 
         SwingWorker<PreparedBlastQuery, Void> worker = new SwingWorker<PreparedBlastQuery, Void>() {
             @Override
             protected PreparedBlastQuery doInBackground() throws Exception {
                 List<String> overlappingGeneIds = GeneSetImportSupport.collectOverlappingGeneIds(species, regionSetFile);
                 if (overlappingGeneIds.isEmpty()) {
-                    throw new GeneSetImportSupport.NoGeneFoundException("No Gene Found");
+                    throw new GeneSetImportSupport.NoGeneFoundException(
+                        I18n.t("dialog.blastLaunch.message.noGeneFound"));
                 }
                 return buildGeneSequenceQuery(species, overlappingGeneIds, sequenceType);
             }
@@ -57,11 +60,12 @@ final class RegionSetBlastLauncher {
                     if (!prepared.missingIds.isEmpty()) {
                         JOptionPane.showMessageDialog(parentComponent,
                             buildPartialSuccessMessage(prepared, sequenceType),
-                            "BLAST Query Prepared with Missing Sequences",
+                            I18n.t("dialog.blastLaunch.dialogTitle.missingSequences"),
                             JOptionPane.WARNING_MESSAGE);
                     }
                 } catch (Exception ex) {
-                    handleBlastPreparationException(parentComponent, "prepare BLAST query from region set", ex);
+                    handleBlastPreparationException(parentComponent, "prepare BLAST query from region set",
+                        "dialog.blastLaunch.message.prepareRegionQueryFailed", ex);
                 }
             }
         };
@@ -78,15 +82,16 @@ final class RegionSetBlastLauncher {
 
         Window owner = SwingUtilities.getWindowAncestor(parentComponent);
         JDialog progressDialog = createProgressDialog(owner,
-            "Preparing Region Sequence BLAST Query",
-            "Reading Region Set and extracting genomic sequences...");
+            I18n.t("dialog.blastLaunch.progress.preparingRegionSequence"),
+            I18n.t("dialog.blastLaunch.progress.readingRegionSetSequence"));
 
         SwingWorker<String, Void> worker = new SwingWorker<String, Void>() {
             @Override
             protected String doInBackground() throws Exception {
                 List<GeneSetFileSupport.RegionEntry> regionEntries = loadRegionEntries(regionSetFile);
                 if (regionEntries.isEmpty()) {
-                    throw new IllegalArgumentException("The selected Region Set does not contain any valid regions.");
+                    throw new IllegalArgumentException(
+                        I18n.t("dialog.blastLaunch.message.noValidRegions"));
                 }
 
                 File genomeFile = requireGenomeFile(species);
@@ -103,8 +108,10 @@ final class RegionSetBlastLauncher {
                     );
                     String sequence = SequenceExtractor.extractFeatureSequence(genomeSequences, feature);
                     if (sequence == null || sequence.trim().isEmpty()) {
-                        throw new IllegalStateException("Failed to extract sequence for region: "
-                            + entry.getChromosomeName() + ":" + entry.getStartPos() + "-" + entry.getEndPos());
+                        throw new IllegalStateException(I18n.t(
+                            "dialog.blastLaunch.message.extractRegionFailed",
+                            "region",
+                            entry.getChromosomeName() + ":" + entry.getStartPos() + "-" + entry.getEndPos()));
                     }
 
                     String fastaEntry = GeneSetBlastLauncher.buildFastaEntry(
@@ -128,7 +135,8 @@ final class RegionSetBlastLauncher {
                     String fastaText = get();
                     openBlastDialog(owner, species, speciesManager, BlastConfig.SequenceType.GENOME, fastaText);
                 } catch (Exception ex) {
-                    handleBlastPreparationException(parentComponent, "prepare region sequence BLAST query", ex);
+                    handleBlastPreparationException(parentComponent, "prepare region sequence BLAST query",
+                        "dialog.blastLaunch.message.prepareRegionSequenceQueryFailed", ex);
                 }
             }
         };
@@ -141,24 +149,24 @@ final class RegionSetBlastLauncher {
                                                 SpeciesInfo species, File regionSetFile) {
         if (speciesManager == null || species == null) {
             JOptionPane.showMessageDialog(parentComponent,
-                "Unable to resolve the selected region set to a species.",
-                "Run BLAST Failed",
+                I18n.t("dialog.blastLaunch.message.regionResolveFailed"),
+                I18n.t("dialog.blastLaunch.dialogTitle.runBlastFailed"),
                 JOptionPane.WARNING_MESSAGE);
             return false;
         }
 
         if (regionSetFile == null || !regionSetFile.exists()) {
             JOptionPane.showMessageDialog(parentComponent,
-                "The selected region set file no longer exists.",
-                "Run BLAST Failed",
+                I18n.t("dialog.blastLaunch.message.regionFileMissing"),
+                I18n.t("dialog.blastLaunch.dialogTitle.runBlastFailed"),
                 JOptionPane.WARNING_MESSAGE);
             return false;
         }
 
         if (GeneSetFileSupport.detectSetKind(regionSetFile) != GeneSetFileSupport.SetKind.REGION) {
             JOptionPane.showMessageDialog(parentComponent,
-                "The selected file is not a Region Set.",
-                "Run BLAST Failed",
+                I18n.t("dialog.blastLaunch.message.notRegionSet"),
+                I18n.t("dialog.blastLaunch.dialogTitle.runBlastFailed"),
                 JOptionPane.WARNING_MESSAGE);
             return false;
         }
@@ -197,8 +205,9 @@ final class RegionSetBlastLauncher {
         }
 
         if (foundCount == 0) {
-            throw new IllegalStateException("No " + getSequenceDisplayName(sequenceType)
-                + " sequences were found for genes overlapping the selected Region Set.");
+            throw new IllegalStateException(
+                I18n.t("dialog.blastLaunch.message.noSequencesForOverlap",
+                    "type", getSequenceDisplayName(sequenceType)));
         }
 
         return new PreparedBlastQuery(fastaBuilder.toString().trim(), geneIds.size(), foundCount, missingGeneIds);
@@ -212,15 +221,18 @@ final class RegionSetBlastLauncher {
     private static File requireGenomeFile(SpeciesInfo species) {
         File genomeFile = species.getGenomeFile();
         if (genomeFile == null || !genomeFile.isFile()) {
-            throw new IllegalStateException("Genome FASTA file is missing for species: "
-                + species.getSpeciesDirectoryName());
+            throw new IllegalStateException(
+                I18n.t("dialog.blastLaunch.message.genomeFileMissing",
+                    "species", species.getSpeciesDirectoryName()));
         }
         return genomeFile;
     }
 
     private static int toIntCoordinate(long coordinate) {
         if (coordinate > Integer.MAX_VALUE) {
-            throw new IllegalArgumentException("Region coordinate exceeds supported range: " + coordinate);
+            throw new IllegalArgumentException(
+                I18n.t("dialog.blastLaunch.message.coordinateOutOfRange",
+                    "value", coordinate));
         }
         return (int) coordinate;
     }
@@ -253,12 +265,12 @@ final class RegionSetBlastLauncher {
 
     private static String getSequenceDisplayName(BlastConfig.SequenceType sequenceType) {
         if (sequenceType == BlastConfig.SequenceType.PROTEIN) {
-            return "Protein";
+            return I18n.t("dialog.blastLaunch.sequenceType.protein");
         }
         if (sequenceType == BlastConfig.SequenceType.CDS) {
-            return "CDS";
+            return I18n.t("dialog.blastLaunch.sequenceType.cds");
         }
-        return "Transcript";
+        return I18n.t("dialog.blastLaunch.sequenceType.transcript");
     }
 
     private static JDialog createProgressDialog(Window owner, String title, String message) {
@@ -285,20 +297,18 @@ final class RegionSetBlastLauncher {
 
     private static String buildPartialSuccessMessage(PreparedBlastQuery prepared,
                                                      BlastConfig.SequenceType sequenceType) {
-        StringBuilder message = new StringBuilder();
-        message.append("Loaded ")
-            .append(prepared.foundCount)
-            .append(" of ")
-            .append(prepared.totalInputCount)
-            .append(" overlapping genes into the BLAST query.\n\nMissing ")
-            .append(getSequenceDisplayName(sequenceType).toLowerCase(Locale.ROOT))
-            .append(" sequences for ")
-            .append(prepared.missingIds.size())
-            .append(" genes.");
+        StringBuilder message = new StringBuilder(
+            I18n.t("dialog.blastLaunch.message.partialSuccessOverlap",
+                "found", prepared.foundCount,
+                "total", prepared.totalInputCount,
+                "type", getSequenceDisplayName(sequenceType).toLowerCase(Locale.ROOT),
+                "missing", prepared.missingIds.size()));
 
         int previewCount = Math.min(12, prepared.missingIds.size());
         if (previewCount > 0) {
-            message.append("\n\nFirst missing IDs:\n");
+            message.append("\n\n")
+                .append(I18n.t("dialog.blastLaunch.label.firstMissingIds"))
+                .append('\n');
             for (int i = 0; i < previewCount; i++) {
                 message.append(prepared.missingIds.get(i)).append('\n');
             }
@@ -309,7 +319,8 @@ final class RegionSetBlastLauncher {
         return message.toString().trim();
     }
 
-    private static void handleBlastPreparationException(Component parentComponent, String action, Exception ex) {
+    private static void handleBlastPreparationException(Component parentComponent, String action,
+                                                        String failureMessageKey, Exception ex) {
         Throwable cause = ex;
         if (ex instanceof java.util.concurrent.ExecutionException && ex.getCause() != null) {
             cause = ex.getCause();
@@ -318,15 +329,15 @@ final class RegionSetBlastLauncher {
         if (cause instanceof GeneSetImportSupport.NoGeneFoundException) {
             JOptionPane.showMessageDialog(parentComponent,
                 cause.getMessage(),
-                "Run BLAST Failed",
+                I18n.t("dialog.blastLaunch.dialogTitle.runBlastFailed"),
                 JOptionPane.INFORMATION_MESSAGE);
             return;
         }
 
         logger.warning("Failed to " + action + ": " + cause.getMessage());
         JOptionPane.showMessageDialog(parentComponent,
-            "Failed to " + action + ":\n" + cause.getMessage(),
-            "Run BLAST Failed",
+            I18n.t(failureMessageKey, "error", cause.getMessage()),
+            I18n.t("dialog.blastLaunch.dialogTitle.runBlastFailed"),
             JOptionPane.ERROR_MESSAGE);
     }
 

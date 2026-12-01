@@ -1,5 +1,6 @@
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
 import biocjava.bioDoer.Eggnog.EggnogDbConstants;
 import biocjava.bioDoer.Kegg.KeggBackEndConstants;
 import simplegenomehub.config.SimpleGenomeHubConfig;
@@ -37,9 +38,11 @@ public class AutoFunctionalAnnotationDialog extends JDialog {
     private JProgressBar progressBar;
     private JButton runButton;
     private JButton cancelButton;
+    /** True once a run wrote at least one annotation type; used to open the browser next. */
+    private boolean annotationsImported;
 
     public AutoFunctionalAnnotationDialog(Window parent, SpeciesInfo species) {
-        super(parent, "Auto Func. Annotations - " + species.getSpeciesName(), ModalityType.MODELESS);
+        super(parent, I18n.t("dialog.autoAnnotation.title", "name", species.getSpeciesName()), ModalityType.MODELESS);
         this.species = species;
         initializeComponents();
         setupLayout();
@@ -81,19 +84,19 @@ public class AutoFunctionalAnnotationDialog extends JDialog {
         if (savedCustom != null) {
             customKeggField.setText(savedCustom);
         }
-        browseCustomKeggButton = new JButton("Browse...");
+        browseCustomKeggButton = new JButton(I18n.t("common.browse"));
 
         statusArea = new JTextArea(12, 60);
         statusArea.setEditable(false);
         statusArea.setFont(SimpleGenomeHubStyle.FONT_MONOSPACED_PLAIN_11);
-        statusArea.setText("Auto annotation will use representative proteins and integrate GO/KEGG/PFAM/Description.\n");
+        statusArea.setText(I18n.t("dialog.autoAnnotation.header.intro"));
 
         progressBar = new JProgressBar();
         progressBar.setStringPainted(true);
         progressBar.setVisible(false);
 
-        runButton = new JButton("Run Auto Annotation");
-        cancelButton = new JButton("Cancel");
+        runButton = new JButton(I18n.t("dialog.autoAnnotation.button.run"));
+        cancelButton = new JButton(I18n.t("common.cancel"));
         normalizeBottomButtonSizes();
         applyPrimaryRunButtonStyle();
 
@@ -122,46 +125,46 @@ public class AutoFunctionalAnnotationDialog extends JDialog {
 
     private JPanel createConfigPanel() {
         JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBorder(new TitledBorder("Auto Annotation Configuration"));
+        panel.setBorder(new TitledBorder(I18n.t("dialog.autoAnnotation.section.configuration")));
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(4, 6, 4, 6);
         gbc.anchor = GridBagConstraints.WEST;
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
         gbc.gridx = 0; gbc.gridy = 0; gbc.weightx = 0;
-        panel.add(new JLabel("Input proteins:"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.autoAnnotation.label.inputProteins")), gbc);
         gbc.gridx = 1; gbc.gridy = 0; gbc.weightx = 1.0; gbc.gridwidth = 3;
         panel.add(proteinFileField, gbc);
 
         gbc.gridx = 0; gbc.gridy = 1; gbc.weightx = 0; gbc.gridwidth = 1;
-        panel.add(new JLabel("Tax scope:"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.autoAnnotation.label.taxScope")), gbc);
         gbc.gridx = 1; gbc.gridy = 1; gbc.weightx = 1.0;
         panel.add(taxScopeCombo, gbc);
         gbc.gridx = 2; gbc.gridy = 1; gbc.weightx = 0;
-        panel.add(new JLabel("CPU:"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.autoAnnotation.label.cpu")), gbc);
         gbc.gridx = 3; gbc.gridy = 1; gbc.weightx = 0.3;
         panel.add(cpuSpinner, gbc);
 
         gbc.gridx = 0; gbc.gridy = 2; gbc.weightx = 0;
-        panel.add(new JLabel("E-value:"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.autoAnnotation.label.evalue")), gbc);
         gbc.gridx = 1; gbc.gridy = 2; gbc.weightx = 1.0;
         panel.add(evalueField, gbc);
         gbc.gridx = 2; gbc.gridy = 2; gbc.weightx = 0;
-        panel.add(new JLabel("Output prefix:"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.autoAnnotation.label.outputPrefix")), gbc);
         gbc.gridx = 3; gbc.gridy = 2; gbc.weightx = 1.0;
         panel.add(outputPrefixField, gbc);
 
         gbc.gridx = 0; gbc.gridy = 3; gbc.weightx = 0;
-        panel.add(new JLabel("KEGG mode:"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.autoAnnotation.label.keggMode")), gbc);
         gbc.gridx = 1; gbc.gridy = 3; gbc.weightx = 1.0;
         panel.add(keggModeCombo, gbc);
         gbc.gridx = 2; gbc.gridy = 3; gbc.weightx = 0;
-        panel.add(new JLabel("Backend type:"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.autoAnnotation.label.backendType")), gbc);
         gbc.gridx = 3; gbc.gridy = 3; gbc.weightx = 1.0;
         panel.add(keggTypeCombo, gbc);
 
         gbc.gridx = 0; gbc.gridy = 4; gbc.weightx = 0;
-        panel.add(new JLabel("Custom backend:"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.autoAnnotation.label.customBackend")), gbc);
         gbc.gridx = 1; gbc.gridy = 4; gbc.gridwidth = 2; gbc.weightx = 1.0;
         panel.add(customKeggField, gbc);
         gbc.gridx = 3; gbc.gridy = 4; gbc.gridwidth = 1; gbc.weightx = 0;
@@ -172,7 +175,7 @@ public class AutoFunctionalAnnotationDialog extends JDialog {
 
     private JPanel createStatusPanel() {
         JPanel wrapper = new JPanel(new BorderLayout());
-        wrapper.setBorder(new TitledBorder("Run Status"));
+        wrapper.setBorder(new TitledBorder(I18n.t("dialog.autoAnnotation.section.runStatus")));
         wrapper.add(new JScrollPane(statusArea), BorderLayout.CENTER);
         return wrapper;
     }
@@ -186,7 +189,7 @@ public class AutoFunctionalAnnotationDialog extends JDialog {
 
     private void browseCustomKeggBackend() {
         JFileChooser chooser = new JFileChooser();
-        chooser.setFileFilter(new FileNameExtensionFilter("KEGG backend files", "TBtoolsKeggBackEnd", "txt", "tsv"));
+        chooser.setFileFilter(new FileNameExtensionFilter(I18n.t("dialog.autoAnnotation.filter.keggBackendFiles"), "TBtoolsKeggBackEnd", "txt", "tsv"));
         if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             customKeggField.setText(chooser.getSelectedFile().getAbsolutePath());
         }
@@ -207,7 +210,7 @@ public class AutoFunctionalAnnotationDialog extends JDialog {
         runButton.setEnabled(false);
         progressBar.setVisible(true);
         progressBar.setIndeterminate(true);
-        appendStatus("Starting auto annotation...");
+        appendStatus(I18n.t("dialog.autoAnnotation.log.starting"));
 
         AutoFunctionalAnnotationService.Parameters parameters;
         try {
@@ -215,7 +218,7 @@ public class AutoFunctionalAnnotationDialog extends JDialog {
         } catch (Exception ex) {
             runButton.setEnabled(true);
             progressBar.setVisible(false);
-            JOptionPane.showMessageDialog(this, ex.getMessage(), "Invalid configuration", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, ex.getMessage(), I18n.t("dialog.autoAnnotation.dialogTitle.invalidConfiguration"), JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -249,8 +252,8 @@ public class AutoFunctionalAnnotationDialog extends JDialog {
                     try {
                         AutoFunctionalAnnotationService.Result result = get();
                         StringBuilder summary = new StringBuilder();
-                        summary.append("Auto annotation completed.\n");
-                        summary.append("Raw outputs: ").append(result.getRawOutputDir().getAbsolutePath()).append("\n");
+                        summary.append(I18n.t("dialog.autoAnnotation.log.completed"));
+                        summary.append(I18n.t("dialog.autoAnnotation.log.rawOutputs", "path", result.getRawOutputDir().getAbsolutePath())).append("\n");
                         for (Map.Entry<GeneAnnotationData.AnnotationType, Integer> entry : result.getImportedCounts().entrySet()) {
                             if (entry.getValue() != null && entry.getValue() > 0) {
                                 summary.append(entry.getKey().getShortName())
@@ -260,29 +263,47 @@ public class AutoFunctionalAnnotationDialog extends JDialog {
                             }
                         }
                         appendStatus(summary.toString());
+                        annotationsImported = hasImportedCounts(result);
                         JOptionPane.showMessageDialog(AutoFunctionalAnnotationDialog.this,
-                            summary.toString(), "Auto annotation complete", JOptionPane.INFORMATION_MESSAGE);
+                            summary.toString(), I18n.t("dialog.autoAnnotation.dialogTitle.complete"), JOptionPane.INFORMATION_MESSAGE);
                         dispose();
                     } catch (Exception ex) {
-                        appendStatus("FAILED: " + ex.getMessage());
+                        appendStatus(I18n.t("dialog.autoAnnotation.log.failed", "error", ex.getMessage()));
                         JOptionPane.showMessageDialog(AutoFunctionalAnnotationDialog.this,
-                            ex.getMessage(), "Auto annotation failed", JOptionPane.ERROR_MESSAGE);
+                            ex.getMessage(), I18n.t("dialog.autoAnnotation.dialogTitle.failed"), JOptionPane.ERROR_MESSAGE);
                     }
                 }
             };
         worker.execute();
     }
 
+    /** True when the finished run added annotations, so the caller can open the annotation browser. */
+    public boolean hasImportedAnnotations() {
+        return annotationsImported;
+    }
+
+    private static boolean hasImportedCounts(AutoFunctionalAnnotationService.Result result) {
+        if (result == null || result.getImportedCounts() == null) {
+            return false;
+        }
+        for (Integer count : result.getImportedCounts().values()) {
+            if (count != null && count > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private AutoFunctionalAnnotationService.Parameters buildParameters() {
         String evalue = evalueField.getText().trim();
         if (evalue.isEmpty()) {
-            throw new IllegalArgumentException("E-value is required.");
+            throw new IllegalArgumentException(I18n.t("dialog.autoAnnotation.message.evalueRequired"));
         }
         Double.parseDouble(evalue);
 
         String prefix = outputPrefixField.getText().trim();
         if (prefix.isEmpty()) {
-            throw new IllegalArgumentException("Output prefix is required.");
+            throw new IllegalArgumentException(I18n.t("dialog.autoAnnotation.message.outputPrefixRequired"));
         }
 
         KeggBackendManager.BackendMode mode = isPresetKeggMode()
@@ -293,11 +314,11 @@ public class AutoFunctionalAnnotationDialog extends JDialog {
         if (mode == KeggBackendManager.BackendMode.CUSTOM) {
             String path = customKeggField.getText().trim();
             if (path.isEmpty()) {
-                throw new IllegalArgumentException("Custom KEGG backend file is required in Custom mode.");
+                throw new IllegalArgumentException(I18n.t("dialog.autoAnnotation.message.customBackendRequired"));
             }
             customBackend = new File(path);
             if (!customBackend.isFile()) {
-                throw new IllegalArgumentException("Custom KEGG backend file does not exist.");
+                throw new IllegalArgumentException(I18n.t("dialog.autoAnnotation.message.customBackendMissing"));
             }
         }
 

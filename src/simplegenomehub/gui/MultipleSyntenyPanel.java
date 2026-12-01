@@ -4,6 +4,9 @@
  */
 package simplegenomehub.gui;
 
+import simplegenomehub.util.SpeciesDataEvents;
+
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.GenomeData;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.model.SpeciesManager;
@@ -69,7 +72,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -83,7 +85,6 @@ public class MultipleSyntenyPanel extends JPanel {
     private static final int DEFAULT_CANVAS_HEIGHT = 1000;
     private static final int DEFAULT_EQUAL_LENGTH_WIDTH = 600;
     private static final int DEFAULT_MINIMUM_GENOME_WIDTH = 400;
-    private static final String GENE_SET_NONE_OPTION = "<None>";
     private static final double[] LAYOUT_ZOOM_LEVELS = {
         0.25d, 0.5d, 0.75d, 1.0d, 1.25d, 1.5d, 2.0d, 3.0d, 4.0d, 5.0d
     };
@@ -154,14 +155,15 @@ public class MultipleSyntenyPanel extends JPanel {
 
     private JPanel createLeftPanel() {
         JPanel leftPanel = new JPanel(new BorderLayout(0, 12));
-        leftPanel.setBorder(BorderFactory.createTitledBorder("Genome Selection"));
+        leftPanel.setBorder(BorderFactory.createTitledBorder(
+            I18n.t("dialog.multipleSynteny.section.genomeSelection")));
 
         createSpeciesTree();
         JScrollPane treeScrollPane = new JScrollPane(speciesTree);
         treeScrollPane.setPreferredSize(new Dimension(280, 620));
         leftPanel.add(treeScrollPane, BorderLayout.CENTER);
 
-        addGenomeButton = new JButton("Add Genome");
+        addGenomeButton = new JButton(I18n.t("dialog.multipleSynteny.button.addGenome"));
         addGenomeButton.setPreferredSize(new Dimension(140, 38));
         addGenomeButton.addActionListener(e -> addSelectedGenome());
 
@@ -173,7 +175,8 @@ public class MultipleSyntenyPanel extends JPanel {
     }
 
     private void createSpeciesTree() {
-        DefaultMutableTreeNode root = new DefaultMutableTreeNode("Species List");
+        DefaultMutableTreeNode root = new DefaultMutableTreeNode(
+            I18n.t("dialog.multipleSynteny.label.speciesList"));
         treeModel = new DefaultTreeModel(root);
         speciesTree = new JTree(treeModel);
         speciesTree.setRootVisible(false);
@@ -209,13 +212,10 @@ public class MultipleSyntenyPanel extends JPanel {
 
     private JPanel createLayoutWorkspacePanel() {
         JPanel layoutPanel = new JPanel(new BorderLayout(0, 8));
-        layoutPanel.setBorder(BorderFactory.createTitledBorder("Layout Workspace"));
+        layoutPanel.setBorder(BorderFactory.createTitledBorder(
+            I18n.t("dialog.multipleSynteny.section.layoutWorkspace")));
 
-        JLabel hintLabel = new JLabel(
-            "<html>Left-drag genomes to move them. Right-click two genomes to create a link. "
-                + "Double-click a hovered link to switch its shape.<br>"
-                + "Use the mouse wheel to zoom. Click the left-side button to enable genome position snapping.</html>"
-        );
+        JLabel hintLabel = new JLabel(I18n.t("dialog.multipleSynteny.label.workspaceHint"));
         hintLabel.setFont(SimpleGenomeHubStyle.italic(hintLabel.getFont(), 11f));
         hintLabel.setForeground(new Color(104, 119, 142));
 
@@ -246,7 +246,8 @@ public class MultipleSyntenyPanel extends JPanel {
                 if (selectedLink == linkModel) {
                     selectedLink = null;
                 }
-                appendLogLine("Removed link: " + linkModel.getDisplayLabel());
+                appendLogLine(I18n.t("dialog.multipleSynteny.status.removedLink",
+                    "link", linkModel.getDisplayLabel()));
                 refreshWorkspace();
             }
 
@@ -294,12 +295,11 @@ public class MultipleSyntenyPanel extends JPanel {
         gridSnapToggleButton.setOpaque(true);
         gridSnapToggleButton.setFont(SimpleGenomeHubStyle.bold(gridSnapToggleButton.getFont(), 15f));
         gridSnapToggleButton.setPreferredSize(new Dimension(38, 38));
-        gridSnapToggleButton.setToolTipText(
-            "Toggle grid snap (" + MultipleSyntenyGridSnapHelper.GRID_SPACING
-                + "-unit grid, "
-                + (int) MultipleSyntenyGridSnapHelper.SNAP_TOLERANCE
-                + "-unit tolerance)"
-        );
+        gridSnapToggleButton.setToolTipText(I18n.t(
+            "dialog.multipleSynteny.tip.gridSnap",
+            "spacing", MultipleSyntenyGridSnapHelper.GRID_SPACING,
+            "tolerance", (int) MultipleSyntenyGridSnapHelper.SNAP_TOLERANCE
+        ));
         gridSnapToggleButton.addActionListener(e -> {
             gridSnapEnabled = gridSnapToggleButton.isSelected();
             if (layoutCanvas != null) {
@@ -534,7 +534,7 @@ public class MultipleSyntenyPanel extends JPanel {
         inspectorScrollPane.setPreferredSize(new Dimension(430, 640));
         inspectorPanel.add(inspectorScrollPane, BorderLayout.CENTER);
 
-        startButton = new JButton("Start");
+        startButton = new JButton(I18n.t("common.start"));
         startButton.setPreferredSize(new Dimension(0, 44));
         startButton.addActionListener(e -> startMultipleSynteny());
 
@@ -554,17 +554,14 @@ public class MultipleSyntenyPanel extends JPanel {
 
         JPanel comboHeader = new JPanel(new BorderLayout(8, 0));
         comboHeader.setOpaque(false);
-        comboHeader.add(new JLabel("Highlight Set"), BorderLayout.WEST);
+        comboHeader.add(new JLabel(I18n.t("dialog.multipleSynteny.label.highlightSet")), BorderLayout.WEST);
 
         geneSetComboBox = new JComboBox<>();
         geneSetComboBox.setPreferredSize(SimpleGenomeHubStyle.SIZE_COMBO_280_X_30);
         comboHeader.add(geneSetComboBox, BorderLayout.CENTER);
         geneSetPanel.add(comboHeader, BorderLayout.NORTH);
 
-        JLabel geneSetHintLabel = new JLabel(
-            "<html>Only sets from the selected genome are shown.<br>"
-                + "Region Sets keep original intervals.</html>"
-        );
+        JLabel geneSetHintLabel = new JLabel(I18n.t("dialog.multipleSynteny.label.highlightSetHint"));
         geneSetHintLabel.setFont(SimpleGenomeHubStyle.italic(geneSetHintLabel.getFont(), 11f));
         geneSetHintLabel.setForeground(new Color(118, 128, 142));
         geneSetPanel.add(geneSetHintLabel, BorderLayout.SOUTH);
@@ -580,7 +577,8 @@ public class MultipleSyntenyPanel extends JPanel {
         highlightScrollPane.getViewport().setBackground(textAreaBackground);
         highlightScrollPane.setPreferredSize(new Dimension(0, 104));
         highlightScrollPane.setMinimumSize(new Dimension(0, 104));
-        highlightScrollPane.setBorder(BorderFactory.createTitledBorder("Gene Highlight List"));
+        highlightScrollPane.setBorder(BorderFactory.createTitledBorder(
+            I18n.t("dialog.multipleSynteny.label.geneHighlightList")));
         panel.add(highlightScrollPane, BorderLayout.CENTER);
 
         geneSetComboBox.addActionListener(e -> applySelectedGeneSet());
@@ -590,7 +588,8 @@ public class MultipleSyntenyPanel extends JPanel {
     private JComponent createLogPanel() {
         JPanel logPanel = new JPanel(new BorderLayout());
         logPanel.setOpaque(false);
-        logPanel.setBorder(BorderFactory.createTitledBorder("Log"));
+        logPanel.setBorder(BorderFactory.createTitledBorder(
+            I18n.t("dialog.multipleSynteny.section.log")));
         logPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
         logPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 260));
 
@@ -599,7 +598,7 @@ public class MultipleSyntenyPanel extends JPanel {
         logArea.setLineWrap(true);
         logArea.setWrapStyleWord(true);
         logArea.setFont(SimpleGenomeHubStyle.FONT_MONOSPACED_PLAIN_12);
-        logArea.setText("Log output will appear here.\n");
+        logArea.setText(I18n.t("dialog.multipleSynteny.placeholder.log"));
 
         JScrollPane logScrollPane = new JScrollPane(logArea);
         logScrollPane.setPreferredSize(new Dimension(0, 180));
@@ -640,8 +639,8 @@ public class MultipleSyntenyPanel extends JPanel {
         if (selectedSpecies == null) {
             JOptionPane.showMessageDialog(
                 this,
-                "Please select a genome from the left tree first.",
-                "No Genome Selected",
+                I18n.t("dialog.multipleSynteny.message.selectGenomeFirst"),
+                I18n.t("dialog.multipleSynteny.title.noGenomeSelected"),
                 JOptionPane.WARNING_MESSAGE
             );
             return;
@@ -668,7 +667,8 @@ public class MultipleSyntenyPanel extends JPanel {
             computeDefaultAnchorY(genomeModels.size(), gapLength)
         );
         genomeModels.add(genomeModel);
-        appendLogLine("Added " + genomeModel.getGenomeTitle() + ": " + genomeModel.getDisplayName());
+        appendLogLine(I18n.t("dialog.multipleSynteny.status.addedGenome",
+            "genome", genomeModel.getGenomeTitle(), "name", genomeModel.getDisplayName()));
         selectGenome(genomeModel);
         refreshGeneSetOptions();
         refreshWorkspace();
@@ -721,7 +721,8 @@ public class MultipleSyntenyPanel extends JPanel {
         refreshReusableResults(linkModel);
         linkModels.add(linkModel);
         selectedLink = linkModel;
-        appendLogLine("Added link: " + linkModel.getDisplayLabel());
+        appendLogLine(I18n.t("dialog.multipleSynteny.status.addedLink",
+            "link", linkModel.getDisplayLabel()));
         refreshWorkspace();
     }
 
@@ -755,7 +756,8 @@ public class MultipleSyntenyPanel extends JPanel {
             selectedLink = null;
         }
 
-        appendLogLine("Removed " + genomeTitle + ".");
+        appendLogLine(I18n.t("dialog.multipleSynteny.status.removedGenome",
+            "genome", genomeTitle));
         loadSelectedGenomeHighlightState();
         refreshGeneSetOptions();
         refreshWorkspace();
@@ -1035,7 +1037,7 @@ public class MultipleSyntenyPanel extends JPanel {
             JOptionPane.showMessageDialog(
                 this,
                 ex.getMessage(),
-                "Multiple Synteny Error",
+                I18n.t("dialog.multipleSynteny.title.error"),
                 JOptionPane.ERROR_MESSAGE
             );
             return;
@@ -1043,7 +1045,7 @@ public class MultipleSyntenyPanel extends JPanel {
 
         startButton.setEnabled(false);
         resetLogArea();
-        appendLogLine("Preparing Multiple Synteny...");
+        appendLogLine(I18n.t("dialog.multipleSynteny.status.preparing"));
 
         SwingWorker<MultipleSyntenyService.Result, String> worker =
             new SwingWorker<MultipleSyntenyService.Result, String>() {
@@ -1064,33 +1066,46 @@ public class MultipleSyntenyPanel extends JPanel {
                         startButton.setEnabled(true);
                         try {
                             MultipleSyntenyService.Result result = get();
+                            SpeciesDataEvents.fireChanged();
                             try {
                                 MultipleSyntenyResultViewerDialog.exportPreviewImage(result.getOutputDir());
                             } catch (IOException previewEx) {
-                                appendLogLine("Preview export failed: " + previewEx.getMessage());
+                                appendLogLine(I18n.t(
+                                    "dialog.multipleSynteny.status.previewExportFailed",
+                                    "error", previewEx.getMessage()));
                             }
-                        appendLogLine("Multiple Synteny completed.");
-                        appendLogLine("Batch folder: " + result.getOutputDir().getAbsolutePath());
+                        appendLogLine(I18n.t("dialog.multipleSynteny.status.completed"));
+                        appendLogLine(I18n.t("dialog.multipleSynteny.status.batchFolder",
+                            "path", result.getOutputDir().getAbsolutePath()));
                         for (MultipleSyntenyService.PairResult pairResult : result.getPairResults()) {
-                            appendLogLine(pairResult.getDisplayLabel() + ": " + pairResult.getOutputDir().getAbsolutePath());
+                            appendLogLine(I18n.t(
+                                "dialog.multipleSynteny.status.pairResultFolder",
+                                "pair", pairResult.getDisplayLabel(),
+                                "path", pairResult.getOutputDir().getAbsolutePath()));
                         }
 
                         StringBuilder message = new StringBuilder();
-                        message.append("Multiple Synteny completed.\n\n");
-                        message.append("Batch folder:\n").append(result.getOutputDir().getAbsolutePath()).append("\n\n");
-                        message.append("Pairwise result folders:\n");
+                        message.append(I18n.t("dialog.multipleSynteny.message.completed"));
+                        message.append(I18n.t("dialog.multipleSynteny.message.batchFolder",
+                            "path", result.getOutputDir().getAbsolutePath()));
+                        message.append(I18n.t(
+                            "dialog.multipleSynteny.message.pairwiseResultFolders"));
                         for (MultipleSyntenyService.PairResult pairResult : result.getPairResults()) {
-                            message.append(pairResult.getDisplayLabel())
-                                .append(": ")
-                                .append(pairResult.getOutputDir().getAbsolutePath())
-                                .append("\n");
+                            message.append(I18n.t(
+                                "dialog.multipleSynteny.message.pairResultFolder",
+                                "pair", pairResult.getDisplayLabel(),
+                                "path", pairResult.getOutputDir().getAbsolutePath()));
                         }
 
-                        Object[] options = { "Open Viewer", "Close" };
+                        Object[] options = {
+                            I18n.t("dialog.multipleSynteny.button.openViewer"),
+                            I18n.t("common.close")
+                        };
                         int option = JOptionPane.showOptionDialog(
                             MultipleSyntenyPanel.this,
-                            message.toString() + "\nOpen the rendered result viewer now?",
-                            "Multiple Synteny Finished",
+                            I18n.t("dialog.multipleSynteny.message.openViewerPrompt",
+                                "message", message.toString()),
+                            I18n.t("dialog.multipleSynteny.title.finished"),
                             JOptionPane.YES_NO_OPTION,
                             JOptionPane.INFORMATION_MESSAGE,
                             null,
@@ -1102,11 +1117,13 @@ public class MultipleSyntenyPanel extends JPanel {
                         }
                     } catch (Exception ex) {
                         Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                        appendLogLine("Multiple Synteny failed: " + cause.getMessage());
+                        appendLogLine(I18n.t("dialog.multipleSynteny.status.failed",
+                            "error", cause.getMessage()));
                         JOptionPane.showMessageDialog(
                             MultipleSyntenyPanel.this,
-                            "Multiple Synteny failed:\n" + cause.getMessage(),
-                            "Multiple Synteny Error",
+                            I18n.t("dialog.multipleSynteny.error.failed",
+                                "error", cause.getMessage()),
+                            I18n.t("dialog.multipleSynteny.title.error"),
                             JOptionPane.ERROR_MESSAGE
                         );
                     }
@@ -1126,8 +1143,9 @@ public class MultipleSyntenyPanel extends JPanel {
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(
                 this,
-                "Failed to open Multiple Synteny result viewer:\n" + ex.getMessage(),
-                "Result Viewer Error",
+                I18n.t("dialog.multipleSynteny.error.openResultViewerFailed",
+                    "error", ex.getMessage()),
+                I18n.t("dialog.multipleSynteny.title.resultViewerError"),
                 JOptionPane.ERROR_MESSAGE
             );
         }
@@ -1135,7 +1153,8 @@ public class MultipleSyntenyPanel extends JPanel {
 
     private MultipleSyntenyRunInputs buildRunInputs() {
         if (linkModels.isEmpty()) {
-            throw new IllegalArgumentException("Please create at least one link before starting Multiple Synteny.");
+            throw new IllegalArgumentException(I18n.t(
+                "dialog.multipleSynteny.error.noLinks"));
         }
 
         saveCurrentGenomeHighlightState();
@@ -1150,7 +1169,8 @@ public class MultipleSyntenyPanel extends JPanel {
             linkedGenomes.add(linkModel.getGenome2());
         }
         if (linkedGenomes.size() < 2) {
-            throw new IllegalArgumentException("Multiple Synteny requires at least two linked genomes.");
+            throw new IllegalArgumentException(I18n.t(
+                "dialog.multipleSynteny.error.requiresTwoGenomes"));
         }
 
         Map<MultipleSyntenyGenomeModel, List<String>> highlightGeneIdsByGenome =
@@ -1166,9 +1186,9 @@ public class MultipleSyntenyPanel extends JPanel {
             }
             List<String> chromosomes = genomeModel.getChromosomeList();
             if (chromosomes.isEmpty()) {
-                throw new IllegalArgumentException(
-                    "Please provide at least one chromosome for " + genomeModel.getGenomeTitle() + "."
-                );
+                throw new IllegalArgumentException(I18n.t(
+                    "dialog.multipleSynteny.error.noChromosomeForGenome",
+                    "genome", genomeModel.getGenomeTitle()));
             }
             MultipleSyntenyService.GenomeSelection selection = new MultipleSyntenyService.GenomeSelection(
                 genomeModel.getSlotNumber(),
@@ -1185,9 +1205,8 @@ public class MultipleSyntenyPanel extends JPanel {
             MultipleSyntenyService.GenomeSelection leftSelection = selectionByGenome.get(linkModel.getGenome1());
             MultipleSyntenyService.GenomeSelection rightSelection = selectionByGenome.get(linkModel.getGenome2());
             if (leftSelection == null || rightSelection == null) {
-                throw new IllegalArgumentException(
-                    "A link references a genome that is not available for this run."
-                );
+                throw new IllegalArgumentException(I18n.t(
+                    "dialog.multipleSynteny.error.linkGenomeUnavailable"));
             }
 
             linkRuns.add(new MultipleSyntenyService.LinkRun(
@@ -1372,10 +1391,10 @@ public class MultipleSyntenyPanel extends JPanel {
                 GeneSetGeneIdValidationSupport.showValidationResult(this, typedResult.validationResult);
             }
             if (!typedResult.missingIds.isEmpty()) {
-                throw new IllegalArgumentException(
-                    "Some highlight IDs could not be validated for " + genomeModel.getGenomeTitle() + ":\n"
-                        + String.join("\n", typedResult.missingIds)
-                );
+                throw new IllegalArgumentException(I18n.t(
+                    "dialog.multipleSynteny.error.highlightIdsNotValidated",
+                    "genome", genomeModel.getGenomeTitle(),
+                    "ids", String.join("\n", typedResult.missingIds)));
             }
 
             List<String> resolvedIds = new ArrayList<>(typedResult.resolvedIds);
@@ -1422,10 +1441,10 @@ public class MultipleSyntenyPanel extends JPanel {
                 validationResult
             );
         } catch (Exception ex) {
-            throw new IllegalArgumentException(
-                "Failed to validate highlight IDs for " + genomeModel.getGenomeTitle() + ": " + ex.getMessage(),
-                ex
-            );
+            throw new IllegalArgumentException(I18n.t(
+                "dialog.multipleSynteny.error.highlightIdsValidationFailed",
+                "genome", genomeModel.getGenomeTitle(),
+                "error", ex.getMessage()), ex);
         }
     }
 
@@ -1498,7 +1517,7 @@ public class MultipleSyntenyPanel extends JPanel {
 
         availableGeneSets = loadAvailableGeneSetChoices();
         DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
-        model.addElement(GENE_SET_NONE_OPTION);
+        model.addElement(I18n.t("dialog.multipleSynteny.option.none"));
         for (GeneSetChoice choice : availableGeneSets) {
             model.addElement(choice.getDisplayLabel());
         }
@@ -1574,8 +1593,9 @@ public class MultipleSyntenyPanel extends JPanel {
                 : ex;
             JOptionPane.showMessageDialog(
                 this,
-                "Failed to import selected Highlight Set:\n" + cause.getMessage(),
-                "Import Highlight Set Failed",
+                I18n.t("dialog.multipleSynteny.error.highlightSetImportFailed",
+                    "error", cause.getMessage()),
+                I18n.t("dialog.multipleSynteny.title.highlightSetImportFailed"),
                 cause instanceof GeneSetImportSupport.NoGeneFoundException
                     ? JOptionPane.INFORMATION_MESSAGE
                     : JOptionPane.ERROR_MESSAGE
@@ -1604,13 +1624,12 @@ public class MultipleSyntenyPanel extends JPanel {
             }
         }
 
-        appendLogLine(String.format(
-            Locale.US,
-            "Imported Region Set for %s: %s (%d new / %d total regions).",
-            choice.genomeModel.getGenomeTitle(),
-            setName,
-            addedCount,
-            regionEntries.size()
+        appendLogLine(I18n.t(
+            "dialog.multipleSynteny.status.regionSetImported",
+            "genome", choice.genomeModel.getGenomeTitle(),
+            "set", setName,
+            "added", addedCount,
+            "total", regionEntries.size()
         ));
     }
 

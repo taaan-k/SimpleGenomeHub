@@ -4,6 +4,7 @@
  */
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.*;
 
 import javax.swing.*;
@@ -45,30 +46,30 @@ public class GeneInfoMenuManager {
         JPopupMenu menu = new JPopupMenu();
 
         // Gene Search & Analysis section
-        JMenuItem geneSearchHeader = new JMenuItem("Gene Search & Analysis");
+        JMenuItem geneSearchHeader = new JMenuItem(I18n.t("dialog.geneInfoMenu.section.geneSearch"));
         geneSearchHeader.setEnabled(false);
         geneSearchHeader.setFont(SimpleGenomeHubStyle.bold(geneSearchHeader.getFont()));
         menu.add(geneSearchHeader);
         menu.addSeparator();
 
         // Search Gene by ID
-        JMenuItem searchGeneItem = new JMenuItem("Search Gene by ID");
-        searchGeneItem.setToolTipText("Open comprehensive gene information viewer");
+        JMenuItem searchGeneItem = new JMenuItem(I18n.t("dialog.geneInfoMenu.menu.searchGeneById"));
+        searchGeneItem.setToolTipText(I18n.t("dialog.geneInfoMenu.tip.searchGeneById"));
         searchGeneItem.addActionListener(e -> openGeneViewer());
         menu.add(searchGeneItem);
 
         menu.addSeparator();
 
         // Species Identification section
-        JMenuItem speciesIdHeader = new JMenuItem("Species Identification");
+        JMenuItem speciesIdHeader = new JMenuItem(I18n.t("dialog.geneInfoMenu.section.speciesIdentification"));
         speciesIdHeader.setEnabled(false);
         speciesIdHeader.setFont(SimpleGenomeHubStyle.bold(speciesIdHeader.getFont()));
         menu.add(speciesIdHeader);
         menu.addSeparator();
 
         // Identify Species from IDs
-        JMenuItem identifySpeciesItem = new JMenuItem("Identify Species from IDs");
-        identifySpeciesItem.setToolTipText("Identify species using sequence IDs");
+        JMenuItem identifySpeciesItem = new JMenuItem(I18n.t("dialog.geneInfoMenu.menu.identifySpeciesByIds"));
+        identifySpeciesItem.setToolTipText(I18n.t("dialog.geneInfoMenu.tip.identifySpeciesByIds"));
         identifySpeciesItem.addActionListener(e -> openSpeciesIdentification());
         menu.add(identifySpeciesItem);
 
@@ -86,8 +87,8 @@ public class GeneInfoMenuManager {
                 dialog.setVisible(true);
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(parentWindow,
-                    "Error opening gene viewer: " + e.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
+                    I18n.t("dialog.geneInfoMenu.error.openGeneViewer", "error", e.getMessage()),
+                    I18n.t("common.error"), JOptionPane.ERROR_MESSAGE);
             }
         });
     }
@@ -105,8 +106,8 @@ public class GeneInfoMenuManager {
                 dialog.setVisible(true);
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(parentWindow,
-                    "Error opening species identification: " + e.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
+                    I18n.t("dialog.geneInfoMenu.error.openSpeciesIdentification", "error", e.getMessage()),
+                    I18n.t("common.error"), JOptionPane.ERROR_MESSAGE);
             }
         });
     }

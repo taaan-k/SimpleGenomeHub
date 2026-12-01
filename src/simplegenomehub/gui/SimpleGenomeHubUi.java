@@ -470,6 +470,15 @@ public final class SimpleGenomeHubUi {
         component.setBorder(new CompoundBorder(styled, BorderFactory.createEmptyBorder(2, 2, 2, 2)));
     }
 
+    /** Marks a button as the primary action regardless of the active language. */
+    public static final String PRIMARY_ACTION_PROPERTY = "sgh.primaryAction";
+
+    public static void markPrimaryAction(JButton button) {
+        if (button != null) {
+            button.putClientProperty(PRIMARY_ACTION_PROPERTY, Boolean.TRUE);
+        }
+    }
+
     private static void styleButton(JButton button) {
         button.setFocusPainted(false);
         button.setOpaque(true);
@@ -477,7 +486,7 @@ public final class SimpleGenomeHubUi {
         button.setBorderPainted(true);
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-        boolean primary = isPrimaryAction(button.getText());
+        boolean primary = isPrimaryAction(button);
         if (primary) {
             button.setBackground(DIALOG_PRIMARY_BUTTON);
             button.setForeground(DIALOG_PRIMARY_BUTTON_TEXT);
@@ -493,6 +502,14 @@ public final class SimpleGenomeHubUi {
                 BorderFactory.createEmptyBorder(6, 12, 6, 12)
             ));
         }
+    }
+
+    private static boolean isPrimaryAction(JButton button) {
+        Object explicit = button == null ? null : button.getClientProperty(PRIMARY_ACTION_PROPERTY);
+        if (explicit != null) {
+            return Boolean.TRUE.equals(explicit);
+        }
+        return isPrimaryAction(button == null ? null : button.getText());
     }
 
     private static boolean isPrimaryAction(String text) {

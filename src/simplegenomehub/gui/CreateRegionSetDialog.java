@@ -1,5 +1,6 @@
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.util.fileio.SetNoteSupport;
 
@@ -33,13 +34,13 @@ final class CreateRegionSetDialog extends JDialog {
     private Map<String, SetNoteSupport.Note> pendingNotes = new LinkedHashMap<>();
 
     CreateRegionSetDialog(Window parent, SpeciesInfo species, Runnable onCreateSuccess) {
-        super(parent, "Create a Region Set", ModalityType.MODELESS);
+        super(parent, I18n.t("dialog.createRegionSet.title"), ModalityType.MODELESS);
         this.species = species;
         this.onCreateSuccess = onCreateSuccess;
         this.regionSetNameField = new JTextField();
         this.regionSetArea = new JTextArea(14, 48);
-        this.createButton = new JButton("Create");
-        this.noteButton = new JButton("Note");
+        this.createButton = new JButton(I18n.t("dialog.createRegionSet.button.create"));
+        this.noteButton = new JButton(I18n.t("dialog.createRegionSet.button.note"));
 
         initializeComponents();
         setupLayout();
@@ -75,7 +76,7 @@ final class CreateRegionSetDialog extends JDialog {
         noteButton.setForeground(SimpleGenomeHubStyle.DIALOG_SECONDARY_BUTTON_TEXT);
         noteButton.setFocusPainted(false);
         noteButton.setPreferredSize(new Dimension(120, 38));
-        noteButton.setToolTipText("Add a note and a card colour to the regions above");
+        noteButton.setToolTipText(I18n.t("dialog.createRegionSet.tip.note"));
     }
 
     private void setupLayout() {
@@ -88,7 +89,7 @@ final class CreateRegionSetDialog extends JDialog {
 
         JPanel namePanel = new JPanel(new BorderLayout(0, 6));
         namePanel.setOpaque(false);
-        JLabel nameLabel = new JLabel("Region Set Name");
+        JLabel nameLabel = new JLabel(I18n.t("dialog.createRegionSet.label.name"));
         nameLabel.setFont(SimpleGenomeHubStyle.FONT_SANS_BOLD_12);
         namePanel.add(nameLabel, BorderLayout.NORTH);
         namePanel.add(regionSetNameField, BorderLayout.CENTER);
@@ -96,7 +97,7 @@ final class CreateRegionSetDialog extends JDialog {
 
         JPanel regionPanel = new JPanel(new BorderLayout(0, 6));
         regionPanel.setOpaque(false);
-        JLabel regionLabel = new JLabel("Region Set");
+        JLabel regionLabel = new JLabel(I18n.t("dialog.createRegionSet.label.regionSet"));
         regionLabel.setFont(SimpleGenomeHubStyle.FONT_SANS_BOLD_12);
         JScrollPane scrollPane = new JScrollPane(regionSetArea);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
@@ -178,8 +179,8 @@ final class CreateRegionSetDialog extends JDialog {
         List<String> regionKeys = currentRegionKeys();
         if (regionKeys == null || regionKeys.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "Enter at least one valid region first.",
-                "No Regions",
+                I18n.t("dialog.createRegionSet.message.noRegions"),
+                I18n.t("dialog.createRegionSet.dialogTitle.noRegions"),
                 JOptionPane.INFORMATION_MESSAGE);
             return;
         }
@@ -187,7 +188,10 @@ final class CreateRegionSetDialog extends JDialog {
         String regionSetName = regionSetNameField.getText().trim();
         Map<String, SetNoteSupport.Note> editedNotes = SetNoteUiSupport.editNotes(
             this,
-            "Notes - " + (regionSetName.isEmpty() ? "Region Set" : regionSetName),
+            I18n.t("dialog.createRegionSet.notesTitle", "name",
+                regionSetName.isEmpty()
+                    ? I18n.t("dialog.createRegionSet.name.defaultRegionSet")
+                    : regionSetName),
             regionKeys,
             pendingNotes
         );
@@ -223,8 +227,8 @@ final class CreateRegionSetDialog extends JDialog {
 
         if (GeneSetFileSupport.containsInvalidFileNameChars(regionSetName)) {
             JOptionPane.showMessageDialog(this,
-                "Region Set Name contains invalid filename characters.",
-                "Invalid Region Set Name",
+                I18n.t("dialog.createRegionSet.message.invalidName"),
+                I18n.t("dialog.createRegionSet.dialogTitle.invalidName"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -235,7 +239,7 @@ final class CreateRegionSetDialog extends JDialog {
         } catch (IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(this,
                 ex.getMessage(),
-                "Invalid Region Set",
+                I18n.t("dialog.createRegionSet.dialogTitle.invalidRegionSet"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -243,8 +247,8 @@ final class CreateRegionSetDialog extends JDialog {
         File geneSetDir = species.getGeneSetDir();
         if (geneSetDir == null && !species.createDirectoryStructure()) {
             JOptionPane.showMessageDialog(this,
-                "Failed to initialize GeneSet directory.",
-                "Directory Error",
+                I18n.t("dialog.createRegionSet.message.initDirectoryFailed"),
+                I18n.t("dialog.createRegionSet.dialogTitle.directoryError"),
                 JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -252,16 +256,17 @@ final class CreateRegionSetDialog extends JDialog {
         geneSetDir = species.getGeneSetDir();
         if (geneSetDir == null) {
             JOptionPane.showMessageDialog(this,
-                "GeneSet directory is not available.",
-                "Directory Error",
+                I18n.t("dialog.createRegionSet.message.directoryUnavailable"),
+                I18n.t("dialog.createRegionSet.dialogTitle.directoryError"),
                 JOptionPane.ERROR_MESSAGE);
             return;
         }
 
         if (!geneSetDir.exists() && !geneSetDir.mkdirs()) {
             JOptionPane.showMessageDialog(this,
-                "Failed to create GeneSet directory:\n" + geneSetDir.getAbsolutePath(),
-                "Directory Error",
+                I18n.t("dialog.createRegionSet.message.createDirectoryFailed",
+                    "path", geneSetDir.getAbsolutePath()),
+                I18n.t("dialog.createRegionSet.dialogTitle.directoryError"),
                 JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -270,8 +275,8 @@ final class CreateRegionSetDialog extends JDialog {
             GeneSetFileSupport.buildStandardFileName(regionSetName, GeneSetFileSupport.SetKind.REGION));
         if (outputFile.exists()) {
             JOptionPane.showMessageDialog(this,
-                "Region Set Name conflict.",
-                "Region Set Name Conflict",
+                I18n.t("dialog.createRegionSet.message.nameConflict"),
+                I18n.t("dialog.createRegionSet.dialogTitle.nameConflict"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -279,8 +284,8 @@ final class CreateRegionSetDialog extends JDialog {
         File statsFile = species.getStatsFile();
         if (statsFile == null || !statsFile.exists()) {
             JOptionPane.showMessageDialog(this,
-                "stat.txt was not found for the selected species.",
-                "stat.txt Missing",
+                I18n.t("dialog.createRegionSet.message.statsMissing"),
+                I18n.t("dialog.createRegionSet.dialogTitle.statsMissing"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -309,7 +314,7 @@ final class CreateRegionSetDialog extends JDialog {
                         JOptionPane.showMessageDialog(
                             CreateRegionSetDialog.this,
                             new JScrollPane(errorArea),
-                            "Region Set Validation Failed",
+                            I18n.t("dialog.createRegionSet.dialogTitle.validationFailed"),
                             JOptionPane.WARNING_MESSAGE
                         );
                         return;
@@ -324,8 +329,8 @@ final class CreateRegionSetDialog extends JDialog {
 
                     regionSetCreated = true;
                     JOptionPane.showMessageDialog(CreateRegionSetDialog.this,
-                        "Region set created successfully:\n" + outputFile.getName(),
-                        "Create Complete",
+                        I18n.t("dialog.createRegionSet.message.created", "file", outputFile.getName()),
+                        I18n.t("dialog.createRegionSet.dialogTitle.createComplete"),
                         JOptionPane.INFORMATION_MESSAGE);
                     dispose();
                     if (onCreateSuccess != null) {
@@ -334,8 +339,8 @@ final class CreateRegionSetDialog extends JDialog {
                 } catch (Exception ex) {
                     logger.warning("Failed to create region set: " + ex.getMessage());
                     JOptionPane.showMessageDialog(CreateRegionSetDialog.this,
-                        "Failed to create region set:\n" + ex.getMessage(),
-                        "Create Failed",
+                        I18n.t("dialog.createRegionSet.message.createFailed", "error", ex.getMessage()),
+                        I18n.t("dialog.createRegionSet.dialogTitle.createFailed"),
                         JOptionPane.ERROR_MESSAGE);
                 } finally {
                     setControlsEnabled(true);

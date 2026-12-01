@@ -1,5 +1,6 @@
 package simplegenomehub.population.fst.chart.view;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.population.fst.chart.model.DataSet;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
@@ -91,7 +92,9 @@ public class CardTypeTabStrip extends JPanel {
             this.type = type;
             setOpaque(false);
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            setToolTipText(type == null ? "Show all cards" : ("Show only " + label + " cards"));
+            setToolTipText(type == null
+                ? I18n.t("dialog.fstChart.tip.showAllCards")
+                : I18n.t("dialog.fstChart.tip.showOnlyCards", "type", label));
             addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseClicked(MouseEvent e) {

@@ -35,7 +35,8 @@ public final class PopulationFstRunner {
      * @param owner       window that owns the dialog
      * @param species     genome unit the dataset belongs to (or was dropped for)
      * @param vcfFile     imported dataset inside {@code Population/VCF}, or a temporary file
-     * @param onCompleted invoked with the finished {@code w<window>_s<step>} result folder
+     * @param onCompleted optional extra notification invoked after the result window has been
+     *                    opened; may be {@code null}
      */
     public static void openStrategyWindow(Window owner, SpeciesInfo species, File vcfFile,
                                           FstResultHandler onCompleted) {
@@ -83,12 +84,13 @@ public final class PopulationFstRunner {
             DEFAULT_WINDOW_SIZE, DEFAULT_STEP_SIZE);
         dialog.setRunSpeciesIdentity(species.getSpeciesName(), species.getVersion());
         dialog.setResultHandler(resultDirectory -> {
+            // The runner owns result presentation: every finished run opens its chart window.
+            // onCompleted is only an additional notification (for example a data-tree refresh);
+            // it must not be able to suppress the viewer.
+            PopulationFstViewer.openResultWindow(dialog, species, resultDirectory,
+                dialog.isSortChromosomesByNumber());
             if (onCompleted != null) {
                 onCompleted.onResultsReady(resultDirectory);
-            } else {
-                // Default: show the charts for the freshly written results.
-                PopulationFstViewer.openResultWindow(dialog, species, resultDirectory,
-                    dialog.isSortChromosomesByNumber());
             }
         });
         dialog.setVisible(true);

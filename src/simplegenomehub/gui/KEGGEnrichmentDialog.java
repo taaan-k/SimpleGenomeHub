@@ -5,6 +5,7 @@
 package simplegenomehub.gui;
 
 import simplegenomehub.config.SimpleGenomeHubConfig;
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.model.GeneAnnotationData;
 import simplegenomehub.util.enrichment.EnhancedEnrichmentResult;
@@ -84,12 +85,13 @@ public class KEGGEnrichmentDialog extends JDialog {
     private File gene2KeggFile;
     
     // KEGG analysis parameters
-    private static final String[] KEGG_CATEGORIES = {
+    /** Stable KEGG classification codes; only the displayed labels are translated. */
+    private static final String[] KEGG_CATEGORY_CODES = {
         "All", "Pathway", "Module", "MainClass", "SubClass"
     };
     
     public KEGGEnrichmentDialog(Frame parent, SpeciesInfo species) {
-        super(parent, "KEGG Enrichment Analysis - " + species.getSpeciesDirectoryName(), false);
+        super(parent, I18n.t("dialog.keggEnrichment.title", "name", species.getSpeciesDirectoryName()), false);
         this.targetSpecies = species;
         this.availableGeneSetFiles = new ArrayList<>();
         
@@ -134,11 +136,12 @@ public class KEGGEnrichmentDialog extends JDialog {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 5, 10));
         
-        JLabel titleLabel = new JLabel("KEGG Enrichment Analysis");
+        JLabel titleLabel = new JLabel(I18n.t("dialog.keggEnrichment.header.title"));
         titleLabel.setFont(SimpleGenomeHubStyle.bold(titleLabel.getFont(), 16f));
         titleLabel.setHorizontalAlignment(SwingConstants.CENTER);
         
-        JLabel speciesLabel = new JLabel("Species: " + targetSpecies.getSpeciesName() + " (" + targetSpecies.getVersion() + ")");
+        JLabel speciesLabel = new JLabel(I18n.t("dialog.keggEnrichment.label.species",
+                "name", targetSpecies.getSpeciesName(), "version", targetSpecies.getVersion()));
         speciesLabel.setHorizontalAlignment(SwingConstants.CENTER);
         speciesLabel.setFont(SimpleGenomeHubStyle.italic(speciesLabel.getFont()));
         
@@ -158,7 +161,7 @@ public class KEGGEnrichmentDialog extends JDialog {
         
         // Gene list area
         JPanel genePanel = new JPanel(new BorderLayout(5, 5));
-        genePanel.setBorder(new TitledBorder("Gene List Input"));
+        genePanel.setBorder(new TitledBorder(I18n.t("dialog.keggEnrichment.section.geneListInput")));
         
         // Initialize text area
         geneListTextArea = new JTextArea(8, 30);
@@ -166,7 +169,7 @@ public class KEGGEnrichmentDialog extends JDialog {
         geneListTextArea.setWrapStyleWord(true);
         geneListTextArea.setFont(SimpleGenomeHubStyle.FONT_MONOSPACED_PLAIN_12);
         geneListTextArea.setBorder(BorderFactory.createLoweredBevelBorder());
-        geneListTextArea.setToolTipText("Enter gene IDs, one per line or separated by commas/spaces. Drag and drop file here.");
+        geneListTextArea.setToolTipText(I18n.t("dialog.keggEnrichment.tip.geneListInput"));
         
         // 添加拖拽功能
         geneListTextArea.setDropTarget(new DropTarget(this, DnDConstants.ACTION_REFERENCE,
@@ -174,7 +177,7 @@ public class KEGGEnrichmentDialog extends JDialog {
         geneListTextArea.setDragEnabled(true);
         
         // Gene count label
-        geneCountLabel = new JLabel("Genes: 0");
+        geneCountLabel = new JLabel(I18n.t("dialog.keggEnrichment.label.geneCount", "count", 0));
         geneCountLabel.setFont(SimpleGenomeHubStyle.bold(geneCountLabel.getFont()));
         geneCountLabel.setForeground(new Color(0, 100, 0));
         
@@ -185,14 +188,14 @@ public class KEGGEnrichmentDialog extends JDialog {
         controlsGbc.anchor = GridBagConstraints.WEST;
         controlsGbc.fill = GridBagConstraints.HORIZONTAL;
         
-        loadGeneListButton = new JButton("Load Gene List");
-        loadGeneListButton.setToolTipText("Load gene list from file");
+        loadGeneListButton = new JButton(I18n.t("dialog.keggEnrichment.button.loadGeneList"));
+        loadGeneListButton.setToolTipText(I18n.t("dialog.keggEnrichment.tip.loadGeneList"));
 
         importGeneSetComboBox = new JComboBox<>();
-        importGeneSetComboBox.setToolTipText("Import a Gene Set or resolve genes from a Region Set");
+        importGeneSetComboBox.setToolTipText(I18n.t("dialog.keggEnrichment.tip.importGeneSet"));
         refreshImportGeneSetOptions();
         
-        clearGeneListButton = new JButton("Clear");
+        clearGeneListButton = new JButton(I18n.t("common.clear"));
         
         controlsGbc.gridx = 0;
         controlsGbc.gridy = 0;
@@ -231,7 +234,7 @@ public class KEGGEnrichmentDialog extends JDialog {
      */
     private JPanel createParameterPanel() {
         JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBorder(new TitledBorder("Analysis Parameters"));
+        panel.setBorder(new TitledBorder(I18n.t("dialog.keggEnrichment.section.analysisParameters")));
         
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(5, 5, 5, 5);
@@ -239,37 +242,43 @@ public class KEGGEnrichmentDialog extends JDialog {
         
         // KEGG category selection
         gbc.gridx = 0; gbc.gridy = 0;
-        panel.add(new JLabel("KEGG Category:"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.keggEnrichment.label.keggCategory")), gbc);
         gbc.gridx = 1;
-        keggCategoryComboBox = new JComboBox<>(KEGG_CATEGORIES);
-        keggCategoryComboBox.setSelectedItem("Pathway");
-        keggCategoryComboBox.setToolTipText("Select KEGG classification level for analysis");
+        keggCategoryComboBox = new JComboBox<>(new String[]{
+            I18n.t("dialog.keggEnrichment.category.all"),
+            I18n.t("dialog.keggEnrichment.category.pathway"),
+            I18n.t("dialog.keggEnrichment.category.module"),
+            I18n.t("dialog.keggEnrichment.category.mainClass"),
+            I18n.t("dialog.keggEnrichment.category.subClass")
+        });
+        keggCategoryComboBox.setSelectedIndex(1);
+        keggCategoryComboBox.setToolTipText(I18n.t("dialog.keggEnrichment.tip.keggCategory"));
         SimpleGenomeHubUi.setComboBoxDisplayWidth(keggCategoryComboBox, 180);
         panel.add(keggCategoryComboBox, gbc);
         
         // Max P-value
         gbc.gridx = 0; gbc.gridy = 1;
-        panel.add(new JLabel("Max P-value:"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.keggEnrichment.label.maxPValue")), gbc);
         gbc.gridx = 1;
         maxPValueSpinner = new JSpinner(new SpinnerNumberModel(0.05, 0.001, 1.0, 0.01));
-        maxPValueSpinner.setToolTipText("Maximum p-value for filtering (default 0.05)");
+        maxPValueSpinner.setToolTipText(I18n.t("dialog.keggEnrichment.tip.maxPValue"));
         panel.add(maxPValueSpinner, gbc);
         
         // Minimum gene count
         gbc.gridx = 0; gbc.gridy = 2;
-        panel.add(new JLabel("Min Gene Count:"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.keggEnrichment.label.minGeneCount")), gbc);
         gbc.gridx = 1;
         minGeneCountSpinner = new JSpinner(new SpinnerNumberModel(3, 1, 100, 1));
-        minGeneCountSpinner.setToolTipText("Minimum number of genes required in a term");
+        minGeneCountSpinner.setToolTipText(I18n.t("dialog.keggEnrichment.tip.minGeneCount"));
         panel.add(minGeneCountSpinner, gbc);
         
         // Analysis button
         gbc.gridx = 0; gbc.gridy = 3; gbc.gridwidth = 2; gbc.fill = GridBagConstraints.HORIZONTAL;
-        runAnalysisButton = new JButton("Run KEGG Enrichment");
+        runAnalysisButton = new JButton(I18n.t("dialog.keggEnrichment.button.run"));
         runAnalysisButton.setBackground(new Color(51, 122, 183));
         runAnalysisButton.setForeground(Color.WHITE);
         runAnalysisButton.setFont(SimpleGenomeHubStyle.bold(runAnalysisButton.getFont()));
-        runAnalysisButton.setToolTipText("Start KEGG enrichment analysis using TBtools engine");
+        runAnalysisButton.setToolTipText(I18n.t("dialog.keggEnrichment.tip.run"));
         panel.add(runAnalysisButton, gbc);
         
         return panel;
@@ -280,7 +289,7 @@ public class KEGGEnrichmentDialog extends JDialog {
      */
     private JPanel createResultsPanel() {
         JPanel panel = new JPanel(new BorderLayout(5, 5));
-        panel.setBorder(new TitledBorder("KEGG Enrichment Results"));
+        panel.setBorder(new TitledBorder(I18n.t("dialog.keggEnrichment.section.results")));
         
         // Create table model and table
         tableModel = new KEGGEnrichmentTableModel();
@@ -334,16 +343,16 @@ public class KEGGEnrichmentDialog extends JDialog {
         // Results toolbar
         JPanel toolbarPanel = new JPanel(new FlowLayout());
         
-        exportButton = new JButton("Export Results");
+        exportButton = new JButton(I18n.t("dialog.keggEnrichment.button.exportResults"));
         exportButton.setEnabled(false);
-        exportButton.setToolTipText("Export enrichment results to TSV file");
+        exportButton.setToolTipText(I18n.t("dialog.keggEnrichment.tip.exportResults"));
         
-        visualizeButton = new JButton("Visualize");
+        visualizeButton = new JButton(I18n.t("dialog.keggEnrichment.button.visualization"));
         visualizeButton.setEnabled(false);
-        visualizeButton.setToolTipText("Create enrichment bar plot visualization");
+        visualizeButton.setToolTipText(I18n.t("dialog.keggEnrichment.tip.visualization"));
         visualizeButton.addActionListener(e -> createVisualization());
 
-        clearButton = new JButton("Clear");
+        clearButton = new JButton(I18n.t("common.clear"));
         clearButton.setEnabled(false);
 
         toolbarPanel.add(exportButton);
@@ -364,7 +373,7 @@ public class KEGGEnrichmentDialog extends JDialog {
         progressBar.setStringPainted(true);
         
         // Status label
-        statusLabel = new JLabel("Ready for KEGG enrichment analysis");
+        statusLabel = new JLabel(I18n.t("dialog.keggEnrichment.status.ready"));
         statusLabel.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
         
         panel.add(progressBar, BorderLayout.NORTH);
@@ -401,7 +410,7 @@ public class KEGGEnrichmentDialog extends JDialog {
             File keggAnnotationFile = new File(targetSpecies.getFunctionalAnnotationDir(), "KEGG/KEGG.tsv");
             
             if (!keggAnnotationFile.exists()) {
-                statusLabel.setText("Warning: KEGG annotation file not found. Please import KEGG annotations first.");
+                statusLabel.setText(I18n.t("dialog.keggEnrichment.status.annotationMissing"));
                 runAnalysisButton.setEnabled(false);
                 return;
             }
@@ -438,16 +447,16 @@ public class KEGGEnrichmentDialog extends JDialog {
                 tbToolsKEGGEnricher.setAnnotation(gene2KeggFile.getAbsolutePath());
                 tbToolsKEGGEnricher.setInRefenceKeg(keggReferenceFile.getAbsolutePath());
                 
-                statusLabel.setText("TBtools KEGG enrichment engine initialized successfully");
+                statusLabel.setText(I18n.t("dialog.keggEnrichment.status.engineReady"));
             } else {
-                statusLabel.setText("Error: Failed to prepare KEGG enrichment files");
+                statusLabel.setText(I18n.t("dialog.keggEnrichment.status.prepareFilesFailed"));
                 runAnalysisButton.setEnabled(false);
             }
             
         } catch (Exception e) {
             System.err.println("Failed to initialize TBtools KEGG enrichment: " + e.getMessage());
             e.printStackTrace();
-            statusLabel.setText("Error: Failed to initialize KEGG enrichment engine");
+            statusLabel.setText(I18n.t("dialog.keggEnrichment.status.engineInitFailed"));
             runAnalysisButton.setEnabled(false);
         }
     }
@@ -808,8 +817,8 @@ public class KEGGEnrichmentDialog extends JDialog {
         String geneListText = geneListTextArea.getText().trim();
         if (geneListText.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "Please enter a list of gene IDs for analysis.",
-                "Input Required", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.keggEnrichment.message.inputRequired"),
+                I18n.t("dialog.keggEnrichment.dialogTitle.inputRequired"), JOptionPane.WARNING_MESSAGE);
             return;
         }
         
@@ -817,8 +826,8 @@ public class KEGGEnrichmentDialog extends JDialog {
         List<String> geneList = parseGeneList(geneListText);
         if (geneList.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "No valid gene IDs found in the input.",
-                "Invalid Input", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.keggEnrichment.message.noValidGeneIds"),
+                I18n.t("dialog.keggEnrichment.dialogTitle.invalidInput"), JOptionPane.WARNING_MESSAGE);
             return;
         }
         
@@ -826,7 +835,7 @@ public class KEGGEnrichmentDialog extends JDialog {
         SwingWorker<List<EnhancedEnrichmentResult>, String> worker = new SwingWorker<List<EnhancedEnrichmentResult>, String>() {
             @Override
             protected List<EnhancedEnrichmentResult> doInBackground() throws Exception {
-                publish("Initializing KEGG enrichment analysis...");
+                publish(I18n.t("dialog.keggEnrichment.progress.initializing"));
                 
                 progressBar.setVisible(true);
                 progressBar.setIndeterminate(true);
@@ -868,10 +877,10 @@ public class KEGGEnrichmentDialog extends JDialog {
                     clearButton.setEnabled(!results.isEmpty());
                     
                     if (results.isEmpty()) {
-                        statusLabel.setText("No significant enrichment found with current parameters");
+                        statusLabel.setText(I18n.t("dialog.keggEnrichment.status.noSignificant"));
                         System.out.println("=== UI UPDATE: No significant results ===");
                     } else {
-                        statusLabel.setText(String.format("Analysis complete: %d significant terms found", results.size()));
+                        statusLabel.setText(I18n.t("dialog.keggEnrichment.status.analysisComplete", "count", results.size()));
                         System.out.println("=== UI UPDATE: " + results.size() + " significant terms found ===");
                         
                         // Print first few results for verification
@@ -887,11 +896,11 @@ public class KEGGEnrichmentDialog extends JDialog {
                     progressBar.setVisible(false);
                     runAnalysisButton.setEnabled(true);
                     clearButton.setEnabled(!tableModel.getResults().isEmpty());
-                    statusLabel.setText("Error: " + e.getMessage());
+                    statusLabel.setText(I18n.t("dialog.keggEnrichment.status.error", "error", e.getMessage()));
                     
                     JOptionPane.showMessageDialog(KEGGEnrichmentDialog.this,
-                        "Analysis failed: " + e.getMessage(),
-                        "Analysis Error", JOptionPane.ERROR_MESSAGE);
+                        I18n.t("dialog.keggEnrichment.message.analysisFailed", "error", e.getMessage()),
+                        I18n.t("dialog.keggEnrichment.dialogTitle.analysisError"), JOptionPane.ERROR_MESSAGE);
                 }
             }
         };
@@ -917,7 +926,7 @@ public class KEGGEnrichmentDialog extends JDialog {
     
     private List<EnhancedEnrichmentResult> performKEGGEnrichmentAnalysis(List<String> geneList) throws Exception {
         if (tbToolsKEGGEnricher == null) {
-            throw new Exception("TBtools KEGG enrichment engine not initialized. Please check KEGG annotation files and initialization.");
+            throw new Exception(I18n.t("dialog.keggEnrichment.message.engineNotInitialized"));
         }
         
         // Create temporary files for TBtools
@@ -1053,7 +1062,13 @@ public class KEGGEnrichmentDialog extends JDialog {
     
     
     private String getSelectedKEGGCategory() {
-        return (String) keggCategoryComboBox.getSelectedItem();
+        // The combo box shows translated labels, so read the stable index
+        // instead of the displayed text.
+        int selectedIndex = keggCategoryComboBox.getSelectedIndex();
+        if (selectedIndex >= 0 && selectedIndex < KEGG_CATEGORY_CODES.length) {
+            return KEGG_CATEGORY_CODES[selectedIndex];
+        }
+        return KEGG_CATEGORY_CODES[0];
     }
     
     /**
@@ -1107,7 +1122,7 @@ public class KEGGEnrichmentDialog extends JDialog {
             JPopupMenu contextMenu = new JPopupMenu();
             
             // Copy selected cells
-            JMenuItem copyItem = new JMenuItem("Copy Selected Cells");
+            JMenuItem copyItem = new JMenuItem(I18n.t("dialog.keggEnrichment.menu.copySelectedCells"));
             copyItem.addActionListener(ev -> copySelectedCells());
             copyItem.setAccelerator(KeyStroke.getKeyStroke("control C"));
             contextMenu.add(copyItem);
@@ -1115,18 +1130,18 @@ public class KEGGEnrichmentDialog extends JDialog {
             contextMenu.addSeparator();
             
             // Column operations
-            JMenuItem removeDuplicatesItem = new JMenuItem("Remove Duplicates in Column");
+            JMenuItem removeDuplicatesItem = new JMenuItem(I18n.t("dialog.keggEnrichment.menu.removeDuplicatesInColumn"));
             removeDuplicatesItem.addActionListener(ev -> removeDuplicatesInColumn(column));
             contextMenu.add(removeDuplicatesItem);
             
             contextMenu.addSeparator();
             
             // Sorting options
-            JMenuItem sortAscItem = new JMenuItem("Sort Ascending (A-Z, 0-9)");
+            JMenuItem sortAscItem = new JMenuItem(I18n.t("dialog.keggEnrichment.menu.sortAscending"));
             sortAscItem.addActionListener(ev -> sortColumn(column, true));
             contextMenu.add(sortAscItem);
             
-            JMenuItem sortDescItem = new JMenuItem("Sort Descending (Z-A, 9-0)");
+            JMenuItem sortDescItem = new JMenuItem(I18n.t("dialog.keggEnrichment.menu.sortDescending"));
             sortDescItem.addActionListener(ev -> sortColumn(column, false));
             contextMenu.add(sortDescItem);
             
@@ -1134,11 +1149,11 @@ public class KEGGEnrichmentDialog extends JDialog {
             
             // Filter by selection
             if (resultsTable.getSelectedRowCount() > 0) {
-                JMenuItem filterSelectedItem = new JMenuItem("Show Only Selected Rows");
+                JMenuItem filterSelectedItem = new JMenuItem(I18n.t("dialog.keggEnrichment.menu.showOnlySelectedRows"));
                 filterSelectedItem.addActionListener(ev -> filterBySelectedRows());
                 contextMenu.add(filterSelectedItem);
                 
-                JMenuItem clearFilterItem = new JMenuItem("Clear Filter (Show All)");
+                JMenuItem clearFilterItem = new JMenuItem(I18n.t("dialog.keggEnrichment.menu.clearFilter"));
                 clearFilterItem.addActionListener(ev -> clearTableFilter());
                 contextMenu.add(clearFilterItem);
             }
@@ -1171,8 +1186,9 @@ public class KEGGEnrichmentDialog extends JDialog {
         }
         
         JOptionPane.showMessageDialog(this, 
-            "Removed " + (currentResults.size() - uniqueResults.size()) + " duplicate entries.",
-            "Remove Duplicates", JOptionPane.INFORMATION_MESSAGE);
+            I18n.t("dialog.keggEnrichment.message.removedDuplicates",
+                "count", currentResults.size() - uniqueResults.size()),
+            I18n.t("dialog.keggEnrichment.dialogTitle.removeDuplicates"), JOptionPane.INFORMATION_MESSAGE);
     }
     
     /**
@@ -1202,7 +1218,8 @@ public class KEGGEnrichmentDialog extends JDialog {
         }
         
         tableModel.setResults(selectedResults);
-        statusLabel.setText("Showing " + selectedResults.size() + " filtered results");
+        statusLabel.setText(I18n.t("dialog.keggEnrichment.status.showingFiltered",
+                "count", selectedResults.size()));
     }
     
     /**
@@ -1210,7 +1227,7 @@ public class KEGGEnrichmentDialog extends JDialog {
      */
     private void clearTableFilter() {
         // This would need to store original results - for now just show current
-        statusLabel.setText("Filter cleared - showing all current results");
+        statusLabel.setText(I18n.t("dialog.keggEnrichment.status.filterCleared"));
     }
 
     private void clearResults() {
@@ -1218,7 +1235,7 @@ public class KEGGEnrichmentDialog extends JDialog {
         exportButton.setEnabled(false);
         visualizeButton.setEnabled(false);
         clearButton.setEnabled(false);
-        statusLabel.setText("Results cleared");
+        statusLabel.setText(I18n.t("dialog.keggEnrichment.status.resultsCleared"));
         statusLabel.setForeground(Color.DARK_GRAY);
     }
     
@@ -1230,10 +1247,11 @@ public class KEGGEnrichmentDialog extends JDialog {
         int selectedCols = resultsTable.getSelectedColumnCount();
         
         if (selectedRows > 0 && selectedCols > 0) {
-            String status = String.format("Selected: %d rows × %d columns", selectedRows, selectedCols);
+            String status = I18n.t("dialog.keggEnrichment.status.selection",
+                "rows", selectedRows, "columns", selectedCols);
             if (statusLabel != null) {
                 String currentText = statusLabel.getText();
-                if (!currentText.contains("Selected:")) {
+                if (!currentText.contains(I18n.t("dialog.keggEnrichment.status.selectionPrefix"))) {
                     statusLabel.setText(currentText + " | " + status);
                 }
             }
@@ -1284,8 +1302,8 @@ public class KEGGEnrichmentDialog extends JDialog {
     private void exportResults() {
         if (tableModel.getRowCount() == 0) {
             JOptionPane.showMessageDialog(this,
-                "No results to export.",
-                "Export Error", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.keggEnrichment.message.noResultsToExport"),
+                I18n.t("dialog.keggEnrichment.dialogTitle.exportError"), JOptionPane.WARNING_MESSAGE);
             return;
         }
         
@@ -1298,13 +1316,13 @@ public class KEGGEnrichmentDialog extends JDialog {
                 tableModel.exportToFile(outputFile);
                 
                 JOptionPane.showMessageDialog(this,
-                    "Results exported successfully to: " + outputFile.getAbsolutePath(),
-                    "Export Complete", JOptionPane.INFORMATION_MESSAGE);
+                    I18n.t("dialog.keggEnrichment.message.exported", "path", outputFile.getAbsolutePath()),
+                    I18n.t("dialog.keggEnrichment.dialogTitle.exportComplete"), JOptionPane.INFORMATION_MESSAGE);
                 
             } catch (IOException e) {
                 JOptionPane.showMessageDialog(this,
-                    "Error exporting results: " + e.getMessage(),
-                    "Export Error", JOptionPane.ERROR_MESSAGE);
+                    I18n.t("dialog.keggEnrichment.message.exportFailed", "error", e.getMessage()),
+                    I18n.t("dialog.keggEnrichment.dialogTitle.exportError"), JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -1315,8 +1333,8 @@ public class KEGGEnrichmentDialog extends JDialog {
     private void createVisualization() {
         if (tableModel.getRowCount() == 0) {
             JOptionPane.showMessageDialog(this,
-                "No enrichment results available for visualization.",
-                "Visualization Error", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.keggEnrichment.message.noVisualizationResults"),
+                I18n.t("dialog.keggEnrichment.dialogTitle.visualizationError"), JOptionPane.WARNING_MESSAGE);
             return;
         }
         
@@ -1363,16 +1381,16 @@ public class KEGGEnrichmentDialog extends JDialog {
             barplot.setGraphMode(configDialog.getGraphMode());
             
             // Generate visualization (TBtools will display it automatically)
-            statusLabel.setText("Generating KEGG enrichment visualization...");
+            statusLabel.setText(I18n.t("dialog.keggEnrichment.status.generatingVisualization"));
             barplot.generate();
-            statusLabel.setText("KEGG enrichment visualization created successfully");
+            statusLabel.setText(I18n.t("dialog.keggEnrichment.status.visualizationCreated"));
             
         } catch (Exception e) {
             e.printStackTrace();
-            statusLabel.setText("Error creating visualization: " + e.getMessage());
+            statusLabel.setText(I18n.t("dialog.keggEnrichment.status.visualizationError", "error", e.getMessage()));
             JOptionPane.showMessageDialog(this,
-                "Failed to create visualization: " + e.getMessage(),
-                "Visualization Error", JOptionPane.ERROR_MESSAGE);
+                I18n.t("dialog.keggEnrichment.message.visualizationFailed", "error", e.getMessage()),
+                I18n.t("dialog.keggEnrichment.dialogTitle.visualizationError"), JOptionPane.ERROR_MESSAGE);
         }
     }
     
@@ -1386,10 +1404,12 @@ public class KEGGEnrichmentDialog extends JDialog {
         private JSpinner maxTermsSpinner;
         private JTextField valueFormatField;
         private JComboBox<Barplot.GraphMode> graphModeCombo;
+        /** Stable TSV column identifiers; only the displayed labels are translated. */
+        private static final String[] P_VALUE_COLUMN_CODES = {"P_value", "Adjusted_P_value"};
         private boolean confirmed = false;
         
         public KEGGVisualizationConfigDialog(Dialog parent) {
-            super(parent, "KEGG Visualization Configuration", true);
+            super(parent, I18n.t("dialog.keggEnrichment.visualization.title"), true);
             initComponents();
             setupEventListeners();
             pack();
@@ -1407,44 +1427,47 @@ public class KEGGEnrichmentDialog extends JDialog {
             
             // P-value column selection
             gbc.gridx = 0; gbc.gridy = 0;
-            mainPanel.add(new JLabel("P-value Column:"), gbc);
+            mainPanel.add(new JLabel(I18n.t("dialog.keggEnrichment.visualization.label.pValueColumn")), gbc);
             gbc.gridx = 1;
-            pValueColumnCombo = new JComboBox<>(new String[]{"P_value", "Adjusted_P_value"});
-            pValueColumnCombo.setSelectedItem("Adjusted_P_value");
+            pValueColumnCombo = new JComboBox<>(new String[]{
+                I18n.t("dialog.keggEnrichment.visualization.pValueColumn.raw"),
+                I18n.t("dialog.keggEnrichment.visualization.pValueColumn.adjusted")
+            });
+            pValueColumnCombo.setSelectedIndex(1);
             SimpleGenomeHubUi.setComboBoxDisplayWidth(pValueColumnCombo, 180);
             mainPanel.add(pValueColumnCombo, gbc);
             
             // X-axis label
             gbc.gridx = 0; gbc.gridy = 1;
-            mainPanel.add(new JLabel("X-axis Label:"), gbc);
+            mainPanel.add(new JLabel(I18n.t("dialog.keggEnrichment.visualization.label.xAxis")), gbc);
             gbc.gridx = 1;
-            xLabelField = new JTextField("-log10(Adjusted P-value)", 20);
+            xLabelField = new JTextField(I18n.t("dialog.keggEnrichment.visualization.xLabel.adjusted"), 20);
             mainPanel.add(xLabelField, gbc);
             
             // Y-axis label
             gbc.gridx = 0; gbc.gridy = 2;
-            mainPanel.add(new JLabel("Y-axis Label:"), gbc);
+            mainPanel.add(new JLabel(I18n.t("dialog.keggEnrichment.visualization.label.yAxis")), gbc);
             gbc.gridx = 1;
-            yLabelField = new JTextField("KEGG Pathway", 20);
+            yLabelField = new JTextField(I18n.t("dialog.keggEnrichment.visualization.yLabel.default"), 20);
             mainPanel.add(yLabelField, gbc);
             
             // Max terms to show
             gbc.gridx = 0; gbc.gridy = 3;
-            mainPanel.add(new JLabel("Max Terms:"), gbc);
+            mainPanel.add(new JLabel(I18n.t("dialog.keggEnrichment.visualization.label.maxTerms")), gbc);
             gbc.gridx = 1;
             maxTermsSpinner = new JSpinner(new SpinnerNumberModel(20, 1, 100, 1));
             mainPanel.add(maxTermsSpinner, gbc);
             
             // Value format
             gbc.gridx = 0; gbc.gridy = 4;
-            mainPanel.add(new JLabel("Value Format:"), gbc);
+            mainPanel.add(new JLabel(I18n.t("dialog.keggEnrichment.visualization.label.valueFormat")), gbc);
             gbc.gridx = 1;
             valueFormatField = new JTextField("0.00", 10);
             mainPanel.add(valueFormatField, gbc);
             
             // Graph mode
             gbc.gridx = 0; gbc.gridy = 5;
-            mainPanel.add(new JLabel("Graph Mode:"), gbc);
+            mainPanel.add(new JLabel(I18n.t("dialog.keggEnrichment.visualization.label.graphMode")), gbc);
             gbc.gridx = 1;
             graphModeCombo = new JComboBox<>(Barplot.GraphMode.values());
             graphModeCombo.setSelectedItem(Barplot.GraphMode.Normal);
@@ -1455,8 +1478,8 @@ public class KEGGEnrichmentDialog extends JDialog {
             
             // Button panel
             JPanel buttonPanel = new JPanel(new FlowLayout());
-            JButton okButton = new JButton("Create Visualization");
-            JButton cancelButton = new JButton("Cancel");
+            JButton okButton = new JButton(I18n.t("dialog.keggEnrichment.visualization.button.create"));
+            JButton cancelButton = new JButton(I18n.t("common.cancel"));
             
             okButton.addActionListener(e -> {
                 confirmed = true;
@@ -1476,17 +1499,22 @@ public class KEGGEnrichmentDialog extends JDialog {
         private void setupEventListeners() {
             // Update X-axis label when P-value column changes
             pValueColumnCombo.addActionListener(e -> {
-                String selected = (String) pValueColumnCombo.getSelectedItem();
+                String selected = getPValueColumn();
                 if ("P_value".equals(selected)) {
-                    xLabelField.setText("-log10(P-value)");
+                    xLabelField.setText(I18n.t("dialog.keggEnrichment.visualization.xLabel.raw"));
                 } else {
-                    xLabelField.setText("-log10(Adjusted P-value)");
+                    xLabelField.setText(I18n.t("dialog.keggEnrichment.visualization.xLabel.adjusted"));
                 }
             });
         }
         
         public boolean isConfirmed() { return confirmed; }
-        public String getPValueColumn() { return (String) pValueColumnCombo.getSelectedItem(); }
+        public String getPValueColumn() {
+            int index = pValueColumnCombo.getSelectedIndex();
+            return index >= 0 && index < P_VALUE_COLUMN_CODES.length
+                ? P_VALUE_COLUMN_CODES[index]
+                : P_VALUE_COLUMN_CODES[1];
+        }
         public String getXLabel() { return xLabelField.getText(); }
         public String getYLabel() { return yLabelField.getText(); }
         public int getMaxTerms() { return (Integer) maxTermsSpinner.getValue(); }
@@ -1614,7 +1642,7 @@ public class KEGGEnrichmentDialog extends JDialog {
         if (geneListTextArea != null && geneCountLabel != null) {
             String text = geneListTextArea.getText().trim();
             if (text.isEmpty()) {
-                geneCountLabel.setText("Genes: 0");
+                geneCountLabel.setText(I18n.t("dialog.keggEnrichment.label.geneCount", "count", 0));
             } else {
                 String[] genes = text.split("[\\s,;\\n\\r]+");
                 int count = 0;
@@ -1623,7 +1651,7 @@ public class KEGGEnrichmentDialog extends JDialog {
                         count++;
                     }
                 }
-                geneCountLabel.setText("Genes: " + count);
+                geneCountLabel.setText(I18n.t("dialog.keggEnrichment.label.geneCount", "count", count));
             }
         }
     }
@@ -1633,7 +1661,8 @@ public class KEGGEnrichmentDialog extends JDialog {
      */
     private void loadGeneListFromFile() {
         JFileChooser fileChooser = new JFileChooser();
-        fileChooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Text files (*.txt, *.tsv)", "txt", "tsv"));
+        fileChooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter(
+            I18n.t("dialog.keggEnrichment.filter.textFiles"), "txt", "tsv"));
         
         int result = fileChooser.showOpenDialog(this);
         if (result == JFileChooser.APPROVE_OPTION) {
@@ -1642,16 +1671,17 @@ public class KEGGEnrichmentDialog extends JDialog {
                 List<String> genes = readGeneListFromFile(file);
                 geneListTextArea.setText(String.join("\n", genes));
                 if (statusLabel != null) {
-                    statusLabel.setText("Loaded " + genes.size() + " genes from " + file.getName());
+                    statusLabel.setText(I18n.t("dialog.keggEnrichment.status.loadedGenes",
+                        "count", genes.size(), "file", file.getName()));
                     statusLabel.setForeground(Color.BLUE);
                 }
             } catch (IOException ex) {
                 ex.printStackTrace();
                 JOptionPane.showMessageDialog(this, 
-                    "Error loading gene list: " + ex.getMessage(), 
-                    "Load Error", JOptionPane.ERROR_MESSAGE);
+                    I18n.t("dialog.keggEnrichment.message.loadGeneListFailed", "error", ex.getMessage()), 
+                    I18n.t("dialog.keggEnrichment.dialogTitle.loadError"), JOptionPane.ERROR_MESSAGE);
                 if (statusLabel != null) {
-                    statusLabel.setText("Failed to load gene list");
+                    statusLabel.setText(I18n.t("dialog.keggEnrichment.status.loadGeneListFailed"));
                     statusLabel.setForeground(Color.RED);
                 }
             }
@@ -1665,7 +1695,7 @@ public class KEGGEnrichmentDialog extends JDialog {
         geneListTextArea.setText("");
         geneListTextArea.requestFocusInWindow();
         if (statusLabel != null) {
-            statusLabel.setText("Gene list cleared");
+            statusLabel.setText(I18n.t("dialog.keggEnrichment.status.geneListCleared"));
             statusLabel.setForeground(Color.DARK_GRAY);
         }
     }
@@ -1674,7 +1704,9 @@ public class KEGGEnrichmentDialog extends JDialog {
         availableGeneSetFiles = GeneSetImportSupport.loadAvailableSetFiles(targetSpecies);
 
         DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
-        model.addElement(availableGeneSetFiles.isEmpty() ? "Import Gene Set (No Sets)" : "Import Gene Set");
+        model.addElement(availableGeneSetFiles.isEmpty()
+            ? I18n.t("dialog.keggEnrichment.label.importGeneSetNoSets")
+            : I18n.t("dialog.keggEnrichment.label.importGeneSet"));
         for (File geneSetFile : availableGeneSetFiles) {
             model.addElement(GeneSetImportSupport.buildImportLabel(geneSetFile));
         }
@@ -1698,7 +1730,8 @@ public class KEGGEnrichmentDialog extends JDialog {
 
         File selectedFile = availableGeneSetFiles.get(fileIndex);
         importGeneSetComboBox.setEnabled(false);
-        statusLabel.setText("Importing " + GeneSetFileSupport.extractDisplayName(selectedFile) + "...");
+        statusLabel.setText(I18n.t("dialog.keggEnrichment.status.importing",
+            "name", GeneSetFileSupport.extractDisplayName(selectedFile)));
         statusLabel.setForeground(Color.BLUE);
 
         SwingWorker<GeneSetImportSupport.ImportedGeneSet, Void> worker =
@@ -1718,16 +1751,21 @@ public class KEGGEnrichmentDialog extends JDialog {
                         List<String> importedIds = importedGeneSet.getIds();
                         geneListTextArea.setText(String.join("\n", importedIds));
                         geneListTextArea.setCaretPosition(0);
-                        statusLabel.setText("Imported " + importedIds.size() + " gene IDs from "
-                            + (importedGeneSet.getSetKind() == GeneSetFileSupport.SetKind.REGION ? "Region Set" : "Gene Set"));
+                        statusLabel.setText(I18n.t("dialog.keggEnrichment.status.importedSet",
+                            "count", importedIds.size(),
+                            "type", importedGeneSet.getSetKind() == GeneSetFileSupport.SetKind.REGION
+                                ? I18n.t("dialog.keggEnrichment.label.regionSet")
+                                : I18n.t("dialog.keggEnrichment.label.geneSet")));
                         statusLabel.setForeground(Color.BLUE);
                     } catch (Exception ex) {
                         Throwable cause = ex instanceof java.util.concurrent.ExecutionException && ex.getCause() != null
                             ? ex.getCause()
                             : ex;
 
-                        String message = cause.getMessage() != null ? cause.getMessage() : "Unknown error";
-                        statusLabel.setText("Import failed");
+                        String message = cause.getMessage() != null
+                            ? cause.getMessage()
+                            : I18n.t("dialog.keggEnrichment.message.unknownError");
+                        statusLabel.setText(I18n.t("dialog.keggEnrichment.status.importFailed"));
                         statusLabel.setForeground(Color.RED);
 
                         int messageType = cause instanceof GeneSetImportSupport.NoGeneFoundException
@@ -1736,8 +1774,8 @@ public class KEGGEnrichmentDialog extends JDialog {
 
                         JOptionPane.showMessageDialog(
                             KEGGEnrichmentDialog.this,
-                            "Failed to import selected set:\n" + message,
-                            "Import Gene Set Failed",
+                            I18n.t("dialog.keggEnrichment.message.importFailed", "error", message),
+                            I18n.t("dialog.keggEnrichment.dialogTitle.importFailed"),
                             messageType
                         );
                     }

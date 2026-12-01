@@ -61,6 +61,12 @@ public class PlotInteractionController {
             public void mouseReleased(MouseEvent e) {
                 handlePopupTrigger(e);
             }
+
+            @Override
+            public void mouseExited(MouseEvent e) {
+                // 鼠标离开轨道板后取消悬停高亮，避免高亮环停在原处看起来像常驻强调。
+                mainPanel.updateHoveredIndex(null, null);
+            }
         });
     }
 

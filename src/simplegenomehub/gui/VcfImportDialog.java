@@ -1,5 +1,8 @@
 package simplegenomehub.gui;
 
+import simplegenomehub.util.SpeciesDataEvents;
+
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.PopulationVcfMetadata;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.util.PopulationImportGuard;
@@ -30,28 +33,29 @@ public class VcfImportDialog extends JDialog {
     private final File vcfDirectory;
     private final Runnable onImported;
     private final VcfFileDropPanel fileDropPanel;
-    private final JButton importButton = new JButton("Import");
-    private final JButton cancelButton = new JButton("Cancel");
+    private final JButton importButton = new JButton(I18n.t("common.import"));
+    private final JButton cancelButton = new JButton(I18n.t("common.cancel"));
     private final JProgressBar progressBar = new JProgressBar(0, 100);
     private final AtomicBoolean cancelRequested = new AtomicBoolean();
     private boolean importing;
     private boolean closeAfterCancellation;
+    /** File written by the last successful import; used by the caller to open the workspace. */
+    private File importedFile;
 
     public VcfImportDialog(Window owner, SpeciesInfo species, Runnable onImported) {
         // Modeless on purpose: the main window stays usable while this dialog is open. Operations
         // that would move, delete or re-root the bound genome are refused by PopulationImportGuard.
-        super(owner, "Import VCF File", ModalityType.MODELESS);
+        super(owner, I18n.t("dialog.vcfImport.title"), ModalityType.MODELESS);
         if (species == null || species.getPopulationVcfDir() == null) {
-            throw new IllegalArgumentException("A genome must be selected before importing a VCF file.");
+            throw new IllegalArgumentException(I18n.t("dialog.vcfImport.message.genomeRequired"));
         }
         this.targetSpecies = species;
         this.vcfDirectory = species.getPopulationVcfDir();
         this.onImported = onImported;
-        this.fileDropPanel = new VcfFileDropPanel(species, "VCF File",
-            "Drag one .vcf or .vcf.gz file into this area.\n\n"
-                + "The header is recognized first, chromosome names are compared with this genome, "
-                + "then the file is stored with its statistics.",
-            "The original file is stored unchanged; statistics are generated during import.");
+        this.fileDropPanel = new VcfFileDropPanel(species,
+            I18n.t("dialog.vcfImport.section.vcfFile"),
+            I18n.t("dialog.vcfImport.placeholder.dropFile"),
+            I18n.t("dialog.vcfImport.message.recognizedHint"));
         setupLayout();
         setupEventHandlers();
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
@@ -66,8 +70,9 @@ public class VcfImportDialog extends JDialog {
         setContentPane(content);
 
         JPanel genomePanel = new JPanel(new BorderLayout());
-        genomePanel.setBorder(BorderFactory.createTitledBorder("Selected Genome"));
-        JTextField genomeField = new JTextField(targetSpecies.getSpeciesName() + " (" + targetSpecies.getVersion() + ")");
+        genomePanel.setBorder(BorderFactory.createTitledBorder(I18n.t("dialog.vcfImport.section.selectedGenome")));
+        JTextField genomeField = new JTextField(I18n.t("dialog.vcfImport.label.genomeName",
+            "name", targetSpecies.getSpeciesName(), "version", targetSpecies.getVersion()));
         genomeField.setEditable(false);
         genomeField.setToolTipText(targetSpecies.getSpeciesDir().getAbsolutePath());
         genomePanel.add(genomeField);
@@ -76,7 +81,7 @@ public class VcfImportDialog extends JDialog {
         content.add(fileDropPanel, BorderLayout.CENTER);
 
         JPanel footer = new JPanel(new BorderLayout(0, 8));
-        JLabel storageLabel = new JLabel("Save to: Population / VCF (with statistics)");
+        JLabel storageLabel = new JLabel(I18n.t("dialog.vcfImport.label.storage"));
         storageLabel.setToolTipText(vcfDirectory.getAbsolutePath());
         footer.add(storageLabel, BorderLayout.NORTH);
         progressBar.setStringPainted(true);
@@ -113,15 +118,15 @@ public class VcfImportDialog extends JDialog {
         if (destinationDirectory == null || !destinationDirectory.isDirectory()
                 || speciesDirectory == null || !speciesDirectory.isDirectory()) {
             JOptionPane.showMessageDialog(this,
-                "The selected genome was moved or removed. Please reopen the import window.",
-                "Genome Unavailable", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.vcfImport.genomeUnavailable.message"),
+                I18n.t("dialog.vcfImport.genomeUnavailable.title"), JOptionPane.WARNING_MESSAGE);
             return;
         }
-        if (!PopulationImportGuard.tryBegin(speciesDirectory, "VCF import")) {
+        if (!PopulationImportGuard.tryBegin(speciesDirectory, "vcfImport")) {
             JOptionPane.showMessageDialog(this,
-                PopulationImportGuard.describeBusyFor(speciesDirectory)
-                    + "\nAnother import for the same genome must finish first.",
-                "Import Already Running", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.vcfImport.importBusy.message",
+                    "reason", PopulationImportGuard.describeBusyFor(speciesDirectory)),
+                I18n.t("dialog.vcfImport.importBusy.title"), JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -130,7 +135,7 @@ public class VcfImportDialog extends JDialog {
         fileDropPanel.setInteractionEnabled(false);
         importButton.setEnabled(false);
         progressBar.setValue(0);
-        progressBar.setString("Starting import...");
+        progressBar.setString(I18n.t("dialog.vcfImport.message.startingImport"));
         progressBar.setVisible(true);
 
         SwingWorker<ImportResult, String> worker = new SwingWorker<ImportResult, String>() {
@@ -150,7 +155,8 @@ public class VcfImportDialog extends JDialog {
 
             @Override protected void process(List<String> phases) {
                 if (!phases.isEmpty() && !cancelRequested.get()) {
-                    progressBar.setString(phases.get(phases.size() - 1) + "... " + progressBar.getValue() + "%");
+                    progressBar.setString(I18n.t("dialog.vcfImport.progress.phase",
+                        "phase", phases.get(phases.size() - 1), "percent", progressBar.getValue()));
                 }
             }
 
@@ -158,6 +164,8 @@ public class VcfImportDialog extends JDialog {
                 importing = false;
                 try {
                     ImportResult imported = get();
+                    importedFile = imported.getVcfFile();
+                    SpeciesDataEvents.fireChanged();
                     if (onImported != null) {
                         try {
                             onImported.run();
@@ -167,21 +175,21 @@ public class VcfImportDialog extends JDialog {
                     }
                     JOptionPane.showMessageDialog(VcfImportDialog.this,
                         buildCompletionMessage(imported),
-                        "Import Complete", JOptionPane.INFORMATION_MESSAGE);
+                        I18n.t("dialog.vcfImport.importComplete.title"), JOptionPane.INFORMATION_MESSAGE);
                     dispose();
                 } catch (Exception ex) {
                     Throwable cause = errorCause(ex);
                     if (!(cause instanceof InterruptedIOException)) {
                         LOGGER.log(Level.WARNING, "VCF import failed", cause);
                         JOptionPane.showMessageDialog(VcfImportDialog.this,
-                            "Failed to import VCF file:\n" + cause.getMessage(),
-                            "Import Failed", JOptionPane.ERROR_MESSAGE);
+                            I18n.t("dialog.vcfImport.importFailed.message", "error", cause.getMessage()),
+                            I18n.t("dialog.vcfImport.importFailed.title"), JOptionPane.ERROR_MESSAGE);
                     }
                     if (closeAfterCancellation) {
                         dispose();
                     } else {
                         fileDropPanel.setInteractionEnabled(true);
-                        fileDropPanel.setStatusMessage("Import cancelled or failed. The file is still selected.");
+                        fileDropPanel.setStatusMessage(I18n.t("dialog.vcfImport.message.cancelledOrFailed"));
                         cancelButton.setEnabled(true);
                         progressBar.setVisible(false);
                         importButton.setEnabled(fileDropPanel.hasUsableFile());
@@ -199,27 +207,28 @@ public class VcfImportDialog extends JDialog {
 
     private String buildCompletionMessage(ImportResult imported) {
         PopulationVcfMetadata metadata = imported.getMetadata();
-        StringBuilder message = new StringBuilder();
-        message.append("VCF file imported successfully.\n\n");
-        message.append(imported.getVcfFile().getAbsolutePath()).append("\n\n");
-        message.append("Samples: ").append(metadata.sampleCount).append('\n');
-        message.append("Variant records: ").append(metadata.totalRecords).append('\n');
-        message.append("SNPs: ").append(metadata.snpCount)
-            .append(" | Indels: ").append(metadata.indelCount);
-        if (metadata.multiallelicCount > 0) {
-            message.append(" | Multi-allelic: ").append(metadata.multiallelicCount);
-        }
-        message.append("\n\nReference check: ").append(metadata.checkStatus)
-            .append(" (").append(metadata.matchedChromosomeCount).append('/')
-            .append(metadata.chromosomes.size()).append(" chromosomes matched)");
+        String multiallelicText = metadata.multiallelicCount > 0
+            ? I18n.t("dialog.vcfImport.complete.multiallelic", "count", metadata.multiallelicCount)
+            : "";
+        String warningsText = "";
         if (!metadata.warnings.isEmpty()) {
-            message.append("\n\nWarnings:\n");
+            StringBuilder warnings = new StringBuilder(I18n.t("dialog.vcfImport.complete.warningsHeader"));
             for (String warning : metadata.warnings) {
-                message.append("- ").append(warning).append('\n');
+                warnings.append(I18n.t("dialog.vcfImport.complete.warningItem", "warning", warning));
             }
+            warningsText = warnings.toString();
         }
-        message.append("\nStatistics were saved next to the file and are shown in the Other Data card.");
-        return message.toString();
+        return I18n.t("dialog.vcfImport.complete.message",
+            "path", imported.getVcfFile().getAbsolutePath(),
+            "samples", metadata.sampleCount,
+            "records", metadata.totalRecords,
+            "snps", metadata.snpCount,
+            "indels", metadata.indelCount,
+            "multiallelic", multiallelicText,
+            "status", metadata.checkStatus,
+            "matched", metadata.matchedChromosomeCount,
+            "total", metadata.chromosomes.size(),
+            "warnings", warningsText);
     }
 
     private static Throwable errorCause(Exception exception) {
@@ -227,12 +236,20 @@ public class VcfImportDialog extends JDialog {
             ? exception.getCause() : exception;
     }
 
+    /**
+     * File written by the last successful import, or null when nothing was imported. The caller
+     * uses it after the dialog closes to open the population workspace on the new dataset.
+     */
+    public File getImportedFile() {
+        return importedFile;
+    }
+
     @Override public void dispose() {
         if (importing) {
             closeAfterCancellation = true;
             cancelRequested.set(true);
             cancelButton.setEnabled(false);
-            progressBar.setString("Cancelling import...");
+            progressBar.setString(I18n.t("dialog.vcfImport.message.cancellingImport"));
             return; // Wait for the worker to close streams and remove the staged files.
         }
         fileDropPanel.disposePanel();

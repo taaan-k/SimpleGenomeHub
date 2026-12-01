@@ -362,10 +362,42 @@ public class ExpressionMatrix {
     }
     
     /**
+     * Finds the row for an ID that differs only by a transcript or version suffix, e.g. a matrix
+     * that stores {@code gene1.t2} while the search uses {@code gene1}. Returns an empty map when
+     * no row matches.
+     */
+    public Map<String, Double> getGeneExpressionByNormalizedId(String geneId) {
+        String normalized = normalizeExpressionId(geneId);
+        if (normalized.isEmpty() || geneIds == null) {
+            return new LinkedHashMap<>();
+        }
+        for (String candidate : geneIds) {
+            if (normalized.equals(normalizeExpressionId(candidate))) {
+                return getGeneExpression(candidate);
+            }
+        }
+        return new LinkedHashMap<>();
+    }
+
+    /** Version- and transcript-suffix-insensitive form used to compare expression row IDs. */
+    static String normalizeExpressionId(String id) {
+        if (id == null) {
+            return "";
+        }
+        String normalized = id.trim().toUpperCase(Locale.ROOT);
+        normalized = normalized.replaceAll("\\.\\d+$", "");
+        normalized = normalized.replaceAll("\\.T\\d+$", "");
+        normalized = normalized.replaceAll("_T\\d+$", "");
+        normalized = normalized.replaceAll("_TRANSCRIPT_\\d+$", "");
+        return normalized;
+    }
+
+    /**
      * Get expression values for a specific gene
      */
     public Map<String, Double> getGeneExpression(String geneId) {
-        Map<String, Double> expression = new HashMap<>();
+        // Keep the header sample order: the expression views and the heatmap use it for columns.
+        Map<String, Double> expression = new LinkedHashMap<>();
         
         int geneIndex = Arrays.asList(geneIds).indexOf(geneId);
         if (geneIndex == -1) {

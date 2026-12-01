@@ -4,6 +4,9 @@
  */
 package simplegenomehub.gui;
 
+import simplegenomehub.util.SpeciesDataEvents;
+
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.model.SpeciesManager;
 import simplegenomehub.model.GenomeData;
@@ -86,8 +89,6 @@ public class GenomeComparePanel extends JPanel {
     private int activeGenomeSlot = 1;
     private boolean adjustingGeneSetSelection;
 
-    private static final String GENE_SET_NONE_OPTION = "<None>";
-
     public GenomeComparePanel(SpeciesManager speciesManager) {
         this.speciesManager = speciesManager;
 
@@ -112,7 +113,8 @@ public class GenomeComparePanel extends JPanel {
         JPanel leftPanel = new JPanel(new BorderLayout(0, 12));
 
         JPanel speciesPanel = new JPanel(new BorderLayout());
-        speciesPanel.setBorder(new TitledBorder("Target Species Selection"));
+        speciesPanel.setBorder(new TitledBorder(
+            I18n.t("dialog.genomeCompare.section.targetSpecies")));
 
         createSpeciesTree();
         JScrollPane treeScrollPane = new JScrollPane(speciesTree);
@@ -122,7 +124,7 @@ public class GenomeComparePanel extends JPanel {
         leftPanel.add(speciesPanel, BorderLayout.CENTER);
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        selectButton = new JButton("Select");
+        selectButton = new JButton(I18n.t("dialog.genomeCompare.button.select"));
         selectButton.setPreferredSize(new Dimension(120, 34));
         selectButton.setEnabled(speciesManager != null);
         selectButton.addActionListener(e -> assignSelectedGenome());
@@ -133,7 +135,8 @@ public class GenomeComparePanel extends JPanel {
     }
 
     private void createSpeciesTree() {
-        DefaultMutableTreeNode root = new DefaultMutableTreeNode("Species List");
+        DefaultMutableTreeNode root = new DefaultMutableTreeNode(
+            I18n.t("dialog.genomeCompare.label.speciesList"));
         treeModel = new DefaultTreeModel(root);
         speciesTree = new JTree(treeModel);
         speciesTree.setRootVisible(true);
@@ -177,20 +180,23 @@ public class GenomeComparePanel extends JPanel {
 
     private JPanel createSelectedGenomesPanel() {
         JPanel selectedPanel = new JPanel(new BorderLayout(0, 8));
-        selectedPanel.setBorder(new TitledBorder("Selected Genomes"));
+        selectedPanel.setBorder(new TitledBorder(
+            I18n.t("dialog.genomeCompare.section.selectedGenomes")));
 
         JPanel hintPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        hintPanel.add(new JLabel("Drag a species from the left tree to Genome 1 or Genome 2, or click to choose the target."));
+        hintPanel.add(new JLabel(I18n.t("dialog.genomeCompare.label.assignmentHint")));
         selectedPanel.add(hintPanel, BorderLayout.NORTH);
 
         JPanel slotsPanel = new JPanel(new GridLayout(1, 2, 12, 0));
 
         genome1Field = createGenomeField();
-        genome1Panel = createGenomeSlotPanel("Genome 1", genome1Field, 1);
+        genome1Panel = createGenomeSlotPanel(
+            I18n.t("dialog.genomeCompare.label.genome1"), genome1Field, 1);
         slotsPanel.add(genome1Panel);
 
         genome2Field = createGenomeField();
-        genome2Panel = createGenomeSlotPanel("Genome 2", genome2Field, 2);
+        genome2Panel = createGenomeSlotPanel(
+            I18n.t("dialog.genomeCompare.label.genome2"), genome2Field, 2);
         slotsPanel.add(genome2Panel);
 
         selectedPanel.add(slotsPanel, BorderLayout.CENTER);
@@ -204,8 +210,8 @@ public class GenomeComparePanel extends JPanel {
 
         JPanel labelPanel = new JPanel(new GridLayout(1, 2, 12, 0));
         labelPanel.setOpaque(false);
-        labelPanel.add(new JLabel("Gene Highlight List"));
-        labelPanel.add(new JLabel("Gene Set"));
+        labelPanel.add(new JLabel(I18n.t("dialog.genomeCompare.label.geneHighlightList")));
+        labelPanel.add(new JLabel(I18n.t("dialog.genomeCompare.label.geneSet")));
         panel.add(labelPanel, BorderLayout.NORTH);
 
         JPanel contentPanel = new JPanel(new GridLayout(1, 2, 12, 0));
@@ -221,14 +227,15 @@ public class GenomeComparePanel extends JPanel {
         contentPanel.add(highlightScrollPane);
 
         geneSetComboBox = new JComboBox<>();
-        geneSetComboBox.setPrototypeDisplayValue("Selected Set");
+        geneSetComboBox.setPrototypeDisplayValue(
+            I18n.t("dialog.genomeCompare.placeholder.selectedSet"));
         availableGeneSets = new ArrayList<>();
 
         JPanel geneSetPanel = new JPanel(new BorderLayout(0, 4));
         geneSetPanel.setOpaque(false);
         geneSetPanel.add(geneSetComboBox, BorderLayout.NORTH);
 
-        JTextArea geneSetHintArea = new JTextArea("Links for genes in the list/set will be highlighted.");
+        JTextArea geneSetHintArea = new JTextArea(I18n.t("dialog.genomeCompare.label.geneSetHint"));
         geneSetHintArea.setEditable(false);
         geneSetHintArea.setOpaque(false);
         geneSetHintArea.setLineWrap(true);
@@ -249,7 +256,7 @@ public class GenomeComparePanel extends JPanel {
     }
 
     private JTextField createGenomeField() {
-        JTextField field = new JTextField("No genome selected");
+        JTextField field = new JTextField(I18n.t("dialog.genomeCompare.placeholder.noGenomeSelected"));
         field.setEditable(false);
         field.setBackground(Color.WHITE);
         return field;
@@ -270,7 +277,7 @@ public class GenomeComparePanel extends JPanel {
 
         JPanel chromosomePanel = new JPanel(new BorderLayout(0, 4));
         chromosomePanel.setOpaque(false);
-        chromosomePanel.add(new JLabel("Chromosomes"), BorderLayout.NORTH);
+        chromosomePanel.add(new JLabel(I18n.t("dialog.genomeCompare.label.chromosomes")), BorderLayout.NORTH);
         JScrollPane chromosomeScrollPane = new JScrollPane(chromosomeArea);
         chromosomeScrollPane.setPreferredSize(new Dimension(220, 120));
         chromosomePanel.add(chromosomeScrollPane, BorderLayout.CENTER);
@@ -280,8 +287,9 @@ public class GenomeComparePanel extends JPanel {
         panel.setBackground(INACTIVE_SLOT_BACKGROUND);
         panel.setPreferredSize(new Dimension(220, 210));
         panel.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        field.setToolTipText("Drop a species here to assign " + title + ".");
-        chromosomeArea.setToolTipText("Drop a species here to auto-fill chromosomes for " + title + ".");
+        field.setToolTipText(I18n.t("dialog.genomeCompare.tip.dropToAssign", "title", title));
+        chromosomeArea.setToolTipText(
+            I18n.t("dialog.genomeCompare.tip.dropToFillChromosomes", "title", title));
         SpeciesDragDropSupport.installSpeciesDropTarget(panel, species -> assignGenomeToSlot(species, slotIndex));
         SpeciesDragDropSupport.installSpeciesDropTarget(field, species -> assignGenomeToSlot(species, slotIndex));
         SpeciesDragDropSupport.installSpeciesDropTarget(chromosomeArea, species -> assignGenomeToSlot(species, slotIndex));
@@ -311,7 +319,8 @@ public class GenomeComparePanel extends JPanel {
 
     private JPanel createParametersPanel() {
         JPanel parametersPanel = new JPanel(new GridBagLayout());
-        parametersPanel.setBorder(new TitledBorder("Parameters"));
+        parametersPanel.setBorder(new TitledBorder(
+            I18n.t("dialog.genomeCompare.section.parameters")));
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.insets = new Insets(6, 8, 6, 8);
@@ -321,7 +330,7 @@ public class GenomeComparePanel extends JPanel {
 
         gbc.gridx = 0;
         gbc.gridy = 0;
-        parametersPanel.add(new JLabel("CPU for similarity search"), gbc);
+        parametersPanel.add(new JLabel(I18n.t("dialog.genomeCompare.label.cpu")), gbc);
 
         gbc.gridx = 1;
         gbc.weightx = 1.0;
@@ -331,7 +340,7 @@ public class GenomeComparePanel extends JPanel {
         gbc.gridx = 0;
         gbc.gridy = 1;
         gbc.weightx = 0.0;
-        parametersPanel.add(new JLabel("E-value"), gbc);
+        parametersPanel.add(new JLabel(I18n.t("dialog.genomeCompare.label.evalue")), gbc);
 
         gbc.gridx = 1;
         gbc.weightx = 1.0;
@@ -341,7 +350,7 @@ public class GenomeComparePanel extends JPanel {
         gbc.gridx = 0;
         gbc.gridy = 2;
         gbc.weightx = 0.0;
-        parametersPanel.add(new JLabel("Num of hits"), gbc);
+        parametersPanel.add(new JLabel(I18n.t("dialog.genomeCompare.label.numHits")), gbc);
 
         gbc.gridx = 1;
         gbc.weightx = 1.0;
@@ -351,7 +360,7 @@ public class GenomeComparePanel extends JPanel {
         gbc.gridx = 0;
         gbc.gridy = 3;
         gbc.gridwidth = 2;
-        directPlotCheckBox = new JCheckBox("Direct Plot", true);
+        directPlotCheckBox = new JCheckBox(I18n.t("dialog.genomeCompare.label.directPlot"), true);
         parametersPanel.add(directPlotCheckBox, gbc);
 
         return parametersPanel;
@@ -359,7 +368,7 @@ public class GenomeComparePanel extends JPanel {
 
     private JPanel createStartPanel() {
         JPanel startPanel = new JPanel(new BorderLayout());
-        startButton = new JButton("Start");
+        startButton = new JButton(I18n.t("common.start"));
         startButton.addActionListener(e -> startGenomeCompare());
         startPanel.add(startButton, BorderLayout.CENTER);
         return startPanel;
@@ -367,7 +376,8 @@ public class GenomeComparePanel extends JPanel {
 
     private JPanel createSettingsPanel() {
         JPanel settingsPanel = new JPanel(new GridBagLayout());
-        settingsPanel.setBorder(new TitledBorder("Settings"));
+        settingsPanel.setBorder(new TitledBorder(
+            I18n.t("dialog.genomeCompare.section.settings")));
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
@@ -377,9 +387,10 @@ public class GenomeComparePanel extends JPanel {
         gbc.anchor = GridBagConstraints.WEST;
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        reorderChromosomesCheckBox = new JCheckBox("Reordering of chromosomes", false);
+        reorderChromosomesCheckBox = new JCheckBox(
+            I18n.t("dialog.genomeCompare.label.reorderChromosomes"), false);
         reorderChromosomesCheckBox.setToolTipText(
-            "Rank chromosome pairs by link count and aligned span before launching Dual Synteny Plot."
+            I18n.t("dialog.genomeCompare.tip.reorderChromosomes")
         );
         settingsPanel.add(reorderChromosomesCheckBox, gbc);
 
@@ -388,14 +399,14 @@ public class GenomeComparePanel extends JPanel {
 
     private JPanel createLogPanel() {
         JPanel logPanel = new JPanel(new BorderLayout());
-        logPanel.setBorder(new TitledBorder("Log"));
+        logPanel.setBorder(new TitledBorder(I18n.t("dialog.genomeCompare.section.log")));
 
         logArea = new JTextArea();
         logArea.setEditable(false);
         logArea.setLineWrap(true);
         logArea.setWrapStyleWord(true);
         logArea.setFont(SimpleGenomeHubStyle.FONT_MONOSPACED_PLAIN_12);
-        logArea.setText("Log output will appear here.\n");
+        logArea.setText(I18n.t("dialog.genomeCompare.placeholder.log"));
 
         JScrollPane logScrollPane = new JScrollPane(logArea);
         logPanel.add(logScrollPane, BorderLayout.CENTER);
@@ -438,8 +449,8 @@ public class GenomeComparePanel extends JPanel {
         SpeciesInfo selectedSpecies = getSelectedSpecies();
         if (selectedSpecies == null) {
             JOptionPane.showMessageDialog(this,
-                "Please select a genome from Target Species Selection first.",
-                "No Genome Selected",
+                I18n.t("dialog.genomeCompare.message.selectGenomeFirst"),
+                I18n.t("dialog.genomeCompare.title.noGenomeSelected"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -450,25 +461,24 @@ public class GenomeComparePanel extends JPanel {
     private void startGenomeCompare() {
         if (genome1Species == null) {
             JOptionPane.showMessageDialog(this,
-                "Please select Genome 1 before starting genome compare.",
-                "Genome 1 Missing",
+                I18n.t("dialog.genomeCompare.message.genome1Missing"),
+                I18n.t("dialog.genomeCompare.title.genome1Missing"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         if (genome2Species == null) {
             JOptionPane.showMessageDialog(this,
-                "Please select Genome 2 before starting genome compare.",
-                "Genome 2 Missing",
+                I18n.t("dialog.genomeCompare.message.genome2Missing"),
+                I18n.t("dialog.genomeCompare.title.genome2Missing"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         if (genome1Species.equals(genome2Species)) {
             int confirm = JOptionPane.showConfirmDialog(this,
-                "Genome 1 and Genome 2 are the same species.\n" +
-                    "Continue with a self-comparison?",
-                "Confirm Self Comparison",
+                I18n.t("dialog.genomeCompare.message.selfComparison"),
+                I18n.t("dialog.genomeCompare.title.confirmSelfComparison"),
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.QUESTION_MESSAGE);
             if (confirm != JOptionPane.YES_OPTION) {
@@ -482,14 +492,14 @@ public class GenomeComparePanel extends JPanel {
         } catch (IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(this,
                 ex.getMessage(),
-                "Genome Compare Error",
+                I18n.t("dialog.genomeCompare.title.error"),
                 JOptionPane.ERROR_MESSAGE);
             return;
         }
 
         startButton.setEnabled(false);
         resetLogArea();
-        appendLogLine("Preparing genome compare...");
+        appendLogLine(I18n.t("dialog.genomeCompare.status.preparing"));
 
         SwingWorker<GenomeCompareService.Result, String> worker =
             new SwingWorker<GenomeCompareService.Result, String>() {
@@ -519,6 +529,7 @@ public class GenomeComparePanel extends JPanel {
                     startButton.setEnabled(true);
                     try {
                         GenomeCompareService.Result result = get();
+                        SpeciesDataEvents.fireChanged();
                         File outputDir = result.getOutputDir();
                         StringBuilder message = new StringBuilder();
                         String dualPlotStatus;
@@ -526,57 +537,73 @@ public class GenomeComparePanel extends JPanel {
 
                         try {
                             DualSyntenyPlotLauncher.launch(result, reorderChromosomes);
-                            dualPlotStatus = "Dual Synteny Plot: launched";
+                            dualPlotStatus = I18n.t("dialog.genomeCompare.status.dualPlotLaunched");
                         } catch (Exception visualizationEx) {
-                            dualPlotStatus = "Dual Synteny Plot: failed to launch\n" +
-                                visualizationEx.getMessage();
+                            dualPlotStatus = I18n.t(
+                                "dialog.genomeCompare.status.dualPlotFailed",
+                                "error", visualizationEx.getMessage());
                         }
 
-                        message.append("Genome Compare completed.\n\n");
-                        message.append("Output folder:\n").append(outputDir.getAbsolutePath()).append("\n\n");
+                        message.append(I18n.t("dialog.genomeCompare.message.completed"));
+                        message.append(I18n.t("dialog.genomeCompare.message.outputFolder",
+                            "path", outputDir.getAbsolutePath()));
 
                         File collinearityFile = result.getPrimaryCollinearityFile();
                         if (collinearityFile != null) {
-                            message.append("Primary collinearity file:\n")
-                                .append(collinearityFile.getAbsolutePath())
-                                .append("\n");
+                            message.append(I18n.t(
+                                "dialog.genomeCompare.message.primaryCollinearityFile",
+                                "path", collinearityFile.getAbsolutePath()));
                         }
 
                         if (result.getHtmlOutputs().isEmpty()) {
-                            message.append("\nDirect Plot: off");
+                            message.append(I18n.t("dialog.genomeCompare.message.directPlot",
+                                "value", I18n.t("dialog.genomeCompare.value.off")));
                         } else {
-                            message.append("\nDirect Plot: on");
+                            message.append(I18n.t("dialog.genomeCompare.message.directPlot",
+                                "value", I18n.t("dialog.genomeCompare.value.on")));
                         }
 
                         if (reorderChromosomes) {
                             File reorderingReportFile =
                                 DualSyntenyChromosomeOrderBuilder.getDefaultReportFile(outputDir);
-                            message.append("\nReordering of chromosomes: on");
+                            message.append(I18n.t("dialog.genomeCompare.message.reorderChromosomes",
+                                "value", I18n.t("dialog.genomeCompare.value.on")));
                             if (reorderingReportFile.isFile()) {
-                                message.append("\nChromosome reordering file:\n")
-                                    .append(reorderingReportFile.getAbsolutePath());
+                                message.append(I18n.t(
+                                    "dialog.genomeCompare.message.chromosomeReorderingFile",
+                                    "path", reorderingReportFile.getAbsolutePath()));
                             }
                         } else {
-                            message.append("\nReordering of chromosomes: off");
+                            message.append(I18n.t("dialog.genomeCompare.message.reorderChromosomes",
+                                "value", I18n.t("dialog.genomeCompare.value.off")));
                         }
 
                         message.append("\n").append(dualPlotStatus);
-                        appendLogLine("Genome Compare completed.");
-                        appendLogLine("Output folder: " + outputDir.getAbsolutePath());
-                        appendLogLine("Direct Plot: " + (result.getHtmlOutputs().isEmpty() ? "off" : "on"));
-                        appendLogLine("Reordering of chromosomes: " + (reorderChromosomes ? "on" : "off"));
+                        appendLogLine(I18n.t("dialog.genomeCompare.status.completed"));
+                        appendLogLine(I18n.t("dialog.genomeCompare.status.outputFolder",
+                            "path", outputDir.getAbsolutePath()));
+                        appendLogLine(I18n.t("dialog.genomeCompare.status.directPlot",
+                            "value", result.getHtmlOutputs().isEmpty()
+                                ? I18n.t("dialog.genomeCompare.value.off")
+                                : I18n.t("dialog.genomeCompare.value.on")));
+                        appendLogLine(I18n.t("dialog.genomeCompare.status.reorderChromosomes",
+                            "value", reorderChromosomes
+                                ? I18n.t("dialog.genomeCompare.value.on")
+                                : I18n.t("dialog.genomeCompare.value.off")));
                         appendLogLine(dualPlotStatus);
 
                         JOptionPane.showMessageDialog(GenomeComparePanel.this,
                             message.toString(),
-                            "Genome Compare Finished",
+                            I18n.t("dialog.genomeCompare.title.finished"),
                             JOptionPane.INFORMATION_MESSAGE);
                     } catch (Exception ex) {
                         Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
-                        appendLogLine("Genome Compare failed: " + cause.getMessage());
+                        appendLogLine(I18n.t("dialog.genomeCompare.status.failed",
+                            "error", cause.getMessage()));
                         JOptionPane.showMessageDialog(GenomeComparePanel.this,
-                            "Genome Compare failed:\n" + cause.getMessage(),
-                            "Genome Compare Error",
+                            I18n.t("dialog.genomeCompare.error.failed",
+                                "error", cause.getMessage()),
+                            I18n.t("dialog.genomeCompare.title.error"),
                             JOptionPane.ERROR_MESSAGE);
                     }
                 }
@@ -604,9 +631,9 @@ public class GenomeComparePanel extends JPanel {
     }
 
     private GenomeCompareService.Parameters buildParameters() {
-        int cpu = parsePositiveInteger(cpuField, "CPU for similarity search");
-        double evalue = parsePositiveDouble(evalueField, "E-value");
-        int numHits = parsePositiveInteger(numHitsField, "Num of hits");
+        int cpu = parsePositiveInteger(cpuField, I18n.t("dialog.genomeCompare.label.cpu"));
+        double evalue = parsePositiveDouble(evalueField, I18n.t("dialog.genomeCompare.label.evalue"));
+        int numHits = parsePositiveInteger(numHitsField, I18n.t("dialog.genomeCompare.label.numHits"));
         List<String> highlightGeneIds = collectHighlightGeneIds();
         List<String> genome1Chromosomes = parseChromosomeList(genome1ChromosomeArea);
         List<String> genome2Chromosomes = parseChromosomeList(genome2ChromosomeArea);
@@ -653,8 +680,9 @@ public class GenomeComparePanel extends JPanel {
                 GeneSetGeneIdValidationSupport.showValidationResult(this, typedResult.validationResult);
             }
             if (!typedResult.missingIds.isEmpty()) {
-                throw new IllegalArgumentException("Some highlight IDs could not be validated:\n"
-                    + String.join("\n", typedResult.missingIds));
+                throw new IllegalArgumentException(I18n.t(
+                    "dialog.genomeCompare.error.highlightIdsNotValidated",
+                    "ids", String.join("\n", typedResult.missingIds)));
             }
             resolvedIds.addAll(typedResult.resolvedIds);
             highlightGeneArea.setText(GeneSetFileSupport.formatGeneIds(new ArrayList<>(resolvedIds)));
@@ -691,8 +719,9 @@ public class GenomeComparePanel extends JPanel {
                         matched = true;
                     }
                 } catch (Exception ex) {
-                    throw new IllegalArgumentException("Failed to validate highlight ID '" + inputId + "': "
-                        + ex.getMessage(), ex);
+                    throw new IllegalArgumentException(I18n.t(
+                        "dialog.genomeCompare.error.highlightIdValidationFailed",
+                        "id", inputId, "error", ex.getMessage()), ex);
                 }
             }
             if (!matched) {
@@ -721,34 +750,40 @@ public class GenomeComparePanel extends JPanel {
     private int parsePositiveInteger(JTextField field, String fieldName) {
         String value = field.getText().trim();
         if (value.isEmpty()) {
-            throw new IllegalArgumentException(fieldName + " is required.");
+            throw new IllegalArgumentException(I18n.t(
+                "dialog.genomeCompare.error.fieldRequired", "field", fieldName));
         }
 
         try {
             int parsed = Integer.parseInt(value);
             if (parsed < 1) {
-                throw new IllegalArgumentException(fieldName + " must be at least 1.");
+                throw new IllegalArgumentException(I18n.t(
+                    "dialog.genomeCompare.error.fieldAtLeastOne", "field", fieldName));
             }
             return parsed;
         } catch (NumberFormatException ex) {
-            throw new IllegalArgumentException(fieldName + " must be an integer.");
+            throw new IllegalArgumentException(I18n.t(
+                "dialog.genomeCompare.error.fieldInteger", "field", fieldName));
         }
     }
 
     private double parsePositiveDouble(JTextField field, String fieldName) {
         String value = field.getText().trim();
         if (value.isEmpty()) {
-            throw new IllegalArgumentException(fieldName + " is required.");
+            throw new IllegalArgumentException(I18n.t(
+                "dialog.genomeCompare.error.fieldRequired", "field", fieldName));
         }
 
         try {
             double parsed = Double.parseDouble(value);
             if (parsed <= 0) {
-                throw new IllegalArgumentException(fieldName + " must be greater than 0.");
+                throw new IllegalArgumentException(I18n.t(
+                    "dialog.genomeCompare.error.fieldGreaterThanZero", "field", fieldName));
             }
             return parsed;
         } catch (NumberFormatException ex) {
-            throw new IllegalArgumentException(fieldName + " must be a valid number.");
+            throw new IllegalArgumentException(I18n.t(
+                "dialog.genomeCompare.error.fieldNumber", "field", fieldName));
         }
     }
 
@@ -831,8 +866,10 @@ public class GenomeComparePanel extends JPanel {
     }
 
     private void updateGenomeSlotStyles() {
-        updateSingleSlotStyle(genome1Panel, genome1Field, "Genome 1", activeGenomeSlot == 1);
-        updateSingleSlotStyle(genome2Panel, genome2Field, "Genome 2", activeGenomeSlot == 2);
+        updateSingleSlotStyle(genome1Panel, genome1Field,
+            I18n.t("dialog.genomeCompare.label.genome1"), activeGenomeSlot == 1);
+        updateSingleSlotStyle(genome2Panel, genome2Field,
+            I18n.t("dialog.genomeCompare.label.genome2"), activeGenomeSlot == 2);
     }
 
     private void updateSingleSlotStyle(JPanel panel, JTextField field, String title, boolean active) {
@@ -895,7 +932,7 @@ public class GenomeComparePanel extends JPanel {
 
         availableGeneSets = loadAvailableGeneSetChoices();
         DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
-        model.addElement(GENE_SET_NONE_OPTION);
+        model.addElement(I18n.t("dialog.genomeCompare.option.none"));
         for (GeneSetChoice choice : availableGeneSets) {
             model.addElement(choice.getDisplayLabel());
         }
@@ -973,8 +1010,9 @@ public class GenomeComparePanel extends JPanel {
                 : ex;
             JOptionPane.showMessageDialog(
                 this,
-                "Failed to import selected Gene Set:\n" + cause.getMessage(),
-                "Import Gene Set Failed",
+                I18n.t("dialog.genomeCompare.error.geneSetImportFailed",
+                    "error", cause.getMessage()),
+                I18n.t("dialog.genomeCompare.title.geneSetImportFailed"),
                 cause instanceof GeneSetImportSupport.NoGeneFoundException
                     ? JOptionPane.INFORMATION_MESSAGE
                     : JOptionPane.ERROR_MESSAGE

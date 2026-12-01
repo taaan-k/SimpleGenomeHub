@@ -124,11 +124,11 @@ Alternative BLAST entry points are available from gene-set context menus and gen
 
 ### Expression Data
 
-Expression matrices can be imported into a selected genome data unit. After import, `Explore Expression Data` enables multi-gene expression exploration by manual ID input or saved gene set. Results are displayed as a heatmap-style table and can be passed to TBtools-II Heatmap for visualization.
+Expression matrices can be imported into a selected genome data unit. A successful import opens the expression workspace with the new experiment already selected; `Explore Expression Data` stays available from the menu. Multi-gene expression exploration accepts manual ID input or a saved gene set. Results are displayed as a heatmap-style table and can be passed to TBtools-II Heatmap for visualization.
 
 ### Functional Annotation and Enrichment
 
-Functional annotations can be manually imported or generated through the integrated Java-based eggNOG-mapper workflow. Users select parameters such as taxonomic scope and backend type, then run automated annotation. Once available, annotations can be searched interactively and used for GO/KEGG enrichment analysis.
+Functional annotations can be manually imported or generated through the integrated Java-based eggNOG-mapper workflow. Users select parameters such as taxonomic scope and backend type, then run automated annotation. After an import or a completed automatic run, the annotation browser opens on the new data. Once available, annotations can be searched interactively and used for GO/KEGG enrichment analysis.
 
 Enrichment results can be visualized through TBtools-II after confirming the visualization parameters.
 

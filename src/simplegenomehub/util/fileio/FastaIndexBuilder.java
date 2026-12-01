@@ -4,6 +4,7 @@
 package simplegenomehub.util.fileio;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -62,12 +63,17 @@ public class FastaIndexBuilder {
      */
     public static boolean buildIndex(File fastaFile, File indexFile) {
         logger.info("Building FASTA index for: " + fastaFile.getName());
-        
+
         try {
             List<IndexEntry> entries = new ArrayList<>();
-            
-            try (BufferedReader reader = new BufferedReader(new FileReader(fastaFile))) {
-                String line;
+
+            // Read bytes rather than characters. BufferedReader hides the line terminator,
+            // so the old "+1 for newline" calculation produced wrong offsets for CRLF files:
+            // every line after the first one drifted by one byte and sequence lookups returned
+            // shifted bases. The byte reader records the real terminator length (1 for LF/CR,
+            // 2 for CRLF) so offsets are correct for all three conventions.
+            try (InputStream input = new BufferedInputStream(new FileInputStream(fastaFile))) {
+                ByteLineReader reader = new ByteLineReader(input);
                 String currentSeqId = null;
                 long currentLength = 0;
                 long currentOffset = 0;
@@ -75,56 +81,150 @@ public class FastaIndexBuilder {
                 int lineLength = 0;
                 int lineLengthWithNewline = 0;
                 boolean firstSequenceLine = true;
-                
-                while ((line = reader.readLine()) != null) {
-                    int lineBytes = line.getBytes().length + 1; // +1 for newline
-                    
-                    if (line.startsWith(">")) {
+
+                while (reader.nextLine()) {
+                    int length = reader.getLineLength();
+                    int lineBytes = length + reader.getTerminatorLength();
+                    byte[] line = reader.getLine();
+
+                    if (length > 0 && line[0] == '>') {
                         // Save previous sequence index entry
                         if (currentSeqId != null) {
-                            entries.add(new IndexEntry(currentSeqId, currentLength, currentOffset, 
+                            entries.add(new IndexEntry(currentSeqId, currentLength, currentOffset,
                                                      lineLength, lineLengthWithNewline));
                         }
-                        
+
                         // Start new sequence
-                        currentSeqId = line.substring(1).split("\\s+")[0];
+                        String header = new String(line, 1, length - 1, StandardCharsets.UTF_8);
+                        currentSeqId = header.split("\\s+")[0];
                         currentLength = 0;
                         currentOffset = filePosition + lineBytes;
                         firstSequenceLine = true;
-                        
+
                     } else if (currentSeqId != null) {
                         // Sequence line
                         if (firstSequenceLine) {
-                            lineLength = line.length();
+                            lineLength = length;
                             lineLengthWithNewline = lineBytes;
                             firstSequenceLine = false;
                         }
-                        currentLength += line.length();
+                        currentLength += length;
                     }
-                    
+
                     filePosition += lineBytes;
                 }
-                
+
                 // Save last sequence
                 if (currentSeqId != null) {
-                    entries.add(new IndexEntry(currentSeqId, currentLength, currentOffset, 
+                    entries.add(new IndexEntry(currentSeqId, currentLength, currentOffset,
                                              lineLength, lineLengthWithNewline));
                 }
             }
-            
+
             // Write index file
             try (PrintWriter writer = new PrintWriter(new FileWriter(indexFile))) {
                 for (IndexEntry entry : entries) {
                     writer.println(entry.toString());
                 }
             }
-            
+
             logger.info("FASTA index created: " + entries.size() + " sequences indexed");
             return true;
-            
+
         } catch (IOException e) {
             logger.log(Level.SEVERE, "Error building FASTA index", e);
             return false;
+        }
+    }
+
+    /**
+     * Reads one byte-oriented line and keeps the actual terminator length.
+     * <p>
+     * Java's {@link BufferedReader#readLine()} strips CR/LF and does not report whether the
+     * file used LF, CR or CRLF, which is exactly the information a FASTA index needs for
+     * byte offsets. This reader keeps that information and is also faster for very large
+     * files because it works on a reusable line buffer.
+     */
+    private static final class ByteLineReader {
+        private final InputStream input;
+        private final byte[] readBuffer = new byte[1 << 16];
+        private int readPosition = 0;
+        private int readLimit = 0;
+        private int pushedBack = -1;
+
+        private byte[] line = new byte[256];
+        private int lineLength = 0;
+        private int terminatorLength = 0;
+
+        ByteLineReader(InputStream input) {
+            this.input = input;
+        }
+
+        boolean nextLine() throws IOException {
+            int first = readByte();
+            if (first < 0) {
+                return false;
+            }
+
+            lineLength = 0;
+            terminatorLength = 0;
+
+            int value = first;
+            while (value >= 0 && value != '\n' && value != '\r') {
+                append((byte) value);
+                value = readByte();
+            }
+
+            if (value == '\r') {
+                terminatorLength = 1;
+                int next = readByte();
+                if (next == '\n') {
+                    terminatorLength = 2;
+                } else if (next >= 0) {
+                    pushedBack = next;
+                }
+            } else if (value == '\n') {
+                terminatorLength = 1;
+            }
+            return true;
+        }
+
+        byte[] getLine() {
+            return line;
+        }
+
+        int getLineLength() {
+            return lineLength;
+        }
+
+        int getTerminatorLength() {
+            return terminatorLength;
+        }
+
+        private int readByte() throws IOException {
+            if (pushedBack >= 0) {
+                int value = pushedBack;
+                pushedBack = -1;
+                return value;
+            }
+
+            if (readPosition >= readLimit) {
+                readLimit = input.read(readBuffer);
+                readPosition = 0;
+                if (readLimit <= 0) {
+                    return -1;
+                }
+            }
+            return readBuffer[readPosition++] & 0xFF;
+        }
+
+        private void append(byte value) {
+            if (lineLength == line.length) {
+                byte[] grown = new byte[line.length * 2];
+                System.arraycopy(line, 0, grown, 0, lineLength);
+                line = grown;
+            }
+            line[lineLength++] = value;
         }
     }
     
@@ -209,23 +309,21 @@ public class FastaIndexBuilder {
             int bytesRead = raf.read(buffer);
             
             // Parse the read data and extract sequence
-            String data = new String(buffer, 0, bytesRead);
+            String data = new String(buffer, 0, bytesRead, StandardCharsets.UTF_8);
             for (String line : data.split("\n")) {
                 if (!line.startsWith(">")) {
                     sequence.append(line.trim());
                 }
             }
             
-            // Extract the exact subsequence
+            // The read already starts at "start", so do not subtract "start" again.
+            // Only trim bytes that belong to line terminators at the end of the range.
             String fullSequence = sequence.toString();
-            int seqStart = start - 1; // Convert to 0-based
-            int seqEnd = Math.min(end, fullSequence.length());
-            
-            if (seqStart < fullSequence.length()) {
-                return fullSequence.substring(seqStart, seqEnd);
+            int requestedLength = end - start + 1;
+            if (fullSequence.length() > requestedLength) {
+                return fullSequence.substring(0, requestedLength);
             }
-            
-            return "";
+            return fullSequence;
             
         } catch (IOException e) {
             logger.log(Level.SEVERE, "Error extracting sequence: " + seqId, e);
@@ -237,7 +335,7 @@ public class FastaIndexBuilder {
      * Calculate file position for a given sequence coordinate
      */
     private static long calculateFilePosition(IndexEntry entry, int seqPos) {
-        if (seqPos <= 1) {
+        if (seqPos <= 1 || entry.getLineLength() <= 0) {
             return entry.getOffset();
         }
         

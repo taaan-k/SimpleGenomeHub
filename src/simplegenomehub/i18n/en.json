@@ -1,0 +1,3519 @@
+{
+  "_meta": {
+    "language": "en",
+    "name": "English",
+    "version": 1
+  },
+  "common": {
+    "ok": "OK",
+    "cancel": "Cancel",
+    "close": "Close",
+    "yes": "Yes",
+    "no": "No",
+    "browse": "Browse...",
+    "clear": "Clear",
+    "refresh": "Refresh",
+    "apply": "Apply",
+    "save": "Save",
+    "export": "Export",
+    "import": "Import",
+    "search": "Search",
+    "selectAll": "Select All",
+    "selectNone": "Select None",
+    "start": "Start",
+    "loading": "Loading...",
+    "ready": "Ready",
+    "error": "Error",
+    "warning": "Warning",
+    "notAvailable": "N/A",
+    "notConfigured": "Not configured",
+    "selectSpeciesFirst": "Please select a species first.",
+    "noSpeciesSelected": "No Species Selected",
+    "itemType": {
+      "folder": "folder",
+      "file": "file"
+    }
+  },
+  "util": {
+    "populationImport": {
+      "vcfImport": "VCF import",
+      "noneForGenome": "No import is running for this genome.",
+      "runningForGenome": "A {reason} is currently running for this genome.",
+      "none": "No import is running.",
+      "running": "A {reason} is currently running."
+    }
+  },
+  "model": {
+    "species": {
+      "message": {
+        "exists": "Species already exists: {name}",
+        "configurationRequired": "Data root directory not configured. Please set data directory first.",
+        "directoryCreateFailed": "Failed to create directory structure for: {name}",
+        "confirmDelete": "Are you sure you want to delete species: {name}?\nThis will permanently delete all associated files.",
+        "busyDelete": "{reason}\nPlease wait for it to finish or cancel it before deleting this genome.",
+        "deletePartial": "Failed to delete some files for: {name}",
+        "busyRename": "{reason}\nPlease wait for it to finish or cancel it before renaming this genome.",
+        "notFound": "Species entry no longer exists: {name}",
+        "dataRootUnavailable": "Data root directory is unavailable.",
+        "directoryNotFound": "Species directory not found: {path}",
+        "targetExists": "Target species directory already exists:\n{path}",
+        "saveFailed": "Failed to save species changes:\n{error}",
+        "busyDataDirectory": "{reason}\nPlease wait for it to finish or cancel it before changing the data directory."
+      },
+      "dialogTitle": {
+        "exists": "Species Exists",
+        "configurationRequired": "Configuration Required",
+        "directoryCreateFailed": "Directory Creation Failed",
+        "confirmDeletion": "Confirm Deletion",
+        "importInProgress": "Import In Progress",
+        "deletionWarning": "Deletion Warning",
+        "notFound": "Species Not Found",
+        "directoryNotAvailable": "Directory Not Available",
+        "directoryNotFound": "Directory Not Found",
+        "directoryExists": "Directory Exists",
+        "saveFailed": "Save Failed"
+      }
+    }
+  },
+  "browser": {
+    "title": "Genome Browser",
+    "label": {
+      "chromosome": "Chromosome:",
+      "position": "Position:",
+      "strand": "Strand:",
+      "codonTable": "Codon table:",
+      "gene": "Gene:"
+    },
+    "tip": {
+      "position": "Enter a position (1,200) or a range (1,200-3,400)",
+      "amino": "Show or hide the amino-acid rows",
+      "wrap": "Wrap the whole chromosome into rows and scroll vertically",
+      "unwrap": "Back to the single-row (linear) view",
+      "blastNoGenome": "Open the browser from a genome unit to run BLAST",
+      "blast": "BLAST the selected sequence or gene",
+      "blastSelectFirst": "Select a sequence range or a gene first",
+      "geneInfoNoGenome": "Open the browser from a genome unit to open the gene information",
+      "geneInfo": "Open the gene information of the picked gene",
+      "pickGeneFirst": "Pick a gene first",
+      "scrollLanes": "Scroll the gene lanes (only shown when genes need more lanes)"
+    },
+    "button": {
+      "go": "Go",
+      "wrap": "Wrap",
+      "unwrap": "Unwrap"
+    },
+    "status": {
+      "loading": "Loading genome and annotation...",
+      "mouse": "Mouse: {position}",
+      "openFailed": "<html>Failed to open the genome:<br>{error}</html>",
+      "noFasta": "No genome FASTA sequence is available for this result."
+    },
+    "strand": {
+      "both": "Both",
+      "forward": "Forward",
+      "reverse": "Reverse"
+    },
+    "menu": {
+      "copyForwardDna": "Copy forward DNA",
+      "copyReverseDna": "Copy reverse DNA",
+      "copyForwardAmino": "Copy forward amino acids",
+      "copyReverseAmino": "Copy reverse amino acids",
+      "runBlast": "Run BLAST",
+      "openGeneInfo": "Open Gene Info",
+      "openGeneSet": "Open gene set",
+      "openPositionSet": "Open position set",
+      "noGeneSets": "(no gene sets found)",
+      "noPositionSets": "(no position sets found)"
+    },
+    "setCard": {
+      "geneSetTitle": "Gene Set: {name}",
+      "positionSetTitle": "Position Set: {name}",
+      "noCoordinates": "(no coordinates stored)"
+    },
+    "dock": {
+      "dock": "Dock",
+      "popOut": "Pop out"
+    }
+  },
+  "components": {
+    "table": {
+      "tip": {
+        "search": "Enter search terms to filter table"
+      },
+      "label": {
+        "search": "Search:"
+      },
+      "button": {
+        "exportVisible": "Export Visible",
+        "exportAll": "Export All",
+        "copySelection": "Copy Selection"
+      },
+      "menu": {
+        "copyColumn": "Copy Column",
+        "sortAscending": "Sort Ascending",
+        "sortDescending": "Sort Descending"
+      },
+      "message": {
+        "copiedCells": "Copied {rows} rows × {columns} columns to clipboard",
+        "copiedColumn": "Copied {rows} values from column '{column}'",
+        "exportSuccess": "Data exported successfully to:\n{path}",
+        "exportFailed": "Export failed: {error}"
+      },
+      "status": {
+        "rowsShown": "{visible} of {total} rows shown",
+        "rows": "{total} rows",
+        "selected": " | {count} rows selected",
+        "cells": " ({count} cells)"
+      },
+      "dialogTitle": {
+        "copyComplete": "Copy Complete",
+        "exportComplete": "Export Complete",
+        "exportError": "Export Error"
+      }
+    },
+    "expressionTable": {
+      "message": {
+        "selectGenes": "Please select genes first.",
+        "heatmapPlaceholder": "Heatmap generation for {count} selected genes.\nIntegration with HeatmapControl2 to be implemented.",
+        "copiedGeneIds": "Copied {count} gene IDs to clipboard",
+        "selectRows": "Please select rows first.",
+        "noNumericValues": "No numeric values found.",
+        "columnStatistics": "Statistics for {sample} ({count} values):\n\nMean: {mean}\nMin: {min}\nMax: {max}\nStd Dev: {stdDev}\nSum: {sum}"
+      },
+      "dialogTitle": {
+        "noSelection": "No Selection",
+        "heatmapGeneration": "Heatmap Generation",
+        "noData": "No Data",
+        "columnStatistics": "Column Statistics"
+      }
+    }
+  },
+  "main": {
+    "title": "SimpleGenomeHub - Genome Management System",
+    "status": {
+      "ready": "Ready",
+      "loaded": "Ready - {count} species loaded",
+      "refreshing": "Refreshing species data...",
+      "speciesAdded": "Species added: {name}",
+      "speciesRemoved": "Species removed: {name}",
+      "speciesUpdated": "Species updated: {name}",
+      "dataDirectoryChanged": "Data directory changed to: {path}"
+    },
+    "statusBar": {
+      "runtimeLog": "Runtime Log",
+      "runtimeLogTip": "View the current application log",
+      "dataDirectory": "Data Directory: {path}",
+      "font": "Font",
+      "fontTip": "Adjust application font size",
+      "language": "中文",
+      "languageTip": "Switch the interface to Chinese"
+    },
+    "message": {
+      "configurationRequired": "Please configure the data directory first using the Config button."
+    },
+    "dialogTitle": {
+      "configurationRequired": "Configuration Required"
+    }
+  },
+  "overview": {
+    "noGeneSet": "No Gene Set",
+    "selectAnalysisFirst": "Please select an analysis result first.",
+    "noSpeciesSelected": "No species selected",
+    "selectSpeciesForStatistics": "Select a species to view statistics.",
+    "statisticsNotAvailable": "Statistics not available.\nTry refreshing the species data.",
+    "chromosomeStatisticsRegenerating": "Chromosome statistics not found in stat.txt.\nRegenerating chromosome statistics, please wait...",
+    "chromosomeStatisticsNotAvailable": "Chromosome statistics not available.\nNo chromosome entries were found in stat.txt.",
+    "chromosomeRegenerateFailed": "Failed to regenerate chromosome statistics.\n{error}",
+    "time": "Time: {time}",
+    "genome1": "Genome1: {name}",
+    "genome2": "Genome2: {name}",
+    "expression": {
+      "name": "Name: {value}",
+      "genes": "Genes: {value}",
+      "totalSamples": "Total samples: {value}",
+      "sampleNames": "Sample names: {value}",
+      "noExperimentMetadata": "No matching experiment metadata"
+    },
+    "field": {
+      "species": "Species:",
+      "version": "Version:",
+      "imported": "Imported:",
+      "notes": "Notes:"
+    },
+    "card": {
+      "speciesInformation": "Species Information",
+      "otherData": "Other Data"
+    },
+    "message": {
+      "selectGenome": "Please select a genome",
+      "geneSetEmpty": "This Gene Set is empty",
+      "geneSetReadFailed": "Failed to read Gene Set file: {error}",
+      "previewUnavailable": "Preview image not available.",
+      "previewLoadFailed": "Failed to load preview image."
+    },
+    "tab": {
+      "genomeStatistics": "Genome Statistics",
+      "chromosomeStatistics": "Chromosome Statistics"
+    }
+  },
+  "dialog": {
+    "runtimeLog": {
+      "title": "Runtime Log",
+      "autoScroll": "Auto-scroll",
+      "copy": "Copy",
+      "clearView": "Clear View",
+      "openLog": "Open Log",
+      "openLogFolder": "Open Log Folder",
+      "viewLog": "View Log",
+      "unexpectedError": "An unexpected error occurred.",
+      "errorDetailSuffix": "\n\nThe complete error details were written to the runtime log.",
+      "errorTitle": "SimpleGenomeHub Error",
+      "notAvailable": "Runtime log is not available.\n",
+      "readFailed": "Unable to read runtime log: {error}\n",
+      "pathNotAvailable": "The requested log path is not available.",
+      "desktopUnsupported": "Desktop integration is not supported on this system.",
+      "openFailed": "Unable to open:\n{path}\n\n{error}"
+    },
+    "circos": {
+      "title": "One-step Circos",
+      "link": {
+        "newLink": "New Link"
+      },
+      "tip": {
+        "reuseLink": "Reuse an existing Genome Compare result or keep New Link.",
+        "highlightHint": "Gene Highlight List and Selected GeneSet will be shown as labels."
+      },
+      "section": {
+        "genomeInfo": "Genome Info",
+        "trackInfo": "Track Info"
+      },
+      "label": {
+        "genome": "Genome",
+        "noPrimarySpecies": "No primary species selected",
+        "chromosomes": "Chromosomes",
+        "geneHighlightList": "Gene Highlight List",
+        "geneSet": "GeneSet"
+      },
+      "track": {
+        "gc": "GC Track",
+        "geneDensity": "Gene Density Track",
+        "link": "Link"
+      },
+      "message": {
+        "settingsFailed": "Failed to prepare Circos settings:\n{error}",
+        "launchFailed": "Failed to launch Advanced Circos:\n{error}"
+      },
+      "dialogTitle": {
+        "settingsError": "Circos Settings Error"
+      }
+    },
+    "population": {
+      "title": "Population Variation Analysis - {name}",
+      "titlePercent": "Population Variation Analysis - {name} ({percent}%)",
+      "button": {
+        "runFst": "Run FST"
+      },
+      "border": {
+        "selectedGenome": "Selected Genome",
+        "importedDatasets": "Imported VCF Datasets ({count})",
+        "datasetDetails": "Dataset Details"
+      },
+      "status": {
+        "analyzing": "Analyzing {name} ...\n\nThe file is read in place; nothing is copied or saved.",
+        "analyzingPercent": "Analyzing {name} ... {percent}%\n\nThe file is read in place; nothing is copied or saved."
+      },
+      "message": {
+        "analyzeFailed": "Could not analyze this file:\n{error}"
+      },
+      "prompt": {
+        "main": "Select an imported dataset above, or drop a VCF file to analyze.\n\n",
+        "noDataset": "No VCF dataset has been imported for this genome yet.\nYou can still drop a file for a temporary run.",
+        "importedDatasets": "Imported datasets: {count}"
+      },
+      "drop": {
+        "title": "VCF File (temporary, not saved)",
+        "placeholder": "Drag one .vcf or .vcf.gz file here to analyze it without importing.",
+        "hint": "Temporary file: it is analyzed in place and never copied or saved."
+      },
+      "tip": {
+        "selectFirst": "Select or drop a VCF file first.",
+        "runFstOn": "Run FST on {name}"
+      }
+    },
+    "vcfDrop": {
+      "tip": {
+        "dropFile": "Drop a .vcf or .vcf.gz file here, or browse to select it."
+      },
+      "status": {
+        "waiting": "Waiting for a .vcf or .vcf.gz file...",
+        "recognizing": "Recognizing VCF header..."
+      },
+      "message": {
+        "cannotUse": "Cannot use this file:\n{error}",
+        "dropOne": "Please drop one VCF file at a time.",
+        "readFailed": "Unable to read the dropped file: {error}"
+      },
+      "dialogTitle": {
+        "selectFile": "Select VCF File"
+      },
+      "summary": {
+        "file": "File: {name}",
+        "format": "Format: {version}{compression}",
+        "compressed": " (gzip compressed)",
+        "plain": " (plain text)",
+        "size": "Size: {size}",
+        "samples": "Samples: {count}",
+        "firstSamples": " (first {count}: {names})",
+        "referenceCheck": "\n\nReference check ({source}):\n",
+        "referenceAvailable": "{source}, {count} sequences",
+        "referenceUnavailable": "unavailable",
+        "status": "{status} - {message}\n",
+        "mismatch": "This file does not match the selected genome, so it cannot be used."
+      }
+    },
+    "export": {
+      "title": "Export Species Data",
+      "section": {
+        "selection": "Species Selection",
+        "format": "Export Format",
+        "outputDirectory": "Output Directory",
+        "log": "Export Log"
+      },
+      "label": {
+        "directory": "Directory: "
+      },
+      "radio": {
+        "archive": "Complete Archive (ZIP)",
+        "fastaOnly": "Genome Sequences Only (FASTA)",
+        "annotationOnly": "Annotation Files Only",
+        "statistics": "Statistics and Metadata",
+        "report": "Comprehensive Report"
+      },
+      "description": "• Complete Archive: The whole data unit in one ZIP - sequences, annotations,\n   expression, functional annotation, gene sets, genome analysis,\n   population results (VCF + FST) and metadata. BlastDB is excluded\n   because it is rebuilt from the sequence files.\n• Genome Sequences: Only FASTA genome files\n• Annotation Files: Only GFF3/GTF annotation files\n• Statistics: Numerical data and metadata only\n• Report: Comprehensive text-based report",
+      "button": {
+        "export": "Export Data"
+      },
+      "status": {
+        "ready": "Ready to export",
+        "starting": "Starting export...",
+        "completed": "Export completed successfully",
+        "completedWithErrors": "Export completed with errors",
+        "failed": "Export failed: {error}"
+      },
+      "log": {
+        "started": "Export started: {count} species, format: {format}",
+        "exporting": "Exporting: {name}",
+        "exportFailed": "ERROR: Failed to export {name}",
+        "exported": "✓ Exported: {name}",
+        "completed": "Export completed successfully!",
+        "completedWithErrors": "Export completed with some errors.",
+        "error": "ERROR: {error}"
+      },
+      "message": {
+        "noSpecies": "Please select at least one species to export.",
+        "noOutputDirectory": "Please specify an output directory.",
+        "confirmCreateDirectory": "Output directory does not exist. Create it?",
+        "createDirectoryFailed": "Failed to create output directory.",
+        "complete": "Export completed successfully!\nFiles saved to: {path}"
+      },
+      "dialogTitle": {
+        "noSelection": "No Selection",
+        "noOutputDirectory": "No Output Directory",
+        "createDirectory": "Create Directory",
+        "directoryCreationFailed": "Directory Creation Failed",
+        "complete": "Export Complete",
+        "selectOutputDirectory": "Select Output Directory"
+      }
+    },
+    "configuration": {
+      "title": "SimpleGenomeHub Configuration",
+      "section": {
+        "dataDirectory": "Data Directory Configuration",
+        "current": "Current Configuration"
+      },
+      "label": {
+        "dataDirectory": "Data Directory:",
+        "status": "Status:"
+      },
+      "button": {
+        "testDirectory": "Test Directory"
+      },
+      "description": "Select a directory to store genome data. The directory path must:\n• Not contain spaces\n• Use only English characters (A-Z, a-z, 0-9, -, _)\n• Be writable by the application",
+      "status": {
+        "loaded": "Configuration loaded",
+        "directorySelected": "Directory selected: {name}",
+        "noDirectory": "Please specify a directory path",
+        "testPassed": "Directory test passed",
+        "testFailed": "Directory test failed",
+        "applied": "Configuration applied successfully",
+        "applyFailed": "Failed to set data directory",
+        "cancelled": "Changes cancelled"
+      },
+      "test": {
+        "header": "Directory Test Results:\n\n",
+        "exists": "✓ Directory exists\n",
+        "notDirectory": "✗ Path exists but is not a directory\n",
+        "created": "✓ Directory created successfully\n",
+        "cannotCreate": "✗ Cannot create directory\n",
+        "permissionDenied": "✗ Permission denied creating directory\n",
+        "containsSpaces": "✗ Path contains spaces (not allowed)\n",
+        "noSpaces": "✓ Path contains no spaces\n",
+        "englishOnly": "✓ Path uses only English characters\n",
+        "nonEnglish": "✗ Path contains non-English characters\n",
+        "writable": "✓ Directory is writable\n",
+        "notWritable": "✗ Directory is not writable\n",
+        "writeConfirmed": "✓ Write permissions confirmed\n",
+        "cannotCreateTestFile": "✗ Cannot create test file\n",
+        "writeFailed": "✗ Write test failed: {error}\n",
+        "passed": "✓ Directory passes all tests and can be used.",
+        "failed": "✗ Directory failed one or more tests."
+      },
+      "message": {
+        "noDirectory": "Please specify a data directory path."
+      },
+      "info": {
+        "header": "Configuration Information:\n",
+        "dataDirectory": "Data Directory: {path}",
+        "directoryExists": "Directory Exists: {value}",
+        "directoryWritable": "Directory Writable: {value}",
+        "speciesCount": "Current Species Count: {count}",
+        "configurationFile": "Configuration File: {path}",
+        "configFileExists": "Config File Exists: {value}"
+      },
+      "dialogTitle": {
+        "selectDataDirectory": "Select Data Directory",
+        "testResults": "Directory Test Results",
+        "configurationError": "Configuration Error"
+      }
+    },
+    "speciesEdit": {
+      "title": "Edit Species - {name}",
+      "section": {
+        "speciesInfo": "Species Information",
+        "fileInformation": "File Information",
+        "statistics": "Genome Statistics"
+      },
+      "label": {
+        "speciesName": "Species Name:",
+        "version": "Version:",
+        "imported": "Imported:",
+        "notes": "Notes:",
+        "genomeFile": "Genome File:",
+        "annotationFile": "Annotation File:",
+        "unknown": "Unknown",
+        "fileWithSize": "{file} ({size})",
+        "noGenomeFile": "No genome file found",
+        "sequenceDirNotFound": "Sequence directory not found",
+        "noAnnotationFile": "No annotation file found",
+        "annotationDirNotFound": "Annotation directory not found"
+      },
+      "fileSize": {
+        "bytes": "{size} bytes"
+      },
+      "message": {
+        "noStatistics": "No statistics available.\nClick 'Update Caches' to regenerate statistics and sequence caches.",
+        "openDirectoryFailed": "Failed to open directory: {error}",
+        "cachesMissing": "Cannot update caches: genome or annotation file not found.",
+        "cacheUpdated": "Caches updated successfully!\nStatistics recalculated and both representative and complete sequence files generated using TBtools.\n\nFiles generated:\n- Representative sequences: .transcripts.fasta, .cds.fasta, .proteins.fasta\n- Complete sequences: .all_transcripts.fasta, .all_cds.fasta, .all_proteins.fasta",
+        "updateFailed": "Failed to update caches: {error}",
+        "noSpeciesName": "Please enter a species name.",
+        "confirmRename": "Changing the species name or version will rename the species entry\nand update its underlying directory and metadata.\nDo you want to continue?",
+        "saved": "Species information updated successfully."
+      },
+      "button": {
+        "updateCaches": "Update Caches",
+        "previewGenome": "Preview Genome",
+        "previewAnnotation": "Preview Annotation",
+        "openDirectory": "Open Directory",
+        "save": "Save Changes"
+      },
+      "status": {
+        "initializing": "Initializing...",
+        "preparing": "Preparing to update caches...",
+        "calculating": "Calculating genome statistics...",
+        "extractingTranscripts": "Extracting representative transcripts...",
+        "extractingAllTranscripts": "Extracting all transcripts...",
+        "extractingCds": "Extracting representative CDS sequences...",
+        "extractingAllCds": "Extracting all CDS sequences...",
+        "extractingProteins": "Extracting representative proteins...",
+        "extractingAllProteins": "Extracting all proteins...",
+        "updateCompleted": "Update completed successfully!"
+      },
+      "log": {
+        "detectedFormat": "Detected annotation format: {format}"
+      },
+      "dialogTitle": {
+        "openDirectoryFailed": "Open Directory Failed",
+        "updateFailed": "Update Failed",
+        "updatingCaches": "Updating Caches",
+        "updateComplete": "Update Complete",
+        "inputRequired": "Input Required",
+        "confirmChanges": "Confirm Changes",
+        "saveComplete": "Save Complete"
+      }
+    },
+    "geneFilter": {
+      "title": "Gene Filter - {name}",
+      "instructions": "<html><b>Gene Filter</b> - Filter expression matrix by gene IDs<br>Gene and mRNA/transcript IDs are matched interchangeably. Enter IDs and configure filter options below.</html>",
+      "section": {
+        "geneInput": "Gene / mRNA Input",
+        "options": "Filter Options",
+        "results": "Filter Results"
+      },
+      "radio": {
+        "include": "Include matching genes",
+        "exclude": "Exclude matching genes"
+      },
+      "check": {
+        "caseInsensitive": "Case insensitive matching",
+        "partialMatch": "Allow partial matching",
+        "preserveOrder": "Preserve input order"
+      },
+      "tip": {
+        "geneInput": "Enter gene or mRNA IDs, one per line or separated by spaces/commas; gene and mRNA IDs are matched interchangeably",
+        "preserveOrder": "Keep filtered genes in the same order as input gene list (similar to TBtools Table Manipulator)",
+        "importGeneSet": "Import a Gene Set (transcript IDs are converted to gene IDs) or resolve genes from a Region Set"
+      },
+      "button": {
+        "heatmap": "Heatmap",
+        "exportFiltered": "Export Filtered Data"
+      },
+      "placeholder": {
+        "geneInput": "## Enter gene IDs, one per line\n## Or separate IDs with spaces/commas\n",
+        "importGeneSet": "Import Gene Set",
+        "importGeneSetNoSets": "Import Gene Set (No Sets)"
+      },
+      "label": {
+        "regionSet": "Region Set",
+        "geneSet": "Gene Set"
+      },
+      "status": {
+        "noMatch": "No genes match filter criteria",
+        "filterApplied": "Filter applied: {count} genes ready for export",
+        "filterAppliedWithAliases": "Filter applied: {count} genes ready for export (gene/mRNA counterparts included)",
+        "loadingIdMapping": "Loading gene/mRNA mapping...",
+        "importing": "Importing {name}...",
+        "imported": "Imported {count} {type}s from {source}",
+        "importFailed": "Import failed"
+      },
+      "message": {
+        "noGeneIds": "Please enter gene IDs to filter.",
+        "noValidGenes": "No valid gene IDs found.",
+        "noMatches": "No genes match the filter criteria.",
+        "noData": "No filtered data available. Please apply filter first.",
+        "heatmapError": "Error generating heatmap: {error}",
+        "exported": "Filtered data exported successfully to:\\n{path}",
+        "exportError": "Export error: {error}",
+        "importFailed": "Failed to import selected set:\n{error}",
+        "unknownError": "Unknown error"
+      },
+      "filter": {
+        "tsv": "Tab-separated values (*.tsv)"
+      },
+      "dialogTitle": {
+        "noGeneIds": "No Gene IDs",
+        "noValidGenes": "No Valid Genes",
+        "noResults": "No Results",
+        "noData": "No Data",
+        "heatmapError": "Heatmap Error",
+        "exportComplete": "Export Complete",
+        "exportError": "Export Error",
+        "importFailed": "Import Gene Set Failed"
+      }
+    },
+    "filePreview": {
+      "title": "File Preview - {name}",
+      "message": {
+        "loadingFile": "Loading file...",
+        "previewLimit": "<html><i>Note: Preview limited to first {count} lines or 1MB data. Lines longer than {length} characters are truncated.</i></html>",
+        "lineTruncated": "... [line truncated - {count} chars total]",
+        "loadError": "Error loading file: {error}"
+      },
+      "button": {
+        "copyPath": "Copy Path",
+        "openFolder": "Open Folder"
+      },
+      "section": {
+        "fileInformation": "File Information",
+        "contentPreview": "Content Preview"
+      },
+      "label": {
+        "file": "File:",
+        "size": "Size:",
+        "lines": "Lines:",
+        "bytes": "{count} bytes",
+        "kilobytes": "{value} KB",
+        "megabytes": "{value} MB",
+        "fileSize": "{size} ({count} bytes)",
+        "lineCount": "{count} lines",
+        "lineLimitByCount": " (limited by line count: {count})",
+        "lineLimitBySize": " (limited by data size: 1MB)"
+      },
+      "copyPath": {
+        "message": "File path copied to clipboard:\n{path}",
+        "title": "Path Copied"
+      },
+      "copyPathError": {
+        "message": "Failed to copy path to clipboard: {error}",
+        "title": "Clipboard Error"
+      },
+      "openFolderError": {
+        "message": "Failed to open folder: {error}",
+        "title": "Open Folder Failed"
+      }
+    },
+    "matrixBrowser": {
+      "title": "Matrix Browser - {name}",
+      "search": {
+        "tip": "Enter gene ID to search (supports partial matching)"
+      },
+      "button": {
+        "exportVisible": "Export Visible",
+        "exportAll": "Export All"
+      },
+      "label": {
+        "searchGene": "Search Gene:",
+        "matrixInfo": "<html><b>Matrix:</b> {name} &nbsp;&nbsp; <b>Data Type:</b> {type} &nbsp;&nbsp; <b>Genes:</b> {genes} &nbsp;&nbsp; <b>Samples:</b> {samples}</html>"
+      },
+      "status": {
+        "showingAll": "Showing {count} genes",
+        "showingFiltered": "Showing {visible} of {total} genes"
+      },
+      "filter": {
+        "tsv": "Tab-separated values (*.tsv)"
+      },
+      "exportSuccess": {
+        "message": "Data exported successfully to:\n{path}",
+        "title": "Export Complete"
+      },
+      "exportError": {
+        "message": "Export error: {error}",
+        "title": "Export Error"
+      }
+    },
+    "vcfImport": {
+      "title": "Import VCF File",
+      "message": {
+        "genomeRequired": "A genome must be selected before importing a VCF file.",
+        "recognizedHint": "The original file is stored unchanged; statistics are generated during import.",
+        "startingImport": "Starting import...",
+        "cancelledOrFailed": "Import cancelled or failed. The file is still selected.",
+        "cancellingImport": "Cancelling import..."
+      },
+      "section": {
+        "vcfFile": "VCF File",
+        "selectedGenome": "Selected Genome"
+      },
+      "placeholder": {
+        "dropFile": "Drag one .vcf or .vcf.gz file into this area.\n\nThe header is recognized first, chromosome names are compared with this genome, then the file is stored with its statistics."
+      },
+      "label": {
+        "genomeName": "{name} ({version})",
+        "storage": "Save to: Population / VCF (with statistics)"
+      },
+      "genomeUnavailable": {
+        "message": "The selected genome was moved or removed. Please reopen the import window.",
+        "title": "Genome Unavailable"
+      },
+      "importBusy": {
+        "message": "{reason}\nAnother import for the same genome must finish first.",
+        "title": "Import Already Running"
+      },
+      "progress": {
+        "phase": "{phase}... {percent}%"
+      },
+      "importComplete": {
+        "title": "Import Complete"
+      },
+      "importFailed": {
+        "message": "Failed to import VCF file:\n{error}",
+        "title": "Import Failed"
+      },
+      "complete": {
+        "message": "VCF file imported successfully.\n\n{path}\n\nSamples: {samples}\nVariant records: {records}\nSNPs: {snps} | Indels: {indels}{multiallelic}\n\nReference check: {status} ({matched}/{total} chromosomes matched){warnings}\nStatistics were saved next to the file and are shown in the Other Data card.",
+        "multiallelic": " | Multi-allelic: {count}",
+        "warningsHeader": "\n\nWarnings:\n",
+        "warningItem": "- {warning}\n"
+      }
+    },
+    "setNote": {
+      "header": {
+        "hint": "<html>Each entry gets a card: type its note and pick the card colour.<br>The notes are stored next to the set file. Ids are not checked here - the set itself is validated when it is created or saved.</html>"
+      },
+      "label": {
+        "entryCount": {
+          "one": "{count} entry",
+          "many": "{count} entries"
+        }
+      },
+      "button": {
+        "colour": "Colour"
+      },
+      "tip": {
+        "pickColour": "Pick the card colour"
+      },
+      "menu": {
+        "defaultColour": "Default colour",
+        "moreColours": "More colours..."
+      },
+      "dialogTitle": {
+        "colourChooser": "Card colour"
+      }
+    },
+    "createGeneSet": {
+      "title": "Create a Gene Set",
+      "button": {
+        "create": "Create",
+        "note": "Note"
+      },
+      "tip": {
+        "regionSet": "Extract genes that are fully contained in an existing Region Set",
+        "note": "Add a note and a card colour to the IDs above"
+      },
+      "label": {
+        "name": "Gene Set Name",
+        "regionSet": "Extract Genes from Region Set",
+        "geneIds": "Gene / mRNA / Transcript ID"
+      },
+      "placeholder": {
+        "selectRegionSet": "Select a Region Set",
+        "noRegionSets": "No Region Sets"
+      },
+      "status": {
+        "extracting": "Extracting genes from {name}...",
+        "noContainedGenes": "No fully contained genes found.",
+        "extractionCancelled": "Extraction cancelled.",
+        "extracted": "Extracted {count} gene(s) fully contained in '{name}'.",
+        "extractionFailed": "Extraction failed."
+      },
+      "message": {
+        "noContainedGenes": "No genes are fully contained in the selected Region Set.",
+        "replaceGeneIds": "Replace the current gene IDs with {count} gene(s) fully contained in '{name}'?",
+        "unknownError": "Unknown error",
+        "extractionFailed": "Failed to extract genes from the selected Region Set:\n{error}",
+        "noIds": "Enter at least one ID first.",
+        "invalidName": "Gene Set Name contains invalid filename characters.",
+        "initDirectoryFailed": "Failed to initialize GeneSet directory.",
+        "directoryUnavailable": "GeneSet directory is not available.",
+        "createDirectoryFailed": "Failed to create GeneSet directory:\n{path}",
+        "nameConflict": "Gene Set Name conflict.",
+        "created": "Gene set created successfully:\n{file}",
+        "createFailed": "Failed to create gene set:\n{error}"
+      },
+      "dialogTitle": {
+        "noGenesFound": "No Genes Found",
+        "replaceGeneIds": "Replace Gene IDs",
+        "extractionFailed": "Extraction Failed",
+        "noIds": "No IDs",
+        "invalidName": "Invalid Gene Set Name",
+        "directoryError": "Directory Error",
+        "nameConflict": "Gene Set Name Conflict",
+        "createComplete": "Create Complete",
+        "createFailed": "Create Failed"
+      },
+      "name": {
+        "defaultGeneSet": "Gene Set"
+      },
+      "notesTitle": "Notes - {name}"
+    },
+    "editGeneSet": {
+      "title": "Edit Gene Set",
+      "button": {
+        "note": "Note"
+      },
+      "tip": {
+        "note": "Edit the note and the card colour of each ID"
+      },
+      "label": {
+        "name": "Gene Set Name",
+        "geneIds": "Gene / mRNA / Transcript ID"
+      },
+      "message": {
+        "loadFailed": "Failed to load gene set file:\n{error}",
+        "noIds": "Enter at least one ID first.",
+        "invalidName": "Gene Set Name contains invalid filename characters.",
+        "directoryUnavailable": "GeneSet directory is not available.",
+        "nameConflict": "Gene Set Name conflict.",
+        "removeOriginalFailed": "Failed to remove the original gene set file.",
+        "updated": "Gene set updated successfully:\n{file}",
+        "updateFailed": "Failed to update gene set:\n{error}"
+      },
+      "dialogTitle": {
+        "loadFailed": "Load Failed",
+        "noIds": "No IDs",
+        "invalidName": "Invalid Gene Set Name",
+        "directoryError": "Directory Error",
+        "nameConflict": "Gene Set Name Conflict",
+        "saveComplete": "Save Complete",
+        "saveFailed": "Save Failed"
+      },
+      "name": {
+        "defaultGeneSet": "Gene Set"
+      },
+      "notesTitle": "Notes - {name}"
+    },
+    "createRegionSet": {
+      "title": "Create a Region Set",
+      "button": {
+        "create": "Create",
+        "note": "Note"
+      },
+      "tip": {
+        "note": "Add a note and a card colour to the regions above"
+      },
+      "label": {
+        "name": "Region Set Name",
+        "regionSet": "Region Set"
+      },
+      "message": {
+        "noRegions": "Enter at least one valid region first.",
+        "invalidName": "Region Set Name contains invalid filename characters.",
+        "initDirectoryFailed": "Failed to initialize GeneSet directory.",
+        "directoryUnavailable": "GeneSet directory is not available.",
+        "createDirectoryFailed": "Failed to create GeneSet directory:\n{path}",
+        "nameConflict": "Region Set Name conflict.",
+        "statsMissing": "stat.txt was not found for the selected species.",
+        "created": "Region set created successfully:\n{file}",
+        "createFailed": "Failed to create region set:\n{error}"
+      },
+      "dialogTitle": {
+        "noRegions": "No Regions",
+        "invalidName": "Invalid Region Set Name",
+        "invalidRegionSet": "Invalid Region Set",
+        "directoryError": "Directory Error",
+        "nameConflict": "Region Set Name Conflict",
+        "statsMissing": "stat.txt Missing",
+        "validationFailed": "Region Set Validation Failed",
+        "createComplete": "Create Complete",
+        "createFailed": "Create Failed"
+      },
+      "name": {
+        "defaultRegionSet": "Region Set"
+      },
+      "notesTitle": "Notes - {name}"
+    },
+    "editRegionSet": {
+      "title": "Edit Region Set",
+      "button": {
+        "note": "Note"
+      },
+      "tip": {
+        "note": "Edit the note and the card colour of each region"
+      },
+      "label": {
+        "name": "Region Set Name",
+        "regionSet": "Region Set"
+      },
+      "message": {
+        "loadFailed": "Failed to load region set file:\n{error}",
+        "noRegions": "Enter at least one valid region first.",
+        "invalidName": "Region Set Name contains invalid filename characters.",
+        "directoryUnavailable": "GeneSet directory is not available.",
+        "nameConflict": "Region Set Name conflict.",
+        "statsMissing": "stat.txt was not found for the selected species.",
+        "removeOriginalFailed": "Failed to remove the original region set file.",
+        "updated": "Region set updated successfully:\n{file}",
+        "updateFailed": "Failed to update region set:\n{error}"
+      },
+      "dialogTitle": {
+        "loadFailed": "Load Failed",
+        "noRegions": "No Regions",
+        "invalidName": "Invalid Region Set Name",
+        "invalidRegionSet": "Invalid Region Set",
+        "directoryError": "Directory Error",
+        "nameConflict": "Region Set Name Conflict",
+        "statsMissing": "stat.txt Missing",
+        "validationFailed": "Region Set Validation Failed",
+        "saveComplete": "Save Complete",
+        "saveFailed": "Save Failed"
+      },
+      "name": {
+        "defaultRegionSet": "Region Set"
+      },
+      "notesTitle": "Notes - {name}"
+    },
+    "speciesImport": {
+      "title": "Import New Species",
+      "section": {
+        "speciesInformation": "Species Information",
+        "fileSelection": "File Selection",
+        "importLog": "Import Log"
+      },
+      "label": {
+        "speciesName": "Species Name:",
+        "version": "Version:",
+        "notes": "Notes:",
+        "genomeFile": "Genome File:",
+        "annotationFile": "Annotation File:"
+      },
+      "button": {
+        "validate": "Validate Files",
+        "import": "Import Species"
+      },
+      "dialogTitle": {
+        "selectGenomeFile": "Select Genome File",
+        "selectAnnotationFile": "Select Annotation File",
+        "inputRequired": "Input Required",
+        "validationRequired": "Validation Required",
+        "importComplete": "Import Complete"
+      },
+      "filter": {
+        "fasta": "FASTA Files",
+        "annotation": "Annotation Files",
+        "suffix": " (*.{extensions})"
+      },
+      "status": {
+        "ready": "Ready to import species",
+        "validating": "Validating files...",
+        "importing": "Importing species...",
+        "filesValidated": "Files validated successfully",
+        "validationFailed": "File validation failed",
+        "validationError": "Validation error: {error}",
+        "importCompleted": "Import completed successfully",
+        "importFailed": "Import failed",
+        "importError": "Import error: {error}",
+        "dropError": "Error handling file drop: {error}",
+        "warningGenomeType": "Warning: Expected FASTA file for genome, got: {file}",
+        "warningAnnotationType": "Warning: Expected GFF3/GTF file for annotation, got: {file}",
+        "fileDropped": "File dropped: {file}",
+        "fileDroppedCheck": "File dropped: {file} (check file type)"
+      },
+      "message": {
+        "speciesNameBeforeValidation": "Please enter a species name before validation.",
+        "speciesNameRequired": "Please enter a species name.",
+        "validationRequired": "Please validate files first, or re-validate after changing species name, version, genome, or annotation.",
+        "importSuccess": "Species imported successfully!",
+        "stageAnnotationFailed": "Failed to stage annotation file for validation",
+        "dataRootNotConfigured": "Data root directory is not configured",
+        "speciesExists": "Species already exists: {name}.{version}",
+        "createAnnotationDirFailed": "Failed to create Annotation directory: {path}",
+        "directoryNull": "Directory is null",
+        "createDirectoryFailed": "Failed to create directory: {path}",
+        "deleteFailed": "Failed to delete: {path}",
+        "targetFileNull": "Target file is null",
+        "createParentDirFailed": "Failed to create parent directory: {path}"
+      },
+      "log": {
+        "startingValidation": "Starting file validation...",
+        "bothFilesRequired": "ERROR: Please select both genome and annotation files",
+        "speciesExists": "ERROR: Species already exists: {name}.{version}",
+        "validatingGenome": "Validating genome file format...",
+        "genomeValidationFailed": "ERROR: Genome file validation failed - {error}",
+        "genomeValid": "✓ Genome file format valid: {format}",
+        "genomeValidOk": "OK Genome file format valid: {format}",
+        "validatingAnnotation": "Validating annotation file format...",
+        "annotationValidationFailed": "ERROR: Annotation file validation failed - {error}",
+        "annotationValid": "✓ Annotation file format valid: {format}",
+        "annotationValidOk": "OK Annotation file format valid: {format}",
+        "annotationValidDetected": "✓ Annotation file format valid: {format} (detected by TBtools)",
+        "annotationValidDetectedOk": "OK Annotation file format valid: {format} (detected by TBtools)",
+        "runningCompatibilityCheck": "Running TBtools genome-annotation compatibility check...",
+        "tbToolsFailed": "ERROR: TBtools validation failed - {error}",
+        "gxfDetails": "Details: {count} GXF chromosome IDs not found in genome",
+        "missingIds": "Missing IDs: {ids}",
+        "tbToolsPassed": "✓ TBtools validation PASSED - Files are compatible",
+        "tbToolsPassedOk": "OK TBtools validation PASSED - Files are compatible",
+        "statistics": "Statistics: {common} common chromosome IDs, {genomeOnly} genome-only IDs",
+        "commonIds": "Common chromosome IDs (first {count}): {ids}",
+        "moreIds": "... and {count} more",
+        "unannotatedCount": "INFO: {count} genome sequences have no annotations",
+        "unannotatedSequences": "Unannotated sequences: {ids}",
+        "validationCompleted": "Validation completed successfully",
+        "preparingAnnotation": "Preparing annotation file in target Annotation directory...",
+        "runningGxfFixStaged": "Running TBtools GXF Fix on staged annotation...",
+        "okMessage": "OK {message}",
+        "fixedAnnotationEmpty": "ERROR: Fixed annotation result is empty",
+        "validatingFixedAnnotation": "Validating fixed annotation file format...",
+        "creatingDirectories": "Creating species directory structure...",
+        "createSpeciesFailed": "ERROR: Failed to create species in manager",
+        "importStarting": "Starting species import: {name} v{version}",
+        "copyingGenome": "Copying genome file...",
+        "copyGenomeFailed": "ERROR: Failed to copy genome file",
+        "copyingAnnotation": "Copying annotation file...",
+        "copyAnnotationFailed": "ERROR: Failed to copy annotation file",
+        "runningGxfFixCopied": "Running TBtools GXF Fix on copied annotation...",
+        "gxfFixFailed": "ERROR: Failed to fix annotation file - {error}",
+        "gxfFixCompleted": "OK TBtools GXF Fix completed",
+        "creatingFastaIndex": "Creating FASTA index...",
+        "fastaIndexFailed": "WARNING: Failed to create FASTA index",
+        "fastaIndexCreated": "✓ FASTA index created",
+        "fastaIndexCreatedOk": "OK FASTA index created",
+        "extractingSequences": "Extracting transcript, CDS, and protein sequences...",
+        "extractSequencesFailed": "WARNING: Failed to extract some sequence files",
+        "sequenceFilesGenerated": "✓ Cached sequence files generated",
+        "sequenceFilesGeneratedOk": "OK Cached sequence files generated",
+        "generatingGeneSet": "Generating Random Gene Set...",
+        "geneSetCreated": "Random Gene Set created: {file} ({count} representative transcripts)",
+        "geneSetFailed": "WARNING: Failed to create Random Gene Set - {error}",
+        "calculatingStatistics": "Calculating genome statistics...",
+        "statisticsSaved": "✓ Statistics calculated and saved",
+        "statisticsSavedOk": "OK Statistics calculated and saved",
+        "savingMetadata": "Saving species metadata...",
+        "metadataSaved": "✓ Species metadata saved",
+        "metadataSavedOk": "OK Species metadata saved",
+        "metadataSaveFailed": "WARNING: Failed to save species metadata",
+        "importCompleted": "Species import completed successfully!",
+        "cleaningAnnotationDir": "Cleaning Annotation directory...",
+        "writingAnnotation": "Writing validated annotation file...",
+        "error": "ERROR: {error}"
+      }
+    },
+    "annotationImport": {
+      "title": "Import Functional Annotations - {name}",
+      "header": {
+        "instructions": "<html><b>Functional Annotation Import</b><br>Import GO, KEGG, and other functional annotation files for enrichment analysis.</html>",
+        "formatInfo": "File format requirements:\n• Minimum 2 columns: Gene_ID and Annotation_ID\n• GO: Gene_ID, GO_ID [, Term, Evidence, Category]\n• KEGG: Gene_ID, KEGG_ID [, Pathway_Name]\n• Supports TAB, CSV, or other delimited formats\n• Drag and drop files directly into text fields"
+      },
+      "section": {
+        "annotationFiles": "Annotation Files",
+        "filePreview": "File Preview"
+      },
+      "label": {
+        "annotationType": "Annotation Type:",
+        "annotationFile": "Annotation File:",
+        "fileFormat": "File Format:",
+        "backendFile": "Backend File:",
+        "oboResource": "GO OBO Resource:",
+        "keggBackend": "KEGG Backend:",
+        "typeGo": "GO (Gene Ontology)",
+        "typeKegg": "KEGG (Pathway)",
+        "typeInterpro": "InterPro (Domain)",
+        "typePfam": "Pfam (Protein Family)",
+        "typeCustom": "Custom Annotation"
+      },
+      "button": {
+        "choose": "Choose...",
+        "downloadLatest": "Download Latest",
+        "downloadSelected": "Download Selected",
+        "update": "Update",
+        "import": "Import Annotations"
+      },
+      "filter": {
+        "goFiles": "GO Annotation Files",
+        "keggFiles": "KEGG Annotation Files",
+        "annotationFiles": "Annotation Files",
+        "oboFiles": "GO OBO Files",
+        "keggRefFiles": "KEGG Reference Files"
+      },
+      "status": {
+        "resolvingObo": "Resolving go-basic.obo status",
+        "selectKeggMode": "Select KEGG backend mode",
+        "formatValidated": "File format will be validated",
+        "selectFiles": "Select annotation files to import",
+        "selectTypeFile": "Select {type} annotation file",
+        "downloadingObo": "Downloading latest go-basic.obo via TBtools provider...",
+        "noObo": "No go-basic.obo found. Choose a local file or download the latest OBO.",
+        "downloadingKegg": "Downloading KEGG backend via TBtools provider...",
+        "noPresetKegg": "No preset KEGG backend available. Download the selected backend.",
+        "noCustomKegg": "No custom KEGG backend selected.",
+        "noFileSelected": "No file selected",
+        "fileNotFound": "File not found",
+        "oboRequired": "GO OBO resource required",
+        "keggRequired": "KEGG backend required",
+        "readError": "Read error",
+        "validFormat": "✓ Valid {type} format",
+        "readyGo": "Ready to import {count} GO annotations using {source}",
+        "readyKegg": "Ready to import {count} KEGG annotations using {source}",
+        "readyGeneric": "Ready to import {count} {type} annotations",
+        "droppedOboUnreadable": "Dropped OBO file is not readable",
+        "droppedKeggUnreadable": "Dropped KEGG backend file is not readable",
+        "fileDropped": "File dropped: {file}",
+        "invalidFileType": "Invalid file type for {type} field"
+      },
+      "preview": {
+        "noFile": "Select an annotation file to see preview",
+        "fileNotFound": "File not found: {path}",
+        "invalidFormat": "Invalid file format:\n{error}\n\nFirst few lines:\n{preview}",
+        "format": "Format: {value}",
+        "columns": "Columns: {count}",
+        "sampleRows": "Sample data rows: {count}",
+        "readError": "Error reading file: {error}"
+      },
+      "format": {
+        "tabDelimited": "Tab-delimited",
+        "csv": "CSV",
+        "otherDelimited": "Other delimited"
+      },
+      "message": {
+        "invalidObo": "Selected file is not a readable go-basic.obo file.",
+        "invalidKeggBackend": "Selected file is not a readable KEGG backend/reference file.",
+        "oboRequired": "GO import requires a usable go-basic.obo resource.\nChoose a local file or download the latest OBO.",
+        "keggPresetRequired": "KEGG preset backend is required.\nDownload the selected backend or switch to custom backend.",
+        "keggCustomRequired": "KEGG custom backend file is required.\nChoose a readable KEGG backend file.",
+        "keggBackendRequired": "KEGG import requires a usable backend.\nDownload the selected preset backend or choose a custom backend file.",
+        "noFileSelected": "Please select an annotation file first.",
+        "annotationFileNotFound": "Annotation file not found: {path}",
+        "importSuccess": "Successfully imported {count} {type} annotations!",
+        "importFailed": "Failed to import annotations. Please check the file format and try again.",
+        "importError": "Import error: {error}",
+        "invalidFormat": "Invalid file format: {error}",
+        "noDataRows": "No data rows found",
+        "minColumns": "Minimum 2 columns required (Gene_ID, Annotation_ID)"
+      },
+      "dialogTitle": {
+        "invalidObo": "Invalid GO OBO File",
+        "invalidKeggBackend": "Invalid KEGG Backend File",
+        "noFileSelected": "No File Selected",
+        "fileNotFound": "File Not Found",
+        "oboRequired": "GO OBO Resource Required",
+        "keggBackendRequired": "KEGG Backend Required",
+        "importComplete": "Import Complete",
+        "importFailed": "Import Failed",
+        "importError": "Import Error"
+      },
+      "log": {
+        "settingUp": "Setting up annotation data...",
+        "loadingAnnotations": "Loading annotations from file...",
+        "processingMapping": "Processing transcript-to-gene mapping...",
+        "convertingIds": "Converting transcript IDs to gene IDs...",
+        "enhancingGo": "Enhancing GO annotations with OBO term information...",
+        "cachingObo": "Caching GO OBO file for this species...",
+        "enhancingKegg": "Enhancing KEGG annotations with background information...",
+        "cachingKegg": "Caching KEGG backend for this species...",
+        "savingAnnotations": "Saving annotation data..."
+      }
+    },
+    "autoAnnotation": {
+      "title": "Auto Func. Annotations - {name}",
+      "header": {
+        "intro": "Auto annotation will use representative proteins and integrate GO/KEGG/PFAM/Description.\n"
+      },
+      "section": {
+        "configuration": "Auto Annotation Configuration",
+        "runStatus": "Run Status"
+      },
+      "label": {
+        "inputProteins": "Input proteins:",
+        "taxScope": "Tax scope:",
+        "cpu": "CPU:",
+        "evalue": "E-value:",
+        "outputPrefix": "Output prefix:",
+        "keggMode": "KEGG mode:",
+        "backendType": "Backend type:",
+        "customBackend": "Custom backend:"
+      },
+      "button": {
+        "run": "Run Auto Annotation"
+      },
+      "filter": {
+        "keggBackendFiles": "KEGG backend files"
+      },
+      "log": {
+        "starting": "Starting auto annotation...",
+        "completed": "Auto annotation completed.\n",
+        "rawOutputs": "Raw outputs: {path}",
+        "failed": "FAILED: {error}"
+      },
+      "message": {
+        "evalueRequired": "E-value is required.",
+        "outputPrefixRequired": "Output prefix is required.",
+        "customBackendRequired": "Custom KEGG backend file is required in Custom mode.",
+        "customBackendMissing": "Custom KEGG backend file does not exist."
+      },
+      "dialogTitle": {
+        "invalidConfiguration": "Invalid configuration",
+        "complete": "Auto annotation complete",
+        "failed": "Auto annotation failed"
+      }
+    },
+    "annotationType": {
+      "title": "Select Annotation Type - {name}",
+      "header": {
+        "instructions": "<html><b>Functional Annotation Type Selection</b><br>Choose a specific annotation type to view and manage, or view all types together.</html>"
+      },
+      "section": {
+        "availableTypes": "Available Annotation Types",
+        "summary": "Summary Information"
+      },
+      "button": {
+        "viewAll": "View All Types Mixed",
+        "type": "<html><b>{name}</b> ({count} annotations)<br><i>{description}</i></html>"
+      },
+      "tip": {
+        "viewAll": "Open annotation management with all types displayed together"
+      },
+      "message": {
+        "noAnnotations": "<html><i>No functional annotations imported yet.<br>Use 'Import Annotations' to add data.</i></html>"
+      }
+    },
+    "annotationData": {
+      "windowTitle": "Annotation Data Management - {name}",
+      "windowTitleFiltered": "Annotation Data Management - {name} [{type} Only]",
+      "instructions": {
+        "allTypes": "<html><b>Functional Annotation Data Management</b><br>View, filter, and manage imported functional annotations for {name}<br><i>Tip: Paste gene IDs (one per line) or load a Gene Set, then press Show</i></html>",
+        "singleType": "<html><b>{description} Annotation Management</b><br>Viewing and managing {type} annotations for {name}<br><i>Tip: Paste gene IDs or load a Gene Set, then press Show</i></html>"
+      },
+      "section": {
+        "filters": "Filters",
+        "annotations": "Annotations",
+        "details": "Annotation Details"
+      },
+      "label": {
+        "annotationType": "Annotation Type:",
+        "allTypes": "All Types",
+        "mixed": "Mixed",
+        "geneSet": "Gene Set:"
+      },
+      "placeholder": {
+        "geneSet": "Select Gene Set",
+        "noGeneSets": "No Gene Sets Available"
+      },
+      "check": {
+        "partialMatch": "Partial Match"
+      },
+      "button": {
+        "show": "Show",
+        "clearAllFilters": "Clear All Filters",
+        "clearGeneFilters": "Clear Gene Filters",
+        "editSelected": "Edit Selected",
+        "deleteSelected": "Delete Selected",
+        "deleteAllType": "Delete All Type",
+        "export": "Export Annotations",
+        "statistics": "Show Statistics",
+        "importMore": "Import More"
+      },
+      "tip": {
+        "typeFilter": "Filter by annotation type; All Types shows every imported type",
+        "geneIdInput": "One gene ID per line (commas also accepted). Press Show to apply.",
+        "partialMatch": "Match gene IDs by substring instead of exact ID (applies to the gene ID list)",
+        "show": "Apply the Annotation Type and Gene ID list filters",
+        "showFiltered": "Apply the gene ID list filter to {type} annotations",
+        "clearAllFilters": "Clear the type, gene ID list and Partial Match filters",
+        "clearGeneFilters": "Clear the gene ID list and Partial Match (keep viewing {type} annotations only)",
+        "geneSet": "Load a Gene Set: its transcript IDs are converted to gene IDs",
+        "editSelected": "Edit the selected annotation (select a row first)",
+        "deleteSelected": "Delete the selected annotation (select a row first)",
+        "deleteAllType": "Delete all annotations of the selected type"
+      },
+      "status": {
+        "rowSelected": "Row selected - Edit/Delete buttons are now available",
+        "selectRow": "Select a table row to enable Edit/Delete operations",
+        "allFiltersCleared": "All filters cleared",
+        "filtersClearedSingleType": "Gene ID filters cleared (still showing {type} only)",
+        "loadingGeneSet": "Loading Gene Set: {name} ...",
+        "noGeneIdsMapped": "No gene IDs mapped from Gene Set: {name}",
+        "geneSetLoadFailed": "Failed to load Gene Set: {name}",
+        "geneSetLoaded": "Loaded {count} gene IDs from Gene Set '{name}'. Press Show to apply.",
+        "geneSetLoadedSkipped": "Loaded {count} gene IDs from Gene Set '{name}' ({skipped} IDs not mapped). Press Show to apply.",
+        "viewMixed": "View: {view} | Rows: {rows} | Total annotations: {total}",
+        "viewType": "Type: {type} | Rows: {rows} | Columns: {columns} | Quality: {quality}%",
+        "page": " | Page {page}/{pages}",
+        "rowsColumns": "Rows: {rows} | Columns: {columns}",
+        "total": "Total: {total} annotations for {genes} genes",
+        "noData": "No data loaded",
+        "geneFilterPartial": "Gene IDs: {count} (partial match)",
+        "geneFilterExact": "Gene IDs: {count} (exact match)",
+        "copiedCell": "Copied cell value to clipboard",
+        "noRowsSelected": "No rows selected",
+        "copiedRows": "Copied {count} rows to clipboard",
+        "removeDuplicatesUnavailable": "Remove duplicates feature needs to be reimplemented for metadata-driven model",
+        "deletedAll": "Deleted {count} {type} annotations"
+      },
+      "details": {
+        "noSelection": "Select an annotation to view details",
+        "basic": "Selected gene: {gene}\nRow: {row}\n\nNote: Detailed annotation view will be enhanced in next update.",
+        "geneIdLine": "Gene ID: {gene}",
+        "typeLine": "Type: {type}",
+        "annotationIdLine": "Annotation ID: {id}",
+        "termLine": "Term: {term}",
+        "descriptionLine": "Description: {description}",
+        "evidenceLine": "Evidence: {evidence}",
+        "columnsHeader": "\nColumns:\n",
+        "columnLine": "{header}: {value}",
+        "row": "\nRow: {row}",
+        "deletedAll": "All {type} annotations deleted successfully"
+      },
+      "stats": {
+        "heading": "ANNOTATION STATISTICS",
+        "totalGenes": "Total annotated genes: {count}",
+        "typeLine": "{type}: {count} annotations",
+        "importTime": "\nImport time: {time}",
+        "unknown": "Unknown"
+      },
+      "menu": {
+        "copyCell": "Copy Cell Value",
+        "copyRows": "Copy Selected Rows",
+        "column": "Column: {name}",
+        "sortAscending": "Sort Ascending",
+        "sortDescending": "Sort Descending",
+        "removeDuplicates": "Remove Duplicates in Column",
+        "selectAll": "Select All Rows",
+        "clearSelection": "Clear Selection"
+      },
+      "dialogTitle": {
+        "noGeneFound": "No Gene Found",
+        "geneSetLoadError": "Gene Set Load Error",
+        "editNotAvailable": "Edit Not Available",
+        "deleteNotAvailable": "Delete Not Available",
+        "exportComplete": "Export Complete",
+        "exportError": "Export Error",
+        "statistics": "Annotation Statistics",
+        "noTypeSelected": "No Type Selected",
+        "nothingToDelete": "Nothing to Delete",
+        "confirmDeleteAll": "Confirm Delete All {type} Annotations",
+        "deletionComplete": "Deletion Complete",
+        "deleteError": "Delete Error",
+        "featureNotAvailable": "Feature Not Available"
+      },
+      "message": {
+        "noGeneFound": "None of the IDs in Gene Set '{name}' could be resolved to gene IDs.\nCheck that the Gene Set belongs to this species.",
+        "geneSetLoadFailed": "Failed to load Gene Set:\n{error}",
+        "editNotAvailable": "Editing is not yet implemented for the new metadata-driven annotation system.\nThis feature will be enhanced in the next update.",
+        "deleteNotAvailable": "Individual annotation deletion is not yet implemented for the new metadata-driven system.\nPlease use 'Delete All Type' for now, or this feature will be enhanced in the next update.",
+        "exportComplete": "Annotations exported successfully to:\n{path}",
+        "exportFailed": "Export failed: {error}",
+        "noTypeSelected": "Please select a specific Annotation Type (not All Types) to delete.",
+        "nothingToDelete": "No annotations of type {type} found.",
+        "confirmDeleteAll": "Are you sure you want to delete ALL annotations of type '{type}'?\n\nThis will permanently remove {count} annotations and cannot be undone.\n\nType: {description}\nCount: {count} annotations\nThis will also save an empty {type}.tsv so old annotations cannot reappear.",
+        "deletedAll": "Successfully deleted {count} {type} annotations.",
+        "deleteFailed": "Failed to delete annotations from data model.",
+        "deleteError": "Error deleting annotations: {error}",
+        "featureNotAvailable": "Remove duplicates feature is not yet implemented for the new metadata-driven system.\nThis feature will be enhanced in the next update."
+      }
+    },
+    "speciesIdentification": {
+      "title": "Species Identification from Sequence IDs",
+      "placeholder": {
+        "sequenceIds": "# Enter sequence IDs (one per line)\n# Example IDs:\n# AT1G01010.1\n# LOC_Os01g01010.1\n# GRMZM2G000001_T01\n\n",
+        "sequenceIdsCleared": "# Enter sequence IDs (one per line)\n\n"
+      },
+      "button": {
+        "loadFile": "Load from File",
+        "sampleData": "Sample Data",
+        "startSearch": "Start Search",
+        "viewDetails": "View Details",
+        "exportResults": "Export Results"
+      },
+      "check": {
+        "fuzzyMatch": "Include fuzzy matching",
+        "patternMatch": "Pattern recognition",
+        "allVersions": "Search all versions",
+        "caseSensitive": "Case sensitive"
+      },
+      "progress": {
+        "ready": "Ready to search",
+        "searching": "Searching across species...",
+        "completed": "Search completed",
+        "failed": "Search failed"
+      },
+      "label": {
+        "instructions": "Enter sequence IDs and click 'Start Search'",
+        "dragDrop": "  |  Drag & drop files here",
+        "minConfidence": "Min confidence %:"
+      },
+      "section": {
+        "input": "Sequence IDs Input",
+        "options": "Search Options",
+        "results": "Results (ranked by confidence)"
+      },
+      "status": {
+        "loadedFrom": "Loaded sequence IDs from: {file}",
+        "inputCleared": "Input cleared - ready for new sequence IDs",
+        "sampleInserted": "Sample data from current database inserted - ready for analysis",
+        "processing": "Processing {count} sequence IDs...",
+        "initializingEngine": "Initializing species identification engine...",
+        "searchingAllSpecies": "Searching across all loaded species...",
+        "noMatches": "No matching species found for the provided sequence IDs",
+        "foundMatches": "Found {count} matching species",
+        "error": "Error: {error}",
+        "exportedTo": "Results exported to: {file}"
+      },
+      "sample": {
+        "header": "# Sample sequence IDs from current database\n# Automatically generated from available species\n\n",
+        "speciesLine": "# {name} v{version}\n",
+        "fallback": "# Fallback sample data\n",
+        "errorFallback": "# Error generating samples - using defaults\n"
+      },
+      "message": {
+        "inputRequired": "Please enter sequence IDs to search.",
+        "noValidIds": "No valid sequence IDs found in the input.",
+        "fileLoadError": "Error loading file: {error}",
+        "searchError": "Error during search: {error}",
+        "selectionRequired": "Please select a species from the results table.",
+        "noResultsToExport": "No results to export. Please run a search first.",
+        "exported": "Results exported successfully!",
+        "exportError": "Error exporting results: {error}"
+      },
+      "dialogTitle": {
+        "selectSequenceFile": "Select Sequence ID File",
+        "fileLoadError": "File Load Error",
+        "inputRequired": "Input Required",
+        "inputError": "Input Error",
+        "searchError": "Search Error",
+        "selectionRequired": "Selection Required",
+        "exportResults": "Export Search Results",
+        "exportComplete": "Export Complete",
+        "exportError": "Export Error"
+      }
+    },
+    "speciesMatch": {
+      "title": "Species Match Details",
+      "button": {
+        "exportMatched": "Export Matched",
+        "exportUnmatched": "Export Unmatched"
+      },
+      "section": {
+        "speciesInfo": "Species Information",
+        "matchedIds": "Matched IDs ({count})",
+        "unmatchedIds": "Unmatched IDs ({count})"
+      },
+      "label": {
+        "species": "Species:",
+        "version": "Version:",
+        "overallConfidence": "Overall Confidence:",
+        "confidenceValue": "{percentage} ({matched} sequences matched)"
+      },
+      "message": {
+        "noMatchedToExport": "No matched sequences to export.",
+        "noUnmatchedToExport": "No unmatched sequences to export.",
+        "matchedExported": "Matched sequences exported successfully!",
+        "unmatchedExported": "Unmatched sequences exported successfully!",
+        "matchedExportError": "Error exporting matched sequences: {error}",
+        "unmatchedExportError": "Error exporting unmatched sequences: {error}"
+      },
+      "dialogTitle": {
+        "exportMatched": "Export Matched Sequences",
+        "exportUnmatched": "Export Unmatched Sequences",
+        "exportComplete": "Export Complete",
+        "exportError": "Export Error"
+      }
+    },
+    "sequenceLookup": {
+      "title": "Sequence Lookup - {name}",
+      "option": {
+        "loadGeneSet": "Load Gene Set",
+        "noGeneSets": "Load Gene Set (No Sets)"
+      },
+      "tip": {
+        "geneSet": "Select a Gene Set to load its IDs into the input box"
+      },
+      "tab": {
+        "transcript": "Transcript Sequence",
+        "cds": "CDS Sequence",
+        "protein": "Protein Sequence"
+      },
+      "button": {
+        "export": "Export Results"
+      },
+      "section": {
+        "species": "Current Species",
+        "lookup": "Sequence ID Lookup"
+      },
+      "label": {
+        "id": "ID:",
+        "cacheAvailable": " [Cache Available]"
+      },
+      "status": {
+        "example": {
+          "gene": "Enter a sequence ID (e.g., gene: {gene}, transcript: {transcript})",
+          "transcript": "Enter a sequence ID (e.g., {transcript})",
+          "plain": "Enter a sequence ID to search for sequences",
+          "fallback": "Enter a gene ID or transcript ID to search for sequences"
+        },
+        "searching": "Searching for: {id}...",
+        "noId": "Please enter an ID to search",
+        "generatingCache": "Generating sequence cache files, please wait...",
+        "searchingMany": "Searching for {count} IDs...",
+        "searchFailed": "Search failed: {error}",
+        "noResults": "No search results",
+        "found": "Found sequences for {found}/{total} IDs",
+        "notFoundSuffix": " (Not found: {ids})",
+        "foundOne": "Found sequences for: {id}",
+        "notFoundOne": "No sequences found for: {id}",
+        "similarSuffix": " (Similar: {ids})",
+        "exported": "Sequences exported to: {name}",
+        "loadedGeneSet": "Loaded {count} IDs from Gene Set: {name}"
+      },
+      "progress": {
+        "extractingTranscripts": "Extracting transcript sequences...",
+        "extractingCds": "Extracting CDS sequences...",
+        "extractingProteins": "Extracting protein sequences...",
+        "processing": "Processing completed, searching..."
+      },
+      "export": {
+        "title": "Export Sequences"
+      },
+      "message": {
+        "exportFailed": "Failed to export sequences: {error}",
+        "emptyGeneSet": "The selected Gene Set does not contain any IDs.",
+        "loadGeneSetFailed": "Failed to load Gene Set:\n{error}"
+      },
+      "exportError": {
+        "title": "Export Error"
+      },
+      "emptyGeneSet": {
+        "title": "Empty Gene Set"
+      },
+      "loadError": {
+        "title": "Gene Set Load Error"
+      }
+    },
+    "sequenceExtraction": {
+      "title": "Extract Sequences - {name}",
+      "option": {
+        "loadGeneSet": "Load Gene Set",
+        "noGeneSets": "Load Gene Set (No Sets)"
+      },
+      "tip": {
+        "geneSet": "Load IDs from a Gene Set in the current species",
+        "promoterLength": "Upstream region length in base pairs"
+      },
+      "check": {
+        "allGenes": "All Genes",
+        "extractTranscripts": "Extract Transcripts",
+        "extractCds": "Extract CDS Sequences",
+        "extractProteins": "Extract Protein Sequences",
+        "extractPromoters": "Extract 'Promoter' Sequences",
+        "representativeOnly": "Representative transcripts only"
+      },
+      "radio": {
+        "longestTranscript": "Longest transcript",
+        "longestCds": "Longest CDS",
+        "highestExpression": "Highest expression (if available)",
+        "firstAnnotation": "First in annotation"
+      },
+      "button": {
+        "extract": "Extract Sequences",
+        "generateGff": "Generate Rep. GFF3",
+        "openOutputDir": "Open Output Directory"
+      },
+      "section": {
+        "sequenceTypes": "Sequence Types to Extract",
+        "representative": "Representative Transcript Selection",
+        "geneSelection": "Gene Selection",
+        "output": "Output Options",
+        "log": "Extraction Log"
+      },
+      "label": {
+        "upstream": "Upstream:",
+        "bp": "bp",
+        "sequenceIdLookup": "Sequence ID Lookup:",
+        "outputDirectory": "Output Directory: "
+      },
+      "desc": {
+        "representative": "Representative selection only applies when multiple transcripts exist for a gene. This option reduces redundancy by selecting one transcript per gene based on the chosen criteria."
+      },
+      "status": {
+        "ready": "Ready for sequence extraction",
+        "starting": "Starting sequence extraction...",
+        "completed": "Extraction completed successfully",
+        "completedWithErrors": "Extraction completed with errors",
+        "failed": "Extraction failed: {error}",
+        "gffStarting": "Generating representative transcript GFF3...",
+        "gffCompleted": "GFF3 generation completed successfully",
+        "gffFailed": "GFF3 generation failed",
+        "gffError": "GFF3 generation error: {error}"
+      },
+      "log": {
+        "preparingAnnotation": "Preparing annotation for {count} selected genes...",
+        "extractingTranscripts": "Extracting transcript sequences...",
+        "usingRepresentativeCriteria": "Using representative selection criteria: {criteria}",
+        "extractedTranscripts": "✓ Extracted transcript sequences to {file}",
+        "transcriptFailed": "✗ Transcript extraction failed: {error}",
+        "extractingCds": "Extracting CDS sequences...",
+        "extractedCds": "✓ Extracted CDS sequences to {file}",
+        "cdsFailed": "✗ CDS extraction failed",
+        "extractingProteins": "Extracting protein sequences...",
+        "extractedProteins": "✓ Extracted protein sequences to {file}",
+        "proteinFailed": "✗ Protein extraction failed",
+        "extractingPromoters": "Extracting promoter sequences...",
+        "promoterLength": "Promoter upstream length: {length} bp",
+        "extractedPromoters": "✓ Extracted promoter sequences to {file} ({count} sequences)",
+        "promoterFailed": "✗ Promoter extraction failed: {error}",
+        "invalidPromoterLength": "✗ Invalid promoter length: {error}",
+        "promoterError": "✗ Promoter extraction error: {error}",
+        "extractionSuccess": "Sequence extraction completed successfully!",
+        "extractionErrors": "Sequence extraction completed with errors.",
+        "error": "ERROR: {error}",
+        "startingGff": "Starting representative transcript GFF3 generation...",
+        "usingCriteria": "Using selection criteria: {criteria}",
+        "writingGff": "Writing representative transcript GFF3 to: {file}",
+        "gffSuccess": "✓ Representative transcript GFF3 generated successfully!",
+        "outputFile": "Output file: {path}",
+        "gffFailed": "ERROR: Failed to generate representative transcript GFF3"
+      },
+      "message": {
+        "emptyGeneSet": "The selected Gene Set does not contain any IDs.",
+        "loadGeneSetFailed": "Failed to load Gene Set:\n{error}",
+        "noGeneIds": "Please enter at least one gene or transcript ID, or load a Gene Set.",
+        "noGenesFound": "No valid gene IDs were found in the current annotation.",
+        "resolveFailed": "Failed to resolve gene IDs:\n{error}",
+        "missingIds": "IDs not found in the current annotation:\n\n{ids}",
+        "noOutputDir": "Please specify an output directory first.",
+        "specifyOutputDir": "Please specify an output directory.",
+        "outputDirNotExist": "Output directory does not exist. Create it?",
+        "createDirFailed": "Failed to create output directory.",
+        "desktopUnsupported": "Desktop operations not supported on this system.",
+        "openDirFailed": "Failed to open output directory: {error}",
+        "missingFiles": {
+          "header": "Missing required files:\n",
+          "genome": "- Genome file (FASTA)\n",
+          "annotation": "- Annotation file (GFF3/GTF)\n",
+          "footer": "\nPlease ensure both files are available before extraction."
+        },
+        "selectSequenceType": "Please select at least one sequence type to extract.",
+        "filesNotFound": "Cannot find genome or annotation files.",
+        "extractionComplete": "Sequence extraction completed successfully!\nFiles saved to: {path}",
+        "generationComplete": "Representative transcript GFF3 generated successfully!\nFile saved to: {path}",
+        "promoterLengthPositive": "Promoter length must be positive",
+        "promoterLengthTooLarge": "Promoter length too large (max 10000 bp)"
+      },
+      "emptyGeneSet": {
+        "title": "Empty Gene Set"
+      },
+      "loadError": {
+        "title": "Gene Set Load Error"
+      },
+      "noGeneIds": {
+        "title": "No Gene IDs"
+      },
+      "noGenesFound": {
+        "title": "No Genes Found"
+      },
+      "resolveError": {
+        "title": "Gene ID Resolution Error"
+      },
+      "missingIds": {
+        "title": "Gene IDs Not Found"
+      },
+      "chooser": {
+        "selectOutputDir": "Select Output Directory"
+      },
+      "noOutputDir": {
+        "title": "No Output Directory"
+      },
+      "createDir": {
+        "title": "Create Directory"
+      },
+      "createDirFailed": {
+        "title": "Directory Creation Failed"
+      },
+      "cannotOpenDir": {
+        "title": "Cannot Open Directory"
+      },
+      "missingFiles": {
+        "title": "Missing Files"
+      },
+      "noSelection": {
+        "title": "No Selection"
+      },
+      "filesNotFound": {
+        "title": "Files Not Found"
+      },
+      "extractionComplete": {
+        "title": "Extraction Complete"
+      },
+      "generationComplete": {
+        "title": "Generation Complete"
+      }
+    },
+    "regionExtractor": {
+      "title": "Chromosome Region Sequence Extractor",
+      "option": {
+        "loadRegionSet": "Load Region Set",
+        "noRegionSets": "Load Region Set (No Sets)"
+      },
+      "button": {
+        "loadRegionFile": "Load Region File",
+        "extract": "Extract Sequences",
+        "sampleData": "Sample Data",
+        "formatText": "Format Text"
+      },
+      "tip": {
+        "regionSet": "Select a Region Set to load its content into the input box",
+        "sampleData": "Insert sample chromosome region data",
+        "formatText": "Clean up and format pasted text for better alignment"
+      },
+      "check": {
+        "includeGeneName": "Include custom gene names (4-column format)",
+        "reverseComplement": "Auto reverse complement for negative strand"
+      },
+      "section": {
+        "species": "Species Information",
+        "regionInput": "Chromosome Regions Input",
+        "options": "Extraction Options",
+        "output": "Output",
+        "outputFile": "Output File"
+      },
+      "label": {
+        "species": "Species: {species} {version}",
+        "genome": "  |  Genome: {file}",
+        "dropHint": "  |  Drag & drop region files here"
+      },
+      "placeholder": {
+        "regions": "# Enter chromosome regions (one per line)\n# Format 1 (3 columns): ChrID        StartPos    EndPos\n# Example: Chr_1        100000      102000\n# \n# Format 2 (4 columns): GeneID       ChrID       StartPos    EndPos\n# Example: FinalGeneID  Chr_1        100000      120000\n# \n# Lines starting with # are ignored\n# Paste your data below (spaces or tabs as separators):\n\n",
+        "regionsMarker": "# Enter chromosome regions"
+      },
+      "sample": {
+        "data": "# Sample chromosome regions - copy and modify as needed\n#\n# Format 1 (3 columns): ChrID        StartPos    EndPos\ncontig01        12051346    12074215\nChr_1           100000      102000\nscaffold_40     613021      617108\n#\n# Format 2 (4 columns): GeneID       ChrID       StartPos    EndPos\nGene001         contig01    12051346    12074215\nTestGene1       Chr_1       100000      120000\nFinalGeneID     scaffold_40 613021      617108\n\n"
+      },
+      "filter": {
+        "textFiles": "Text files (*.txt, *.tsv, *.csv)",
+        "fastaFiles": "FASTA files (*.fasta, *.fa, *.fas)"
+      },
+      "chooser": {
+        "regionList": "Select Region List File",
+        "outputFasta": "Select Output FASTA File"
+      },
+      "progress": {
+        "extracting": "Extracting sequences...",
+        "completed": "Extraction completed",
+        "error": "Error occurred",
+        "buildingTbToolsTitle": "Preparing TBtools-compatible genome",
+        "buildingTbTools": "The primary genome index cannot be used directly. A TBtools-compatible genome copy is being built now. Large genomes can take several minutes."
+      },
+      "status": {
+        "ready": "Ready to extract chromosome region sequences",
+        "loadedRegionFile": "Loaded region file: {name}",
+        "loadedRegionSet": "Loaded Region Set: {name}",
+        "processing": "Processing chromosome regions...",
+        "extractedToOutput": "Sequences extracted successfully to Output",
+        "extractedToPath": "Sequences extracted successfully to: {path}",
+        "error": "Error: {error}",
+        "formatted": "Text formatting cleaned up - columns aligned with fixed spacing",
+        "sampleInserted": "Sample data inserted - modify chromosome IDs and positions as needed"
+      },
+      "message": {
+        "loadFileError": "Error loading file: {error}",
+        "emptyRegionSet": "The selected Region Set does not contain any content.",
+        "loadRegionSetFailed": "Failed to load Region Set:\n{error}",
+        "noRegions": "Please enter chromosome regions to extract.",
+        "noGenomeFile": "Genome file not found for this species.",
+        "noSequences": "No sequences could be extracted from the provided regions. Please check whether the chromosome IDs and coordinates match the genome.",
+        "extracted": "Chromosome region sequences extracted successfully!",
+        "extractionError": "Error during extraction: {error}"
+      },
+      "loadError": {
+        "title": "File Load Error"
+      },
+      "emptyRegionSet": {
+        "title": "Empty Region Set"
+      },
+      "regionSetLoadError": {
+        "title": "Region Set Load Error"
+      },
+      "inputError": {
+        "title": "Input Error"
+      },
+      "genomeError": {
+        "title": "Genome Error"
+      },
+      "extractionComplete": {
+        "title": "Extraction Complete"
+      },
+      "extractionError": {
+        "title": "Extraction Error"
+      },
+      "log": {
+        "initializing": "Initializing sequence extractor...",
+        "usingPrimaryGenome": "Using the standardized genome and its FASTA index.",
+        "usingTbToolsFallback": "Using the TBtools-compatible cached genome copy.",
+        "buildingTbToolsFallback": "Primary genome index cannot be used; building a TBtools-compatible copy...",
+        "loadingIndex": "Loading genome index...",
+        "extractingCount": "Extracting {count} chromosome regions...",
+        "processingRegion": "Processing region {processed}/{total}: {line}",
+        "completed": "Extraction completed - {processed} regions processed, {count} sequences extracted"
+      }
+    },
+    "pfamScan": {
+      "title": "Find the Pfam family",
+      "messageBox": {
+        "title": "Pfam Library"
+      },
+      "button": {
+        "download": "Download library",
+        "downloadAgain": "Download again",
+        "choose": "Use another file...",
+        "scan": "Scan library",
+        "use": "Use this family"
+      },
+      "tip": {
+        "download": "One-off download of the whole Pfam profile library ({size}). It is reused for every family.",
+        "scan": "Search every family in the library with the current seed sequences."
+      },
+      "section": {
+        "library": "Pfam library",
+        "candidates": "Candidate families"
+      },
+      "hint": {
+        "useFamily": "Double-click a row, or select one and press \"Use this family\"."
+      },
+      "tab": {
+        "candidates": "Candidates",
+        "log": "Log"
+      },
+      "status": {
+        "ready": "Ready.",
+        "working": "Working...",
+        "libraryFound": "Library found.",
+        "libraryFoundWithMeta": "Library found ({meta}).",
+        "notDownloaded": "Not downloaded yet: {path}",
+        "libraryReady": "Library ready.",
+        "downloadCancelled": "Download cancelled.",
+        "downloadFailed": "Download failed.",
+        "noFamily": "No family passed E <= 0.01.",
+        "candidateFamilies": "{count} candidate family(ies).",
+        "cancelled": "Cancelled.",
+        "scanFailed": "Scan failed."
+      },
+      "log": {
+        "using": "Using {path}",
+        "libraryReady": "Library ready: {path}",
+        "error": "ERROR: {error}"
+      },
+      "progress": {
+        "mb": "{downloaded} MB",
+        "downloadedOfTotal": "{downloaded} / {total} MB",
+        "starting": "Starting download...",
+        "scanning": "Scanning..."
+      },
+      "chooser": {
+        "chooseHmm": "Choose Pfam-A.hmm"
+      },
+      "filter": {
+        "hmmerLibrary": "HMMER library (*.hmm)"
+      },
+      "message": {
+        "notALibrary": "That file does not look like a Pfam profile library:\n{path}",
+        "confirmDownload": "Download the Pfam profile library now?\n\nSource: {url}\nSize: {size} compressed, about 1.7 GB unpacked.\nIt is stored once under {dir} and reused for every family.",
+        "nothingToScan": "No seed sequences to scan with. Provide them in the main window first.",
+        "unknownError": "Unknown error.",
+        "downloadFailed": "Could not download the Pfam library",
+        "scanFailed": "Could not scan the Pfam library"
+      },
+      "notALibrary": {
+        "title": "Not a Library"
+      },
+      "confirmDownload": {
+        "title": "Download Pfam Library"
+      },
+      "nothingToScan": {
+        "title": "Nothing to Scan"
+      }
+    },
+    "blastPanel": {
+      "title": {
+        "targetSpecies": "Target Species Selection",
+        "parameters": "BLAST Parameters",
+        "query": "Query Sequence",
+        "status": "Status Information"
+      },
+      "label": {
+        "databaseType": "Database Type:",
+        "speciesList": "Species List",
+        "blastType": "BLAST Type:",
+        "output": "Output:",
+        "evalue": "E-value:",
+        "threads": "Threads:",
+        "maxTargets": "Max Targets:",
+        "shortQueryMode": "Short Query Mode",
+        "outputFormat": "Output Format:"
+      },
+      "query": {
+        "placeholder": ">Query_Sequence\nPlease input FASTA format sequence here"
+      },
+      "button": {
+        "execute": "BLAST"
+      },
+      "status": {
+        "running": "Running...",
+        "failed": "Failed",
+        "completed": "Completed"
+      },
+      "dialogTitle": {
+        "initFailed": "BLAST Initialization Failed",
+        "inputError": "Input Error",
+        "executionFailed": "BLAST Execution Failed"
+      },
+      "message": {
+        "selectTargetSpecies": "Please select a target species",
+        "inputQuery": "Please input query sequence",
+        "startingQuery": "Starting BLAST query: {species} ({type})",
+        "command": "Command: {command}",
+        "usingDatabase": "Using database: {path}",
+        "databasePathWarning": "Warning: Could not determine database path: {error}",
+        "executionFailed": "BLAST execution failed: {error}",
+        "executionCompleted": "BLAST execution completed, found {count} hits",
+        "queryId": "Query ID: {id}"
+      },
+      "tip": {
+        "blastn": "BLASTN - Nucleotide query vs nucleotide database",
+        "blastp": "BLASTP - Protein query vs protein database",
+        "blastx": "BLASTX - Nucleotide query translated vs protein database",
+        "tblastn": "TBLASTN - Protein query vs translated nucleotide database",
+        "tblastx": "TBLASTX - Translated nucleotide query vs translated nucleotide database",
+        "default": "BLAST search type"
+      }
+    },
+    "blastDialog": {
+      "title": "BLAST Analysis - {name}",
+      "dialogTitle": {
+        "initError": "BLAST Initialization Error"
+      },
+      "message": {
+        "initFailed": "BLAST initialization failed: {error}",
+        "initFailedDetails": "BLAST initialization failed:\n{error}\n\nPlease check:\n1. BLAST+ files are available\n2. SimpleGenomeHub\\bin\\tools contains BLAST executables, or PATH includes them\n3. Sufficient disk space for database creation"
+      },
+      "section": {
+        "unavailable": "BLAST Functionality Unavailable"
+      },
+      "button": {
+        "help": "Help"
+      },
+      "help": {
+        "text": "BLAST Analysis Help\n\nFeatures:\n- Supports multiple BLAST types (BLASTN, BLASTP, BLASTX, TBLASTN, TBLASTX)\n- Automatic query sequence type detection\n- On-demand target database creation\n- Batch query support\n\nUsage Steps:\n1. Select target species and sequence type on the left\n2. Input FASTA format sequence in query area\n3. Adjust BLAST parameters (optional)\n4. Click 'Execute BLAST' to start analysis\n5. View results on the right panel\n\nNotes:\n- First use of a database will trigger automatic creation (may take time)\n- Ensure query sequence is in valid FASTA format\n- Large sequence queries may require extended processing time",
+        "title": "BLAST Analysis Help"
+      }
+    },
+    "blastLaunch": {
+      "dialogTitle": {
+        "runBlastFailed": "Run BLAST Failed",
+        "missingSequences": "BLAST Query Prepared with Missing Sequences"
+      },
+      "message": {
+        "geneSetResolveFailed": "Unable to resolve the selected gene set to a species.",
+        "geneSetFileMissing": "The selected gene set file no longer exists.",
+        "geneSetOnlyForGeneIds": "BLAST query generation is only available for GeneSet files that contain gene IDs.",
+        "geneSetNoGeneIds": "The selected GeneSet file does not contain any gene IDs.",
+        "noSequencesForGeneSet": "No {type} sequences were found for the selected GeneSet.",
+        "prepareQueryFailed": "Failed to prepare BLAST query:\n{error}",
+        "partialSuccessGeneIds": "Loaded {found} of {total} gene IDs into the BLAST query.\n\nMissing {type} sequences for {missing} gene IDs.",
+        "regionResolveFailed": "Unable to resolve the selected region set to a species.",
+        "regionFileMissing": "The selected region set file no longer exists.",
+        "notRegionSet": "The selected file is not a Region Set.",
+        "noValidRegions": "The selected Region Set does not contain any valid regions.",
+        "extractRegionFailed": "Failed to extract sequence for region: {region}",
+        "coordinateOutOfRange": "Region coordinate exceeds supported range: {value}",
+        "genomeFileMissing": "Genome FASTA file is missing for species: {species}",
+        "noGeneFound": "No Gene Found",
+        "noSequencesForOverlap": "No {type} sequences were found for genes overlapping the selected Region Set.",
+        "prepareRegionQueryFailed": "Failed to prepare BLAST query from region set:\n{error}",
+        "prepareRegionSequenceQueryFailed": "Failed to prepare region sequence BLAST query:\n{error}",
+        "partialSuccessOverlap": "Loaded {found} of {total} overlapping genes into the BLAST query.\n\nMissing {type} sequences for {missing} genes."
+      },
+      "label": {
+        "firstMissingIds": "First missing IDs:"
+      },
+      "progress": {
+        "preparingQuery": "Preparing {type} BLAST Query",
+        "preparingRegionSequence": "Preparing Region Sequence BLAST Query",
+        "readingGeneSet": "<html>Reading GeneSet <b>{name}</b><br>Resolving {type} sequences for BLAST...</html>",
+        "readingRegionSetOverlap": "Reading Region Set and resolving overlapping genes...",
+        "readingRegionSetSequence": "Reading Region Set and extracting genomic sequences..."
+      },
+      "sequenceType": {
+        "protein": "Protein",
+        "cds": "CDS",
+        "transcript": "Transcript"
+      }
+    },
+    "blastResults": {
+      "title": "BLAST Results",
+      "border": {
+        "hitList": "Hit List",
+        "hitDetails": "Hit Details"
+      },
+      "label": {
+        "noHitsLoaded": "No hits loaded",
+        "batchSize": "Batch Size:",
+        "emptyState": "Waiting for BLAST results...",
+        "testDataLoaded": "Test data loaded - 5 hits",
+        "showingRange": "Showing 1-{count} of {total} hits",
+        "summary": "BLAST Type: {type} | Hits: {hits} | Duration: {duration}ms",
+        "executionFailed": "BLAST execution failed: {error}"
+      },
+      "button": {
+        "buildTree": "Build a Tree with Top N Hits",
+        "loadMore": "Load More",
+        "showAll": "Show All"
+      },
+      "tip": {
+        "buildTree": "Build phylogenetic tree with query and top N hit sequences (BLASTP only)"
+      },
+      "placeholder": {
+        "selectHit": "Select a hit to view detailed information..."
+      },
+      "menu": {
+        "copySelected": "Copy Select Content",
+        "removeDuplicates": "Remove Duplicates",
+        "sortAscending": "Sort Ascending (A-Z, 0-9)",
+        "sortDescending": "Sort Descending (Z-A, 9-0)"
+      },
+      "details": {
+        "hitMrnaId": "Hit mRNA ID: {id}",
+        "hitGeneId": "Hit Gene ID: {id}",
+        "description": "Description: {description}",
+        "length": "Length: {length} aa/bp",
+        "bitScore": "Bit Score: {score}",
+        "evalue": "E-value: {evalue}",
+        "identity": "Identity: {identity}/{length} ({percent})",
+        "positives": "Positives: {positives}/{length} ({percent})",
+        "queryRange": "Query Range: {start}-{end}",
+        "subjectRange": "Subject Range: {start}-{end}",
+        "alignmentHeader": "Alignment:",
+        "alignmentQuery": "Query:   {sequence}",
+        "alignmentMiddle": "         {alignment}",
+        "alignmentSubject": "Subject: {sequence}",
+        "alignmentNote": "Note: Detailed alignment information requires XML parsing."
+      },
+      "message": {
+        "largeResultSet": "Large BLAST result detected ({count} hits).\nThe table is using incremental loading to keep memory usage and UI latency under control.",
+        "showAllConfirm": "Showing all {count} hits may reduce UI responsiveness.\nDo you want to continue?",
+        "duplicateNotApplicable": "Duplicate removal is not applicable to the row number column.",
+        "removedDuplicates": "Removed {count} duplicate entries.",
+        "noAlignment": "No detailed alignment information available.",
+        "noResultsForTree": "No BLAST results available for tree building.",
+        "treeBlastpOnly": "Phylogenetic tree building is only supported for protein BLAST (BLASTP).",
+        "noHitsForQuery": "No hits available for the selected query.",
+        "enterTopHits": "Enter number of top hits to include in tree\n(Query ID: {queryId}, Total hits: {total}, Unique hits: {unique}):",
+        "invalidTopHits": "Please enter a valid number between 1 and {max}",
+        "invalidNumber": "Please enter a valid number.",
+        "treeBuildFailed": "Failed to build phylogenetic tree.",
+        "treeBuildError": "Error building tree: {error}",
+        "displayTreeError": "Error displaying tree: {error}",
+        "exportedHits": "Exported {count} hits to:\n{path}",
+        "exportFailed": "Failed to export BLAST results:\n{error}",
+        "exportNotImplemented": "Export feature not implemented yet"
+      },
+      "dialogTitle": {
+        "largeResultSet": "Large Result Set",
+        "showAll": "Show All Hits",
+        "removeDuplicates": "Remove Duplicates",
+        "noResults": "No Results",
+        "invalidBlastType": "Invalid BLAST Type",
+        "buildTree": "Build Phylogenetic Tree",
+        "invalidInput": "Invalid Input",
+        "treeFailed": "Tree Building Failed",
+        "treeError": "Tree Building Error",
+        "displayError": "Display Error",
+        "export": "Export BLAST Results",
+        "exportComplete": "Export Complete",
+        "exportFailed": "Export Failed",
+        "info": "Info"
+      }
+    },
+    "goEnrichment": {
+      "title": "GO Enrichment Analysis - {name}",
+      "header": {
+        "title": "GO Enrichment Analysis"
+      },
+      "label": {
+        "species": "Species: {name} ({version})",
+        "geneCount": "Genes: {count}",
+        "pValueCutoff": "P-value cutoff:",
+        "minGenes": "Min genes:",
+        "goCategory": "GO category:",
+        "minGoLevel": "Min GO level:",
+        "importGeneSet": "Import Gene Set",
+        "importGeneSetNoSets": "Import Gene Set (No Sets)",
+        "regionSet": "Region Set",
+        "geneSet": "Gene Set"
+      },
+      "button": {
+        "loadGeneList": "Load Gene List",
+        "run": "Run GO Enrichment",
+        "exportResults": "Export Results",
+        "visualization": "Visualization"
+      },
+      "tip": {
+        "importGeneSet": "Import a Gene Set or resolve genes from a Region Set",
+        "goLevel": "Minimum GO level cutoff"
+      },
+      "section": {
+        "geneListInput": "Gene List Input",
+        "analysisParameters": "Analysis Parameters",
+        "results": "GO Enrichment Results"
+      },
+      "dialogTitle": {
+        "loadingDatabase": "Loading GO Database",
+        "fileError": "File Error",
+        "importFailed": "Import Gene Set Failed",
+        "noResults": "No Results",
+        "visualizationError": "Visualization Error"
+      },
+      "status": {
+        "databaseReady": "GO database initialized successfully",
+        "databaseFailedLimited": "Warning: GO database initialization failed - some features may be limited",
+        "databaseFailed": "Warning: GO database initialization failed",
+        "ready": "Ready for GO enrichment analysis",
+        "copied": "Copied {rows} row(s), {columns} column(s) to clipboard",
+        "needThreeGenes": "Need at least 3 genes for GO enrichment analysis",
+        "loadedGenes": "Loaded {count} genes from {file}",
+        "geneListCleared": "Gene list cleared",
+        "importing": "Importing {name}...",
+        "importedSet": "Imported {count} gene IDs from {type}",
+        "importFailed": "Import failed",
+        "analysisCompleted": "Analysis completed",
+        "analyzing": "Analyzing {count} genes...",
+        "foundSignificant": "Found {significant} significant GO terms (total: {total})",
+        "exported": "Results exported to {file}",
+        "resultsCleared": "Results cleared",
+        "error": "Error: {error}",
+        "visualizationCreated": "Visualization created successfully",
+        "visualizationFailed": "Failed to create visualization"
+      },
+      "message": {
+        "loadGeneListFailed": "Failed to load gene list: {error}",
+        "importFailed": "Failed to import selected set:\n{error}",
+        "unknownError": "Unknown error",
+        "needThreeGenes": "Please enter at least 3 genes for GO enrichment analysis.",
+        "noGoAnnotations": "No GO annotations available. Please import GO annotation data first.",
+        "analysisFailed": "GO enrichment analysis failed: {error}",
+        "noResultsToExport": "No results to export.",
+        "exportFailed": "Failed to export results: {error}",
+        "noVisualizationResults": "No enrichment results available for visualization",
+        "visualizationFailed": "Error creating visualization: {error}",
+        "tempFileFailed": "Error creating temporary file for visualization: {error}"
+      },
+      "progress": {
+        "initializing": "Initializing GO enrichment database...",
+        "loadingAnnotations": "Loading GO annotation data",
+        "readingObo": "Reading GO OBO file...",
+        "processingAnnotations": "Processing GO annotations...",
+        "engine": "Initializing enrichment engine...",
+        "running": "Running GO enrichment analysis..."
+      },
+      "filter": {
+        "textFiles": "Text files (*.txt, *.tsv)",
+        "tsvFiles": "TSV files (*.tsv)"
+      },
+      "warning": {
+        "noAnnotations": "<html><b>⚠ Warning:</b> No GO annotations found for this species.<br>Please import GO annotation data to perform enrichment analysis.</html>"
+      },
+      "category": {
+        "all": "All",
+        "bp": "BP (Biological Process)",
+        "mf": "MF (Molecular Function)",
+        "cc": "CC (Cellular Component)"
+      },
+      "visualization": {
+        "title": "Visualization Parameters",
+        "label": {
+          "pValueColumn": "P-value Column:",
+          "xAxis": "X-axis Label:",
+          "yAxis": "Y-axis Label:",
+          "maxTerms": "Max Terms to Show:",
+          "valueFormat": "Value Format:",
+          "graphMode": "Graph Mode:"
+        },
+        "button": {
+          "create": "Create Visualization"
+        },
+        "section": {
+          "parameterDescription": "Parameter Description"
+        },
+        "info": "• P-value Column: Choose between raw P-value or FDR-corrected Adjusted P-value\n• Graph Mode: Normal (text right), TextOnLeft (text left), BarOnLeft (bars left)\n• Value Format: Number format for axis labels (e.g., 0.00, 0.000, 00.0)",
+        "xLabel": {
+          "adjusted": "-log10(Adjusted P-value)",
+          "raw": "-log10(P-value)"
+        },
+        "yLabel": {
+          "default": "GO Term"
+        }
+      }
+    },
+    "keggEnrichment": {
+      "title": "KEGG Enrichment Analysis - {name}",
+      "header": {
+        "title": "KEGG Enrichment Analysis"
+      },
+      "label": {
+        "species": "Species: {name} ({version})",
+        "geneCount": "Genes: {count}",
+        "keggCategory": "KEGG Category:",
+        "maxPValue": "Max P-value:",
+        "minGeneCount": "Min Gene Count:",
+        "importGeneSet": "Import Gene Set",
+        "importGeneSetNoSets": "Import Gene Set (No Sets)",
+        "regionSet": "Region Set",
+        "geneSet": "Gene Set"
+      },
+      "button": {
+        "loadGeneList": "Load Gene List",
+        "run": "Run KEGG Enrichment",
+        "exportResults": "Export Results",
+        "visualization": "Visualize"
+      },
+      "tip": {
+        "geneListInput": "Enter gene IDs, one per line or separated by commas/spaces. Drag and drop file here.",
+        "loadGeneList": "Load gene list from file",
+        "importGeneSet": "Import a Gene Set or resolve genes from a Region Set",
+        "keggCategory": "Select KEGG classification level for analysis",
+        "maxPValue": "Maximum p-value for filtering (default 0.05)",
+        "minGeneCount": "Minimum number of genes required in a term",
+        "run": "Start KEGG enrichment analysis using TBtools engine",
+        "exportResults": "Export enrichment results to TSV file",
+        "visualization": "Create enrichment bar plot visualization"
+      },
+      "section": {
+        "geneListInput": "Gene List Input",
+        "analysisParameters": "Analysis Parameters",
+        "results": "KEGG Enrichment Results"
+      },
+      "category": {
+        "all": "All",
+        "pathway": "Pathway",
+        "module": "Module",
+        "mainClass": "MainClass",
+        "subClass": "SubClass"
+      },
+      "menu": {
+        "copySelectedCells": "Copy Selected Cells",
+        "removeDuplicatesInColumn": "Remove Duplicates in Column",
+        "sortAscending": "Sort Ascending (A-Z, 0-9)",
+        "sortDescending": "Sort Descending (Z-A, 9-0)",
+        "showOnlySelectedRows": "Show Only Selected Rows",
+        "clearFilter": "Clear Filter (Show All)"
+      },
+      "status": {
+        "ready": "Ready for KEGG enrichment analysis",
+        "annotationMissing": "Warning: KEGG annotation file not found. Please import KEGG annotations first.",
+        "engineReady": "TBtools KEGG enrichment engine initialized successfully",
+        "prepareFilesFailed": "Error: Failed to prepare KEGG enrichment files",
+        "engineInitFailed": "Error: Failed to initialize KEGG enrichment engine",
+        "error": "Error: {error}",
+        "noSignificant": "No significant enrichment found with current parameters",
+        "analysisComplete": "Analysis complete: {count} significant terms found",
+        "showingFiltered": "Showing {count} filtered results",
+        "filterCleared": "Filter cleared - showing all current results",
+        "resultsCleared": "Results cleared",
+        "selectionPrefix": "Selected:",
+        "selection": "Selected: {rows} rows × {columns} columns",
+        "loadedGenes": "Loaded {count} genes from {file}",
+        "loadGeneListFailed": "Failed to load gene list",
+        "geneListCleared": "Gene list cleared",
+        "importing": "Importing {name}...",
+        "importedSet": "Imported {count} gene IDs from {type}",
+        "importFailed": "Import failed",
+        "generatingVisualization": "Generating KEGG enrichment visualization...",
+        "visualizationCreated": "KEGG enrichment visualization created successfully",
+        "visualizationError": "Error creating visualization: {error}"
+      },
+      "progress": {
+        "initializing": "Initializing KEGG enrichment analysis..."
+      },
+      "dialogTitle": {
+        "inputRequired": "Input Required",
+        "invalidInput": "Invalid Input",
+        "analysisError": "Analysis Error",
+        "removeDuplicates": "Remove Duplicates",
+        "exportComplete": "Export Complete",
+        "exportError": "Export Error",
+        "visualizationError": "Visualization Error",
+        "loadError": "Load Error",
+        "importFailed": "Import Gene Set Failed"
+      },
+      "message": {
+        "inputRequired": "Please enter a list of gene IDs for analysis.",
+        "noValidGeneIds": "No valid gene IDs found in the input.",
+        "analysisFailed": "Analysis failed: {error}",
+        "removedDuplicates": "Removed {count} duplicate entries.",
+        "noResultsToExport": "No results to export.",
+        "exported": "Results exported successfully to: {path}",
+        "exportFailed": "Error exporting results: {error}",
+        "noVisualizationResults": "No enrichment results available for visualization.",
+        "visualizationFailed": "Failed to create visualization: {error}",
+        "loadGeneListFailed": "Error loading gene list: {error}",
+        "unknownError": "Unknown error",
+        "importFailed": "Failed to import selected set:\n{error}",
+        "engineNotInitialized": "TBtools KEGG enrichment engine not initialized. Please check KEGG annotation files and initialization."
+      },
+      "filter": {
+        "textFiles": "Text files (*.txt, *.tsv)"
+      },
+      "visualization": {
+        "title": "KEGG Visualization Configuration",
+        "label": {
+          "pValueColumn": "P-value Column:",
+          "xAxis": "X-axis Label:",
+          "yAxis": "Y-axis Label:",
+          "maxTerms": "Max Terms:",
+          "valueFormat": "Value Format:",
+          "graphMode": "Graph Mode:"
+        },
+        "button": {
+          "create": "Create Visualization"
+        },
+        "pValueColumn": {
+          "raw": "P_value",
+          "adjusted": "Adjusted_P_value"
+        },
+        "xLabel": {
+          "raw": "-log10(P-value)",
+          "adjusted": "-log10(Adjusted P-value)"
+        },
+        "yLabel": {
+          "default": "KEGG Pathway"
+        }
+      }
+    },
+    "familyIdentify": {
+      "windowTitle": "Identify Family Members",
+      "tip": {
+        "fastaInput": "Paste protein sequences in FASTA format (each record starts with '>').",
+        "geneIdInput": "One gene or transcript identifier per line.",
+        "geneSetCombo": "Gene sets imported for the selected genome.",
+        "loadGeneSet": "Copy the identifiers of the chosen gene set into the list.",
+        "enableHmm": "Run the second search with a profile HMM. Off by default, so only BLASTP runs.",
+        "pfamAccession": "Pfam accession, for example PF04755.",
+        "findFamily": "Do not know the accession? Scan the Pfam library with these seed sequences and pick the family from a ranked list.",
+        "fetch": "Download the profile now to check the accession and show the family name. Start does this automatically when it is needed.",
+        "domainCoverage": "Fraction of the family model a domain must cover; 0 disables the filter.",
+        "completeDomain": "Drops fragments that match only part of the model, which is the usual reason a family looks larger than the literature reports.",
+        "blastCoverage": "Percent of the seed protein that must be aligned; 0 disables the filter.",
+        "start": "Run both searches, combine the results and show the members.",
+        "cancel": "Stop the running searches.",
+        "geneSetName": "Name the selected members are saved under.",
+        "saveGeneSet": "Write the ticked members into the genome's gene sets.",
+        "cpuThreads": "Threads handed to hmmsearch (--cpu) and BLASTP (-num_threads); nothing else uses them.",
+        "startDisabled": "Provide seed sequences, or enable the HMM search with a family model.",
+        "openInBrowser": "Open the genome browser at this hit",
+        "notLocatable": "This hit has neither coordinates nor an identifier, so it cannot be located"
+      },
+      "status": {
+        "noSequences": "No sequences pasted.",
+        "noIdentifiers": "No identifiers entered.",
+        "noModel": "No model yet.",
+        "noHmmFile": "No HMM file selected.",
+        "ready": "Ready.",
+        "sequencesPasted": "✓ {count} sequence(s) pasted",
+        "noFastaRecord": "No FASTA record found: each record must start with '>'.",
+        "identifiersEntered": "{count} identifier(s) for {genome}",
+        "hmmOff": "HMM search is off.",
+        "noModelOnlyBlast": "No model: only BLASTP runs.",
+        "notFetched": "Not fetched yet: {accession}",
+        "hmmFileSelected": "✓ {file}",
+        "pfamDescription": "✓ {description}",
+        "fetchFailed": "Fetch failed.",
+        "noHmmFileOnlyBlast": "No HMM file selected: only BLASTP runs.",
+        "finished": "Finished in {seconds} s. {count} member(s) selected.",
+        "cancelled": "Cancelled.",
+        "cancelling": "Cancelling...",
+        "geneSetSaved": "Gene set saved: {file}",
+        "running": "Running...",
+        "failed": "Failed."
+      },
+      "button": {
+        "load": "Load",
+        "fetch": "Fetch",
+        "findFamily": "Find family...",
+        "saveGeneSet": "Save a Gene Set"
+      },
+      "check": {
+        "enableHmm": "Enable",
+        "completeDomain": "Complete domain only"
+      },
+      "section": {
+        "blastAdvanced": "BLASTP advanced options",
+        "hmmAdvanced": "HMMER advanced options",
+        "runOptions": "Run options",
+        "seed": "1. Seed sequences  (BLASTP query)",
+        "model": "2. Family model  (HMMER query)",
+        "result": "Result"
+      },
+      "radio": {
+        "modelCutoff": "Model cut-offs (--cut_tc)",
+        "evalue": "E-value"
+      },
+      "combo": {
+        "merge": {
+          "union": "Union",
+          "intersection": "Intersection"
+        }
+      },
+      "label": {
+        "genomeLine": "Genome: {name}",
+        "genome": "Genome",
+        "geneSet": "Gene set",
+        "identity": "identity >=",
+        "coverage": "cover >=",
+        "evalueThreshold": "E <=",
+        "maxTargets": "max targets",
+        "domainCoverage": "domain coverage >=",
+        "cpuThreads": "CPU threads",
+        "tools": "(hmmsearch / BLASTP)",
+        "proteinSet": "Protein set",
+        "combineSearches": "Combine both searches",
+        "geneSetName": "Gene set name",
+        "selectedGenome": "the selected genome",
+        "summary": "Candidates: {total}    Selected: {selected}"
+      },
+      "tab": {
+        "fasta": "FASTA text",
+        "geneIds": "Gene IDs",
+        "pfam": "Pfam",
+        "local": "Local",
+        "members": "Members",
+        "log": "Log"
+      },
+      "hint": {
+        "modelOff": "Off: only BLASTP runs.",
+        "pfamEmpty": "Leave empty to run only BLASTP."
+      },
+      "chooser": {
+        "chooseHmm": "Choose a profile HMM"
+      },
+      "filter": {
+        "hmmerProfile": "HMMER profile (*.hmm, *.hmm.gz)"
+      },
+      "message": {
+        "nothingToShow": "This hit carries neither coordinates nor an identifier, so there is nothing to show in the genome browser.",
+        "genomeFastaMissing": "The genome FASTA of {name} is missing, so its genome browser cannot be opened.",
+        "noSeedSequences": "Provide the seed sequences first: the library scan needs something to match.",
+        "nothingToScan": "No seed peptides could be prepared from the current input.",
+        "downloadLibrary": "The HMM search needs the Pfam library to work out which family these sequences belong to.\n\nLibrary: {library}\nSize: {size} compressed (about 1.7 GB unpacked), downloaded once and reused.\n\nDownload it now?\nChoose \"No\" to run BLASTP only.",
+        "directoryMissing": "The GenomeAnalysis directory is unavailable for this genome.",
+        "emptySelection": "No member is selected, so there is nothing to save. Tick at least one row.",
+        "nameRequired": "Please enter a name for the gene set.",
+        "noGeneSetDir": "This genome has no GeneSet directory.",
+        "replaceGeneSet": "A gene set named \"{name}\" already exists.\nReplace it?",
+        "geneSetSaved": "Saved as:\n{path}\n\nIt is now listed under GeneSet in the genome tree and can be used by every other module.",
+        "unknownError": "Unknown error.",
+        "failure": "{title}:\n{message}"
+      },
+      "title": {
+        "nothingToShow": "Nothing to Show",
+        "genomeBrowser": "Genome Browser",
+        "browserWindow": "{name} {version} - Genome Browser",
+        "noSeedSequences": "No Seed Sequences",
+        "nothingToScan": "Nothing to Scan",
+        "downloadLibrary": "Download Pfam Library?",
+        "directoryMissing": "Directory Missing",
+        "emptySelection": "Empty Selection",
+        "nameRequired": "Name Required",
+        "cannotSave": "Cannot Save",
+        "replaceGeneSet": "Replace Gene Set",
+        "geneSetSaved": "Gene Set Saved",
+        "error": "Gene Family Identification"
+      },
+      "error": {
+        "identificationFailed": "Identification failed",
+        "readGeneSet": "Could not read the gene set",
+        "prepareScan": "Could not prepare the library scan",
+        "fetchModel": "Could not fetch the family model",
+        "saveGeneSet": "Could not save the gene set"
+      },
+      "progress": {
+        "working": "Working..."
+      }
+    },
+    "geneInfo": {
+      "tip": {
+        "selectSpecies": "Select species for gene search",
+        "geneId": "Enter gene ID or select an example",
+        "examples": "Click to see example gene IDs for selected species",
+        "searchGene": "Search for gene information",
+        "clear": "Clear all fields and results",
+        "tabSequences": "Gene sequence information",
+        "tabAnnotations": "Functional annotations",
+        "tabExpression": "Expression data visualization",
+        "viewInGenome": "Open the genome browser at the position of the current gene",
+        "geneStructureAdvanced": "Open TBtools Gene Structure View (Advanced) for the current gene",
+        "exportAll": "Export all gene information to files",
+        "exportMenu": "Export the active tab's data, or all data for this gene"
+      },
+      "placeholder": {
+        "selectSpecies": "Select species to see examples",
+        "examples": "e.g., {examples}",
+        "geneId": "Enter gene ID (e.g., {name}_gene001)"
+      },
+      "button": {
+        "examples": "Examples ▼",
+        "examplesToggle": "Examples v",
+        "searchGene": "Search Gene",
+        "viewInGenome": "View in Genome",
+        "geneStructureAdvanced": "Gene Structure View (Advanced)",
+        "exportAll": "Export All Data",
+        "exportSequences": "Export Sequences",
+        "runBlast": "Run BLAST Analysis",
+        "exportAnnotations": "Export Annotations",
+        "exportAllExpression": "Export All Expression Data",
+        "heatmap": "Generate Multi-Experiment Heatmap",
+        "exportExperiment": "Export This Experiment",
+        "exportMenu": "Export"
+      },
+      "status": {
+        "initial": "Select a species and enter gene ID to search",
+        "searching": "Searching for gene: {gene}...",
+        "coreLoaded": "Core data loaded for: {gene} (annotations loading...)",
+        "searchingAnnotations": "Searching annotations for: {gene}...",
+        "searchError": "Search error for gene: {gene} - {error}",
+        "geneFound": "Gene found: {gene} - annotations loaded",
+        "geneNotFound": "Gene not found: {gene}",
+        "coreLoadedAnnotationFailed": "Core data loaded for: {gene} (annotation load failed)",
+        "locating": "Locating {gene} in the annotation of {species}...",
+        "noPosition": "No position is stored for: {gene}",
+        "browserOpened": "Genome browser opened at {chrom}:{start}-{end} for {gene}",
+        "noSpeciesAvailable": "No species available. Please import species data first.",
+        "enterGeneId": "Enter a gene ID and click Search (Species: {species})",
+        "noSequenceData": "No sequence data loaded",
+        "noAnnotationData": "No annotation data loaded",
+        "noExpressionData": "No expression data loaded",
+        "noSequenceForGene": "No sequence data available for gene: {gene}",
+        "sequencesLoaded": "Sequences loaded - Transcript: {transcript} bp, CDS: {cds} bp, Protein: {protein} aa",
+        "noAnnotationForGene": "No annotation data available for gene: {gene}",
+        "annotationsLoaded": "Annotations loaded - Total: {total}, Other: {other}, GO: {go}, KEGG: {kegg}",
+        "loadingAnnotations": "Loading annotations for gene: {gene}...",
+        "noExpressionForGene": "No expression data available for gene: {gene}",
+        "expressionLoaded": "Expression data loaded - {experiments} experiments, {samples} samples total",
+        "loadingExpression": "Loading expression data...",
+        "experimentStats": "Experiment: {experiment} | Samples: {samples} | Max: {max} | Min: {min} | Avg: {avg}"
+      },
+      "tab": {
+        "sequences": "Sequences",
+        "annotations": "Annotations",
+        "expression": "Expression",
+        "transcript": "Transcript",
+        "cds": "CDS",
+        "protein": "Protein",
+        "otherAnnotations": "Other Annotations",
+        "goAnnotations": "GO Annotations",
+        "keggPathways": "KEGG Pathways",
+        "allAnnotations": "All Annotations",
+        "experiment": {
+          "pineapplePeel": "Pineapple Peel Color ({id})",
+          "ethyleneFlowering": "Ethylene Flowering ({id})",
+          "fruitDevelopment": "Fruit Development ({id})"
+        }
+      },
+      "section": {
+        "search": "Gene Search",
+        "expressionChart": "Expression Bar Chart"
+      },
+      "message": {
+        "enterGeneId": "Please enter a gene ID to search.",
+        "selectSpecies": "Please select a species for the search.",
+        "noGeneData": "No gene data available to export.",
+        "exportedTo": "Gene data exported successfully to:\n{path}\n\nFiles exported with prefix: {prefix}",
+        "searchGeneFirst": "Please search for a gene first.",
+        "noGenomeFile": "No genome FASTA file was found for this genome unit.",
+        "noPosition": "The annotation of {species} does not hold a chromosome and position for:\n{gene}",
+        "noAnnotationFile": "No annotation file is available for the current species.",
+        "noGffRecords": "No GFF3 records were found for gene: {gene}",
+        "selectSpeciesForExamples": "Please select a species first to see example gene IDs.",
+        "noExampleGenes": "No example gene IDs available for this species.",
+        "selectDbBeforeBlast": "Please select a database/species before running BLAST.",
+        "noSequenceForBlast": "No sequence is available to send to BLAST.",
+        "noTranscript": "No transcript sequence available",
+        "noCds": "No CDS sequence available",
+        "noProtein": "No protein sequence available",
+        "sequencesExported": "Sequences exported successfully to:\n{path}",
+        "annotationsExported": "Annotations exported successfully to:\n{path}",
+        "expressionExported": "Expression data exported successfully to:\n{path}",
+        "experimentExported": "Experiment data exported successfully to:\n{path}"
+      },
+      "title": {
+        "searchFailed": "Gene search failed",
+        "exportSuccess": "Export Successful",
+        "exportFailed": "Export Failed",
+        "genomeBrowser": "{name} {version} - Genome Browser",
+        "openFailed": "Open Failed",
+        "geneStructure": "TBtools - Gene Structure View (Advanced) - {gene}",
+        "blastError": "BLAST Analysis Error"
+      },
+      "error": {
+        "emptySearchResult": "Empty search result",
+        "searchFailed": "Failed to search for gene: {gene}\n\nError: {error}",
+        "exportFailed": "Failed to export gene data:\n{error}",
+        "openFailed": "Failed to open Gene Structure View (Advanced):\n{error}",
+        "geneStructureGraph": "TBtools failed to create the gene structure graph.",
+        "blastOpenFailed": "Failed to open BLAST Analysis:\n{error}",
+        "sequencesExportFailed": "Failed to export sequences:\n{error}",
+        "annotationsExportFailed": "Failed to export annotations:\n{error}",
+        "expressionExportFailed": "Failed to export expression data:\n{error}",
+        "experimentExportFailed": "Failed to export experiment data:\n{error}"
+      },
+      "fileChooser": {
+        "exportDir": "Select Export Directory",
+        "exportExperiment": "Export Experiment Data"
+      },
+      "menu": {
+        "exampleGeneIds": "Example Gene IDs"
+      },
+      "label": {
+        "exampleGeneIdsFor": "Example Gene IDs for {species}"
+      },
+      "value": {
+        "unknown": "unknown"
+      },
+      "heatmap": {
+        "windowTitle": "Multi-Experiment Heatmap - {gene}",
+        "gene": "Gene: {gene}",
+        "instructions": "<html><b>One expression row, one cell per sample.</b><br>The band above the sample names shows which experiment each column belongs to. Drag a sample name to move its column; Generate Heatmap uses that order.</html>",
+        "button": {
+          "generate": "Generate Heatmap",
+          "resetOrder": "Reset Sample Order"
+        },
+        "status": {
+          "summary": "{experiments} experiments, {samples} samples. Drag a sample name to change the heatmap order."
+        },
+        "dialogTitle": {
+          "failed": "Heatmap Error"
+        },
+        "message": {
+          "failed": "Could not generate the heatmap:\n{error}"
+        }
+      },
+      "windowTitle": "Gene Information Viewer"
+    },
+    "geneInfoMenu": {
+      "section": {
+        "geneSearch": "Gene Search & Analysis",
+        "speciesIdentification": "Species Identification"
+      },
+      "menu": {
+        "searchGeneById": "Search Gene by ID",
+        "identifySpeciesByIds": "Identify Species from IDs"
+      },
+      "tip": {
+        "searchGeneById": "Open comprehensive gene information viewer",
+        "identifySpeciesByIds": "Identify species using sequence IDs"
+      },
+      "error": {
+        "openGeneViewer": "Error opening gene viewer: {error}",
+        "openSpeciesIdentification": "Error opening species identification: {error}"
+      }
+    },
+    "expressionData": {
+      "title": "Expression Data Management - {name}",
+      "button": {
+        "deleteExperiment": "Delete Experiment",
+        "exportData": "Export Data",
+        "browseMatrix": "Browse Matrix",
+        "exploreGeneExpression": "Explore Multi. Gene Expression"
+      },
+      "instructions": "<html><b>Expression Data Management</b><br>Select an experiment to view details and perform operations.</html>",
+      "section": {
+        "experiments": "Expression Experiments ({count})",
+        "details": "Experiment Details"
+      },
+      "placeholder": {
+        "noSelection": "Select an experiment to view details."
+      },
+      "message": {
+        "confirmDelete": "Are you sure you want to delete experiment '{name}'?\nThis will permanently remove all associated data files.",
+        "deleteSuccess": "Experiment deleted successfully.",
+        "deleteFailed": "Failed to delete some experiment files. Please check file permissions.",
+        "deleteError": "Error deleting experiment: {error}",
+        "exportSuccess": "Exported {count} data files and metadata to:\n{path}",
+        "exportError": "Error exporting experiment: {error}",
+        "noMatrixData": "No matrix data available for this experiment."
+      },
+      "dialogTitle": {
+        "confirmDelete": "Confirm Delete",
+        "deleteComplete": "Delete Complete",
+        "deleteFailed": "Delete Failed",
+        "deleteError": "Delete Error",
+        "exportExpressionData": "Export Expression Data",
+        "exportComplete": "Export Complete",
+        "exportError": "Export Error",
+        "noMatrixData": "No Matrix Data"
+      },
+      "details": {
+        "heading": "EXPERIMENT DETAILS",
+        "id": "ID: {value}",
+        "name": "Name: {value}",
+        "type": "Type: {value}",
+        "description": "Description: {value}",
+        "noDescription": "No description",
+        "importTime": "Import Time: {value}",
+        "matricesHeading": "DATA MATRICES",
+        "noMatrices": "No matrices available",
+        "genes": "  - Genes: {count}",
+        "samples": "  - Samples: {count}",
+        "source": "  - Source: {value}",
+        "unknown": "Unknown",
+        "notes": "  - Notes: {value}",
+        "sampleHeading": "SAMPLE INFORMATION",
+        "noSamples": "No samples available",
+        "totalSamples": "Total samples: {count}",
+        "sampleNames": "Sample names: {value}",
+        "more": "... (and {count} more)"
+      }
+    },
+    "expressionImport": {
+      "title": "Import Expression Data",
+      "section": {
+        "matrixFile": "Expression Matrix File",
+        "preview": "File Preview",
+        "experimentInfo": "Experiment Information"
+      },
+      "label": {
+        "file": "File",
+        "dataType": "Data Type",
+        "experimentName": "Experiment Name",
+        "notes": "Notes"
+      },
+      "filter": {
+        "expressionMatrix": "Expression Matrix Files"
+      },
+      "fileInfo": {
+        "noFileSelected": "No file selected",
+        "fileNotFound": "File not found",
+        "tabDelimited": "Tab-delimited",
+        "commaSeparated": "Comma-separated",
+        "summaryWithIdMatch": "{format}\n{file}\n{size} MB, {genes} genes, {samples} samples\nID matches: {matched}/{total}",
+        "summary": "{format}\n{type} data\n{file}\n{size} MB, {genes} genes, {samples} samples",
+        "loadFailed": "Failed to load file.\nPlease check the file format.",
+        "loadError": "Error loading file"
+      },
+      "preview": {
+        "geneId": "Gene_ID",
+        "parseError": "Error: Unable to parse file. Please ensure it's a tab-delimited or CSV file with headers.",
+        "error": "Error: {error}",
+        "moreSamples": "... ({count} more)",
+        "moreGenes": "... ({count} more genes)\n"
+      },
+      "message": {
+        "noMatchingIds": "No IDs in the expression file match the current genome.\nImport has been disabled.",
+        "noMatchingIdsCancelled": "No IDs in the expression file match the current genome.\nImport was cancelled.",
+        "unmatchedIds": "Some IDs in the expression file do not match the current genome.",
+        "unmatchedIdsFirst": "First unmatched IDs:",
+        "validationIssues": "File validation issues:\n{errors}",
+        "noValidFile": "Please select a valid expression matrix file first.",
+        "missingName": "Please provide an experiment name.",
+        "importFailed": "Failed to import expression data. Please check the file format.",
+        "importSuccess": "Expression data imported successfully!\nThe experiment workspace will open next.",
+        "importError": "Import error: {error}",
+        "emptyId": "(empty ID)"
+      },
+      "dialogTitle": {
+        "noMatchingIds": "No Matching IDs",
+        "unmatchedIds": "Unmatched IDs Found",
+        "validationWarning": "Validation Warning",
+        "noValidFile": "No Valid File",
+        "missingInformation": "Missing Information",
+        "importComplete": "Import Complete",
+        "importFailed": "Import Failed",
+        "importError": "Import Error"
+      },
+      "status": {
+        "creatingExperiment": "Creating experiment...",
+        "processingMatrix": "Processing expression matrix...",
+        "saving": "Saving experiment data...",
+        "completed": "Import completed successfully!",
+        "importFailed": "Import failed",
+        "importError": "Import error"
+      },
+      "summary": {
+        "heading": "IMPORT SUMMARY:",
+        "experiment": "- Experiment: {name}",
+        "dataType": "- Data Type: {type}",
+        "genes": "- Genes: {count}",
+        "samples": "- Samples: {count}",
+        "file": "- File: {file}",
+        "savedTo": "- Saved to: {path}"
+      },
+      "tip": {
+        "filePath": "You can drag and drop a file here, or click Browse to select a file"
+      }
+    },
+    "genomeCompare": {
+      "section": {
+        "targetSpecies": "Target Species Selection",
+        "selectedGenomes": "Selected Genomes",
+        "parameters": "Parameters",
+        "settings": "Settings",
+        "log": "Log"
+      },
+      "button": {
+        "select": "Select"
+      },
+      "label": {
+        "speciesList": "Species List",
+        "assignmentHint": "Drag a species from the left tree to Genome 1 or Genome 2, or click to choose the target.",
+        "genome1": "Genome 1",
+        "genome2": "Genome 2",
+        "geneHighlightList": "Gene Highlight List",
+        "geneSet": "Gene Set",
+        "geneSetHint": "Links for genes in the list/set will be highlighted.",
+        "chromosomes": "Chromosomes",
+        "cpu": "CPU for similarity search",
+        "evalue": "E-value",
+        "numHits": "Num of hits",
+        "directPlot": "Direct Plot",
+        "reorderChromosomes": "Reordering of chromosomes"
+      },
+      "placeholder": {
+        "selectedSet": "Selected Set",
+        "noGenomeSelected": "No genome selected",
+        "log": "Log output will appear here.\n"
+      },
+      "tip": {
+        "dropToAssign": "Drop a species here to assign {title}.",
+        "dropToFillChromosomes": "Drop a species here to auto-fill chromosomes for {title}.",
+        "reorderChromosomes": "Rank chromosome pairs by link count and aligned span before launching Dual Synteny Plot."
+      },
+      "message": {
+        "selectGenomeFirst": "Please select a genome from Target Species Selection first.",
+        "genome1Missing": "Please select Genome 1 before starting genome compare.",
+        "genome2Missing": "Please select Genome 2 before starting genome compare.",
+        "selfComparison": "Genome 1 and Genome 2 are the same species.\nContinue with a self-comparison?",
+        "completed": "Genome Compare completed.\n\n",
+        "outputFolder": "Output folder:\n{path}\n\n",
+        "primaryCollinearityFile": "Primary collinearity file:\n{path}\n",
+        "directPlot": "\nDirect Plot: {value}",
+        "reorderChromosomes": "\nReordering of chromosomes: {value}",
+        "chromosomeReorderingFile": "\nChromosome reordering file:\n{path}"
+      },
+      "title": {
+        "noGenomeSelected": "No Genome Selected",
+        "genome1Missing": "Genome 1 Missing",
+        "genome2Missing": "Genome 2 Missing",
+        "confirmSelfComparison": "Confirm Self Comparison",
+        "error": "Genome Compare Error",
+        "finished": "Genome Compare Finished",
+        "geneSetImportFailed": "Import Gene Set Failed"
+      },
+      "status": {
+        "preparing": "Preparing genome compare...",
+        "dualPlotLaunched": "Dual Synteny Plot: launched",
+        "dualPlotFailed": "Dual Synteny Plot: failed to launch\n{error}",
+        "completed": "Genome Compare completed.",
+        "outputFolder": "Output folder: {path}",
+        "directPlot": "Direct Plot: {value}",
+        "reorderChromosomes": "Reordering of chromosomes: {value}",
+        "failed": "Genome Compare failed: {error}"
+      },
+      "value": {
+        "on": "on",
+        "off": "off"
+      },
+      "error": {
+        "failed": "Genome Compare failed:\n{error}",
+        "highlightIdsNotValidated": "Some highlight IDs could not be validated:\n{ids}",
+        "highlightIdValidationFailed": "Failed to validate highlight ID '{id}': {error}",
+        "fieldRequired": "{field} is required.",
+        "fieldAtLeastOne": "{field} must be at least 1.",
+        "fieldInteger": "{field} must be an integer.",
+        "fieldGreaterThanZero": "{field} must be greater than 0.",
+        "fieldNumber": "{field} must be a valid number.",
+        "geneSetImportFailed": "Failed to import selected Gene Set:\n{error}"
+      },
+      "option": {
+        "none": "<None>"
+      }
+    },
+    "multipleSynteny": {
+      "section": {
+        "genomeSelection": "Genome Selection",
+        "layoutWorkspace": "Layout Workspace",
+        "log": "Log"
+      },
+      "button": {
+        "addGenome": "Add Genome",
+        "openViewer": "Open Viewer"
+      },
+      "label": {
+        "speciesList": "Species List",
+        "workspaceHint": "<html>Left-drag genomes to move them. Right-click two genomes to create a link. Double-click a hovered link to switch its shape.<br>Use the mouse wheel to zoom. Click the left-side button to enable genome position snapping.</html>",
+        "highlightSet": "Highlight Set",
+        "highlightSetHint": "<html>Only sets from the selected genome are shown.<br>Region Sets keep original intervals.</html>",
+        "geneHighlightList": "Gene Highlight List"
+      },
+      "tip": {
+        "gridSnap": "Toggle grid snap ({spacing}-unit grid, {tolerance}-unit tolerance)"
+      },
+      "placeholder": {
+        "log": "Log output will appear here.\n"
+      },
+      "message": {
+        "selectGenomeFirst": "Please select a genome from the left tree first.",
+        "completed": "Multiple Synteny completed.\n\n",
+        "batchFolder": "Batch folder:\n{path}\n\n",
+        "pairwiseResultFolders": "Pairwise result folders:\n",
+        "pairResultFolder": "{pair}: {path}\n",
+        "openViewerPrompt": "{message}\nOpen the rendered result viewer now?"
+      },
+      "title": {
+        "noGenomeSelected": "No Genome Selected",
+        "error": "Multiple Synteny Error",
+        "finished": "Multiple Synteny Finished",
+        "resultViewerError": "Result Viewer Error",
+        "highlightSetImportFailed": "Import Highlight Set Failed"
+      },
+      "status": {
+        "addedGenome": "Added {genome}: {name}",
+        "removedLink": "Removed link: {link}",
+        "addedLink": "Added link: {link}",
+        "removedGenome": "Removed {genome}.",
+        "preparing": "Preparing Multiple Synteny...",
+        "previewExportFailed": "Preview export failed: {error}",
+        "completed": "Multiple Synteny completed.",
+        "batchFolder": "Batch folder: {path}",
+        "pairResultFolder": "{pair}: {path}",
+        "failed": "Multiple Synteny failed: {error}",
+        "regionSetImported": "Imported Region Set for {genome}: {set} ({added} new / {total} total regions)."
+      },
+      "error": {
+        "failed": "Multiple Synteny failed:\n{error}",
+        "openResultViewerFailed": "Failed to open Multiple Synteny result viewer:\n{error}",
+        "noLinks": "Please create at least one link before starting Multiple Synteny.",
+        "requiresTwoGenomes": "Multiple Synteny requires at least two linked genomes.",
+        "noChromosomeForGenome": "Please provide at least one chromosome for {genome}.",
+        "linkGenomeUnavailable": "A link references a genome that is not available for this run.",
+        "highlightIdsNotValidated": "Some highlight IDs could not be validated for {genome}:\n{ids}",
+        "highlightIdsValidationFailed": "Failed to validate highlight IDs for {genome}: {error}",
+        "highlightSetImportFailed": "Failed to import selected Highlight Set:\n{error}"
+      },
+      "option": {
+        "none": "<None>"
+      }
+    },
+    "multipleSyntenyProperty": {
+      "section": {
+        "genomeProperties": "Genome Properties",
+        "layoutControls": "Layout Controls"
+      },
+      "label": {
+        "name": "Name",
+        "chromosome": "Chromosome",
+        "highlights": "Highlights",
+        "emptyHint": "Select a genome bar in the layout workspace to edit it.",
+        "centerSelect": "Center Select",
+        "position": "Position",
+        "rotation": "Rotation"
+      },
+      "button": {
+        "anchorLeft": "L",
+        "anchorCenter": "C",
+        "anchorRight": "R"
+      }
+    },
+    "regionSetMenu": {
+      "button": {
+        "create": "Create"
+      },
+      "dialogTitle": {
+        "addToRegionSet": "Add to Region Set",
+        "createRegionSet": "Create Region Set",
+        "regionCheck": "Region Check"
+      },
+      "label": {
+        "name": "Region Set Name:"
+      },
+      "menu": {
+        "addToRegionSet": "Add to Region Set",
+        "createRegionSet": "Create Region Set...",
+        "noRegionSets": "(No Region Sets)"
+      },
+      "message": {
+        "regionMismatch": "The selected region may not match the genome:\n\n{warnings}\nUse it anyway?"
+      },
+      "tip": {
+        "noGenomeUnit": "No genome unit is associated with this visualization."
+      }
+    },
+    "setCard": {
+      "label": {
+        "itemCount": "{count} item",
+        "itemCountPlural": "{count} items",
+        "set": "Set:"
+      },
+      "status": {
+        "failed": "Failed: {error}",
+        "notFound": "Not found in this genome: {name}"
+      }
+    },
+    "syntenySettings": {
+      "border": {
+        "linkProperties": "Link Properties"
+      },
+      "button": {
+        "remove": "Remove"
+      },
+      "check": {
+        "directPlot": "Direct Plot",
+        "equalGenomeLength": "Equal Genome Length"
+      },
+      "label": {
+        "bendHeight": "Bend Height",
+        "boxHeight": "Box Height",
+        "boxHeightHint": "Box Height sets the routing range for link edge detection.",
+        "canvasHeight": "Canvas Height",
+        "canvasWidth": "Canvas Width",
+        "cpu": "CPU for similarity search",
+        "evalue": "E-value",
+        "gapLength": "Gap Length",
+        "linkMode": "Link Mode",
+        "minimumGenomeLength": "Minimum Genome Length",
+        "noLinks": "No links yet. Right-click two genomes in the layout workspace to add one.",
+        "numHits": "Num of hits"
+      },
+      "routeMode": {
+        "auto": "Auto",
+        "doubleArc": "Double Arc",
+        "singleArc": "Single Arc"
+      },
+      "section": {
+        "globalSettings": "Global Settings",
+        "runSettings": "Run Settings"
+      }
+    },
+    "syntenyViewer": {
+      "border": {
+        "parseNotes": "Parse Notes"
+      },
+      "header": {
+        "renderedFrom": "Rendered From: {path}"
+      },
+      "label": {
+        "exportNote": "Export uses TBtools/JIGplot save routines."
+      },
+      "message": {
+        "invalidResultDir": "Multiple Synteny result directory is invalid.",
+        "missingPreviewImage": "Multiple Synteny preview image is required."
+      },
+      "summary": {
+        "scene": "Genomes: {genomes} | Links: {links} | Highlight Genes: {highlightGenes} | Canvas: {width} x {height}"
+      },
+      "title": "Multiple Synteny Result Viewer"
+    },
+    "fstChart": {
+      "menu": {
+        "file": "File",
+        "exportImage": "Export Image...",
+        "fst": "FST",
+        "plot": "Plot",
+        "top": "Top",
+        "sortChromosomes": "Sort chromosomes by number",
+        "genome": "Genome",
+        "settings": "Settings"
+      },
+      "tip": {
+        "exportImage": "Export the visualization area as PNG / SVG / PDF",
+        "plot": "Switch between the plot and the plain display",
+        "top": "Recompute the Top percent markers",
+        "refresh": "Re-read the result files and repaint (files added to the result folder are picked up as well)",
+        "sortChromosomes": "<html>Same option as \"Sort chromosomes by number\" in the strategy window.<br>Re-sorts the display by the number at the end of each chromosome name (Chr1, Chr2, ..., Chr10) and refreshes it.</html>",
+        "showAllCards": "Show all cards",
+        "showOnlyCards": "Show only {type} cards"
+      },
+      "error": {
+        "applyTopPercent": "Error applying top percent: {error}"
+      }
+    },
+    "fstGrouping": {
+      "title": {
+        "sampleGrouping": "Sample Grouping",
+        "groupsAndStrategy": "Groups & Comparison Strategy"
+      },
+      "section": {
+        "settings": "Settings",
+        "allSamples": "All Samples",
+        "groupInfo": "Group Info",
+        "windowSettings": "Window Settings",
+        "existingStrategy": "Existing strategy"
+      },
+      "label": {
+        "windowSize": "Window Size:",
+        "windowStep": "Window Step:",
+        "search": "Search:",
+        "compare": "Compare:",
+        "noExistingStrategy": "No existing strategy",
+        "defaultComparison": "Comparison",
+        "noGroups": "(none)",
+        "cardWindow": "<html>Window Size: {window}<br>Window Step: {step}</html>"
+      },
+      "checkbox": {
+        "sortChromosomes": "Sort chromosomes by number"
+      },
+      "tip": {
+        "sortChromosomes": "<html>When checked, results are displayed ordered by the number at the end of each chromosome name (Chr1, Chr2, ..., Chr10; Chr01 equals Chr1).<br>Unchecked: the order of the data file (VCF) is kept.</html>",
+        "searchFilter": "Type a sample name to filter the list",
+        "existingGroupReadOnly": "Existing group (read-only)",
+        "existingComparisonReadOnly": "Existing comparison (read-only)",
+        "groupNameRename": "Group name: double-click to rename",
+        "removeGroup": "Remove this group"
+      },
+      "button": {
+        "addGroup": "Add a group",
+        "addTo": "Add to {group}",
+        "runNewComparisons": "Run New Comparisons",
+        "calculating": "Calculating..."
+      },
+      "message": {
+        "atLeastTwoGroups": "Please specify at least two groups.",
+        "samplesForBothPopulations": "Please specify samples for both populations.",
+        "eachPopulationNeedsSample": "Each population must have at least one sample.",
+        "noValidComparison": "Please configure at least one valid comparison in the VS panel.\nEach comparison must have at least one group in both left and right boxes.",
+        "noValidResults": "No valid FST calculations completed.",
+        "calculationFailed": "Error calculating FST: {error}",
+        "createOutputFolderFailed": "Cannot create output folder: {error}",
+        "createResultFolderFailed": "Cannot create result folder: {error}",
+        "resultsWritten": "FST results were written to:\n{path}",
+        "vcfNotRecorded": "(not recorded in run.info.txt)",
+        "vcfMissing": "The original VCF file was not found, so the strategy cannot be re-run with the current window/step:\n{path}\n\nOnly the results already stored in this folder will be shown.",
+        "unavailableHeader": "These samples are not in the VCF and cannot take part:\n\n",
+        "unavailableEmptiedGroups": "Note: after ignoring, [{groups}] will have no usable samples; comparisons involving them are skipped.\n\n",
+        "unavailableOk": "OK: ignore these samples and continue.\n",
+        "unavailableCancel": "Cancel: stop and check the samples.",
+        "groupNamesUnique": "Group names must be unique."
+      },
+      "dialogTitle": {
+        "calculationFinished": "Calculation Finished",
+        "cannotRunStrategy": "Cannot run the strategy",
+        "samplesUnavailable": "Samples unavailable"
+      },
+      "manifest": {
+        "comparisonNote": "Comparison: {name}",
+        "fstEntry": "Group (left): {left}  vs  Group (right): {right}",
+        "groupLeft": "Group: {group} (left)\n{note}",
+        "groupRight": "Group: {group} (right)\n{note}",
+        "combined": "Combined: {left} + {right}\n{note}"
+      }
+    },
+    "fstStrategy": {
+      "tip": {
+        "doubleClickRename": "Double-click to rename"
+      },
+      "dialogTitle": {
+        "invalidName": "Invalid name"
+      },
+      "message": {
+        "nameEmpty": "Name must not be empty.",
+        "nameTooLong": "Name is too long (80 characters at most).",
+        "nameInvalidChars": "Name must not contain \\ / : * ? \" < > |"
+      }
+    },
+    "fstCompare": {
+      "label": {
+        "vs": "VS",
+        "noGroups": "(none)"
+      },
+      "section": {
+        "groups": "Groups",
+        "newComparisons": "New comparisons",
+        "existingStrategy": "Existing strategy"
+      },
+      "button": {
+        "addComparison": "Add a Comparison"
+      },
+      "tip": {
+        "comparisonName": "Comparison name: generated from the left/right groups until you double-click to rename it",
+        "removeComparison": "Remove this comparison",
+        "dragGroup": "Drag me into the left or right box to build a comparison"
+      },
+      "message": {
+        "comparisonNamesUnique": "Comparison names must be unique."
+      }
+    },
+    "fstViewer": {
+      "windowTitle": "FST Visualization",
+      "title": {
+        "genomeBrowser": "Genome Browser",
+        "fileError": "File error",
+        "exportFailed": "Export failed",
+        "exportChooser": "Export visualization",
+        "confirmOverwrite": "Confirm overwrite",
+        "exportComplete": "Export complete"
+      },
+      "label": {
+        "noGenomeFile": "No genome FASTA file is available for this result.",
+        "format": "Format:",
+        "runWindowStep": "Window Size: {window}\nWindow Step: {step}"
+      },
+      "message": {
+        "piEmpty": "The PI file is empty or malformed.",
+        "piReadError": "Error reading the PI file: {error}",
+        "tajimaDEmpty": "The Tajima's D file is empty or malformed.",
+        "tajimaDReadError": "Error reading the Tajima's D file: {error}",
+        "fstReadError": "Error reading the FST file: {error}",
+        "logisticReadError": "Error reading the Logistic file: {error}",
+        "refreshFailed": "Refresh failed: {error}",
+        "nothingToExport": "There is nothing to export right now.",
+        "overwriteConfirm": "The file already exists. Overwrite?\n{path}",
+        "exportFinished": "Export finished:\n{path}",
+        "vectorLibraryMissing": "The vector export library VectorGraphics2D is missing.\nMake sure lib/VectorGraphics2D-0.13.jar is on the classpath.\n\n{error}",
+        "exportFailed": "Export failed: {error}"
+      }
+    },
+    "fstSettings": {
+      "title": "Settings",
+      "section": {
+        "color": "Color",
+        "geneColor": "Gene Color",
+        "luckyColor": "Lucky Color",
+        "size": "Size",
+        "window": "Window",
+        "show": "Show",
+        "genome": "Genome"
+      },
+      "color": {
+        "first": "First Color",
+        "second": "Second Color",
+        "top": "Top Color",
+        "intron": "Intron Color",
+        "forwardExon": "Forward Exon Color",
+        "reverseExon": "Reverse Exon Color",
+        "pi": "PI Color",
+        "tajimaD": "TajimaD Color",
+        "label": "{name}:",
+        "chooserTitle": "Choose {name}"
+      }
+    },
+    "fstReader": {
+      "error": {
+        "fileNameEmpty": "File name must not be empty.",
+        "unsupportedFile": "Unsupported file: FSTReader reads .fst or .fst.gz files. Got: {path}",
+        "invalidHeader": "Invalid header format. Expected columns: CHROM, BIN_START, BIN_END, WEIGHTED_FST"
+      }
+    },
+    "fstExport": {
+      "error": {
+        "nothingToExport": "Nothing to export.",
+        "noComponent": "No component to export."
+      }
+    }
+  },
+  "speciesInfo": {
+    "actions": {
+      "title": "File Operations & Functional Analysis",
+      "fileOperations": "File Operations",
+      "sequenceTools": "Sequence Tools",
+      "geneExpression": "Gene Expression",
+      "functionAnnotation": "Function Annotation",
+      "geneSet": "Gene Set",
+      "geneInfo": "Gene Info.",
+      "genomeAnalysis": "Genome Analysis",
+      "blastAnalysis": "BLAST Analysis",
+      "populationAnalysis": "Population Analysis"
+    },
+    "menu": {
+      "fastaExtract": "Fasta Extract",
+      "fastaRegion": "Fasta Region Extract",
+      "sequenceSet": "Get CDS/Pep./Promoter Seq. Set",
+      "importExpression": "Import Expression Data",
+      "exploreExpression": "Explore Expression Data",
+      "copyPaths": "Copy Paths",
+      "copyGenomePath": "Copy Genome Path",
+      "copyAnnotationPath": "Copy Annotation Path",
+      "previewFiles": "Preview Files",
+      "previewGenome": "Preview Genome",
+      "previewAnnotation": "Preview Annotation",
+      "dataAccess": "Data Access",
+      "openDirectory": "Open Directory",
+      "annotationManagement": "Annotation Management",
+      "autoFunctional": "Auto Func. Annotations",
+      "importAnnotations": "Import Annotations",
+      "exploreAnnotations": "Explore Annotations",
+      "deleteAnnotations": "Delete Annotations",
+      "enrichmentAnalysis": "Enrichment Analysis",
+      "goEnrichment": "GO Enrichment Analysis",
+      "keggEnrichment": "KEGG Enrichment Analysis",
+      "createGeneSet": "Create a Gene Set",
+      "createRegionSet": "Create a Region Set",
+      "randomGeneSet": "Random Gene Set",
+      "importVcf": "Import VCF File",
+      "populationVariation": "Population Variation Analysis",
+      "circos": "Circos",
+      "mcscanx": "MCscanX (Pure Java)",
+      "multipleSynteny": "Multiple Synteny",
+      "geneFamily": "Gene Family",
+      "identifyFamilyMembers": "Identify Family Members...",
+      "deleteAllOfType": "Delete All {type}"
+    },
+    "tip": {
+      "fastaExtract": "Search and retrieve sequences by gene/transcript ID",
+      "fastaRegion": "Extract chromosome region sequences using TBtools engine",
+      "sequenceSet": "Extract CDS, protein, and promoter sequences from genome and annotation",
+      "selectSpecies": "Please select a species first",
+      "autoFunctional": "Run local eggNOG-mapper on representative proteins and import GO/KEGG/PFAM/Description",
+      "importAnnotationsFirst": "Import annotations first to enable management",
+      "exploreAnnotations": "Manage imported functional annotations",
+      "noAnnotationsToDelete": "No annotations to delete",
+      "goEnrichment": "Gene Ontology functional enrichment analysis using TBtools engine",
+      "keggEnrichment": "KEGG pathway enrichment analysis using TBtools engine",
+      "annotationRequired": "Annotation file required",
+      "statRequired": "stat.txt required",
+      "identifyFamilyMembers": "Search a family seed (Pfam model, local HMM, seed proteins or a gene set) against this genome with HMMER and BLASTP, then save the members as a gene set"
+    },
+    "status": {
+      "preparingCircos": "Preparing Advanced Circos files...",
+      "loadingAnnotations": "Loading functional annotations...",
+      "checkingChromosomeStats": "Checking chromosome statistics...",
+      "creatingCircosTemplate": "Creating Advanced Circos template files..."
+    },
+    "message": {
+      "genomePathCopied": "Genome file path copied to clipboard:\n{path}",
+      "annotationPathCopied": "Annotation file path copied to clipboard:\n{path}",
+      "noGenomeFile": "No genome file found for this species.",
+      "openDirectoryFailed": "Failed to open directory:\n{error}",
+      "clipboardFailed": "Failed to copy to clipboard: {error}",
+      "speciesManagerUnavailable": "Species manager is unavailable.",
+      "saveNotesFailed": "Failed to save notes. Please check file permissions.",
+      "noExpressionData": "No expression data available. Please import expression data first.",
+      "requiredDataMissing": "The selected species does not have an annotation file or stat.txt.",
+      "randomGeneSetCreated": "Random Gene Set created successfully:\n{file}\nRepresentative transcripts: {count}",
+      "randomGeneSetFailed": "Failed to create Random Gene Set:\n{error}",
+      "geneFamilyFailed": "Failed to open gene family identification:\n{error}",
+      "genomeAnalysisMissing": "GenomeAnalysis directory is not available for the selected species.",
+      "circosPrepareFailed": "Failed to prepare Advanced Circos template:\n{error}",
+      "loadingAnnotations": "Loading annotation data for {name}",
+      "loadAnnotationsFailed": "Failed to load functional annotations.",
+      "loadAnnotationsError": "Error loading annotations: {error}",
+      "noAnnotations": "No functional annotations available. Please import annotations first.",
+      "nothingToDelete": "No annotation files found to delete.",
+      "noAnnotationsToDelete": "No annotations found to delete.",
+      "deletedAll": "Successfully deleted all annotations ({count} files).",
+      "deleteAnnotationsFailed": "Error deleting annotations: {error}",
+      "blastFailed": "Failed to open BLAST analysis: {error}",
+      "mcscanxFailed": "Failed to open MCscanX (Pure Java): {error}",
+      "multipleSyntenyFailed": "Failed to open Multiple Synteny: {error}",
+      "extractorFailed": "Failed to open chromosome region extractor: {error}",
+      "genomeFileMissing": "Genome file is missing.",
+      "noChromosomeStats": "No chromosome statistics were generated from stat.txt or genome data.",
+      "comingSoon": "{name} layout is ready. Functionality will be added next.",
+      "confirmDeleteAllBody": "Are you sure you want to delete ALL functional annotations?\n\nThis will permanently remove ALL {total} annotations and cannot be undone.\n\nThis includes:\n- GO annotations: {go}\n- KEGG annotations: {kegg}\n- InterPro annotations: {interpro}\n- Pfam annotations: {pfam}\n- Custom annotations: {custom}\n\nAll annotation files will be deleted from the file system."
+    },
+    "dialogTitle": {
+      "pathCopied": "Path Copied",
+      "genomeFileNotFound": "Genome File Not Found",
+      "openDirectoryFailed": "Open Directory Failed",
+      "clipboardError": "Clipboard Error",
+      "cannotOpenGeneDetail": "Cannot Open Gene Detail",
+      "blastError": "BLAST Error",
+      "mcscanxError": "MCscanX (Pure Java) Error",
+      "multipleSyntenyError": "Multiple Synteny Error",
+      "comingSoon": "Coming Soon",
+      "saveError": "Save Error",
+      "noExpressionData": "No Expression Data",
+      "extractorError": "Extractor Error",
+      "requiredDataMissing": "Required Data Missing",
+      "randomGeneSetCreated": "Random Gene Set Created",
+      "randomGeneSetFailed": "Random Gene Set Failed",
+      "geneFamilyError": "Gene Family Error",
+      "directoryMissing": "Directory Missing",
+      "preparingCircosTemplate": "Preparing Advanced Circos Template",
+      "circosError": "Circos Error",
+      "loadingError": "Loading Error",
+      "noAnnotationData": "No Annotation Data",
+      "nothingToDelete": "Nothing to Delete",
+      "deletionComplete": "Deletion Complete",
+      "deleteError": "Delete Error",
+      "loadingAnnotations": "Loading Annotations",
+      "confirmDeleteAll": "Confirm Delete ALL Annotations"
+    }
+  },
+  "speciesTree": {
+    "title": "Species Collection",
+    "search": "Search genome:",
+    "searchTip": "Type to filter genomes, then pick one to reveal it in the tree",
+    "browserTitle": "{name} {version} - Genome Browser",
+    "root": "Species Collection",
+    "rootWithCount": "Species Collection ({count} species)",
+    "searchResults": "Search Results ({count} species)",
+    "versionGroup": "{name} ({count} versions)",
+    "newResult": "New",
+    "newResultTip": "New result. Click it to mark it as read.",
+    "button": {
+      "config": "Config",
+      "importGenome": "Import Genome",
+      "refresh": "Refresh",
+      "edit": "Edit",
+      "delete": "Delete",
+      "export": "Export"
+    },
+    "section": {
+      "population": "Population",
+      "expression": "Expression",
+      "geneSet": "GeneSet",
+      "functionalAnnotation": "FunctionalAnnotation",
+      "genomeAnalysis": "GenomeAnalysis"
+    },
+    "menu": {
+      "openFilePath": "Open File Path",
+      "edit": "Edit",
+      "runRegionSequenceBlast": "Run Region Sequence BLAST",
+      "runTranscriptBlast": "Run Transcript BLAST",
+      "runCdsBlast": "Run CDS BLAST",
+      "runProteinBlast": "Run Protein BLAST",
+      "delete": "Delete",
+      "openDirectory": "Open Directory",
+      "openWithAdvanceCircos": "Open with AdvanceCircos",
+      "openWithMultipleSynteny": "Open with Multiple Synteny Viewer",
+      "openWithDualSyntenyPlot": "Open with Dual Synteny Plot",
+      "openFstResults": "Open FST Results",
+      "openComparisonStrategy": "Open Comparison Strategy",
+      "openComparisonStrategyTip": "Re-open this run's groups and comparison strategy, then append new comparisons",
+      "deleteFolder": "Delete Folder",
+      "deleteFile": "Delete File",
+      "editSpecies": "Edit Species",
+      "deleteSpecies": "Delete Species",
+      "exportData": "Export Data",
+      "viewStatistics": "View Statistics",
+      "randomGeneSet": "Random Gene Set",
+      "browseGenome": "Browse Genome",
+      "browseGenomeTip": "Open this genome in the standalone genome browser"
+    },
+    "tip": {
+      "dataIncomplete": "Species data incomplete"
+    },
+    "message": {
+      "nothingSelected": "Please select a species, folder, or file to delete.",
+      "confirmDeleteSpecies": "Are you sure you want to delete species: {name}?\nThis will permanently delete all associated files.",
+      "deleteFailed": "Failed to delete species. Some files may still exist.",
+      "notDeletable": "The selected node cannot be deleted.",
+      "noSpeciesToExport": "There are no species available to export.",
+      "genomeUnitMissing": "Unable to resolve the genome unit for the genome browser.",
+      "genomeFileMissing": "No genome FASTA file was found for this genome unit.",
+      "openDirectoryFailed": "Failed to open directory:\n{error}",
+      "randomGeneSetResolveFailed": "Unable to resolve the selected GeneSet folder to a species.",
+      "randomGeneSetCreated": "Random Gene Set created successfully:\n{file}\nRepresentative transcripts: {count}",
+      "randomGeneSetCreateFailed": "Failed to create Random Gene Set:\n{error}",
+      "editFileMissing": "The selected file no longer exists.",
+      "editResolveFailed": "Unable to resolve the selected gene set to a species.",
+      "blastFileMissing": "The selected set file no longer exists.",
+      "blastSetResolveFailed": "Unable to resolve the selected set to a species.",
+      "regionFileMissing": "The selected region set file no longer exists.",
+      "regionResolveFailed": "Unable to resolve the selected region set to a species.",
+      "directoryNotFound": "Directory not found.",
+      "advancedCircosFailed": "Failed to open Advanced Circos project:\n{error}",
+      "dualSyntenyConfirm": "Display Dual Synteny Plot with reordered chromosome order?\nChoose Yes to use the chromosome reordering txt in this result folder,\nor create it automatically if it does not exist.",
+      "dualSyntenyFailed": "Failed to open Dual Synteny Plot.",
+      "fstGenomeMissing": "Unable to resolve the genome unit for this FST run.",
+      "fstResultsFailed": "Failed to open the FST result window.",
+      "strategyGenomeMissing": "Unable to resolve the genome unit for this FST run.",
+      "strategyMissing": "No comparison strategy (run.info.txt) was found for this FST result.",
+      "strategyReadFailed": "Failed to read run.info.txt in:\n{path}",
+      "selectResultFolder": "Select the result folder to open:",
+      "statisticsFor": "Statistics for {name}:\n\n{report}",
+      "invalidPath": "The selected path is invalid.",
+      "pathNotFound": "The selected path no longer exists:\n{path}",
+      "confirmDeleteItem": "Are you sure you want to delete this {type}?\n\n{path}\n\nThis action cannot be undone.",
+      "deleteItemFailed": "Failed to delete the selected {type}.\nPlease check whether the file is in use.",
+      "folderInvalid": "The selected folder is invalid.",
+      "multipleSyntenyFailed": "Failed to open Multiple Synteny result viewer.",
+      "noExceptionDetails": "No exception details were provided.",
+      "noDetailMessage": "(no detail message)",
+      "exceptionPrefix": "Exception: ",
+      "messagePrefix": "Message: ",
+      "stackTracePrefix": "Stack trace:\n"
+    },
+    "dialogTitle": {
+      "nothingSelected": "Nothing Selected",
+      "confirmDeletion": "Confirm Deletion",
+      "deletionFailed": "Deletion Failed",
+      "deleteNotAvailable": "Delete Not Available",
+      "noSpeciesAvailable": "No Species Available",
+      "genomeBrowser": "Genome Browser",
+      "openDirectoryFailed": "Open Directory Failed",
+      "randomGeneSetFailed": "Random Gene Set Failed",
+      "randomGeneSetCreated": "Random Gene Set Created",
+      "editFailed": "Edit Failed",
+      "runBlastFailed": "Run BLAST Failed",
+      "advancedCircosError": "Advanced Circos Error",
+      "dualSyntenyPlot": "Dual Synteny Plot",
+      "dualSyntenyError": "Dual Synteny Plot Error",
+      "fstResultsError": "FST Results Error",
+      "genomeNotFound": "Genome Not Found",
+      "openComparisonStrategy": "Open Comparison Strategy",
+      "multipleSyntenyError": "Multiple Synteny Viewer Error",
+      "speciesStatistics": "Species Statistics",
+      "deleteError": "Delete Error",
+      "pathNotFound": "Path Not Found",
+      "confirmDelete": "Confirm Delete {type}",
+      "deleteFailed": "Delete Failed"
+    }
+  }
+}

@@ -2,6 +2,7 @@ package simplegenomehub.gui;
 
 import simplegenomehub.util.identification.SpeciesMatchResult;
 import simplegenomehub.util.identification.SpeciesMatchResult.SequenceMatch;
+import simplegenomehub.i18n.I18n;
 
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
@@ -31,7 +32,7 @@ public class SpeciesMatchDetailsDialog extends JDialog {
     private JButton closeButton;
     
     public SpeciesMatchDetailsDialog(Dialog parent, SpeciesMatchResult result) {
-        super(parent, "Species Match Details", false);
+        super(parent, I18n.t("dialog.speciesMatch.title"), false);
         this.result = result;
         
         initializeComponents();
@@ -62,9 +63,9 @@ public class SpeciesMatchDetailsDialog extends JDialog {
         setupTableRenderers();
         
         // Buttons
-        exportMatchedButton = new JButton("Export Matched");
-        exportUnmatchedButton = new JButton("Export Unmatched");
-        closeButton = new JButton("Close");
+        exportMatchedButton = new JButton(I18n.t("dialog.speciesMatch.button.exportMatched"));
+        exportUnmatchedButton = new JButton(I18n.t("dialog.speciesMatch.button.exportUnmatched"));
+        closeButton = new JButton(I18n.t("common.close"));
     }
     
     private void setupTableRenderers() {
@@ -128,17 +129,17 @@ public class SpeciesMatchDetailsDialog extends JDialog {
         
         // Header panel with species information
         JPanel headerPanel = new JPanel(new BorderLayout());
-        headerPanel.setBorder(new TitledBorder("Species Information"));
+        headerPanel.setBorder(new TitledBorder(I18n.t("dialog.speciesMatch.section.speciesInfo")));
         
         JPanel infoPanel = new JPanel(new GridLayout(3, 2, 10, 5));
-        infoPanel.add(new JLabel("Species:"));
+        infoPanel.add(new JLabel(I18n.t("dialog.speciesMatch.label.species")));
         infoPanel.add(new JLabel(result.getSpecies().getSpeciesName()));
-        infoPanel.add(new JLabel("Version:"));
+        infoPanel.add(new JLabel(I18n.t("dialog.speciesMatch.label.version")));
         infoPanel.add(new JLabel(result.getSpecies().getVersion()));
-        infoPanel.add(new JLabel("Overall Confidence:"));
+        infoPanel.add(new JLabel(I18n.t("dialog.speciesMatch.label.overallConfidence")));
         
-        JLabel confidenceLabel = new JLabel(result.getMatchPercentage() + 
-            " (" + result.getMatchRatio() + " sequences matched)");
+        JLabel confidenceLabel = new JLabel(I18n.t("dialog.speciesMatch.label.confidenceValue",
+            "percentage", result.getMatchPercentage(), "matched", result.getMatchRatio()));
         confidenceLabel.setFont(SimpleGenomeHubStyle.bold(confidenceLabel.getFont()));
         
         // Color code confidence
@@ -163,7 +164,8 @@ public class SpeciesMatchDetailsDialog extends JDialog {
         
         // Matched sequences panel
         JPanel matchedPanel = new JPanel(new BorderLayout());
-        matchedPanel.setBorder(new TitledBorder("Matched IDs (" + result.getMatchedCount() + ")"));
+        matchedPanel.setBorder(new TitledBorder(I18n.t("dialog.speciesMatch.section.matchedIds",
+            "count", result.getMatchedCount())));
         
         JScrollPane matchedScrollPane = new JScrollPane(matchedTable);
         matchedScrollPane.setPreferredSize(new Dimension(750, 250));
@@ -177,7 +179,8 @@ public class SpeciesMatchDetailsDialog extends JDialog {
         
         // Unmatched sequences panel
         JPanel unmatchedPanel = new JPanel(new BorderLayout());
-        unmatchedPanel.setBorder(new TitledBorder("Unmatched IDs (" + result.getUnmatchedIds().size() + ")"));
+        unmatchedPanel.setBorder(new TitledBorder(I18n.t("dialog.speciesMatch.section.unmatchedIds",
+            "count", result.getUnmatchedIds().size())));
         
         JScrollPane unmatchedScrollPane = new JScrollPane(unmatchedTable);
         unmatchedScrollPane.setPreferredSize(new Dimension(750, 150));
@@ -208,13 +211,13 @@ public class SpeciesMatchDetailsDialog extends JDialog {
     private void exportMatchedSequences() {
         if (result.getDetailedMatches().isEmpty()) {
             JOptionPane.showMessageDialog(this, 
-                "No matched sequences to export.",
-                "Export Error", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.speciesMatch.message.noMatchedToExport"),
+                I18n.t("dialog.speciesMatch.dialogTitle.exportError"), JOptionPane.WARNING_MESSAGE);
             return;
         }
         
         JFileChooser fileChooser = new JFileChooser();
-        fileChooser.setDialogTitle("Export Matched Sequences");
+        fileChooser.setDialogTitle(I18n.t("dialog.speciesMatch.dialogTitle.exportMatched"));
         fileChooser.setSelectedFile(new File(
             result.getSpecies().getSpeciesName().replaceAll("\\s+", "_") + "_matched.txt"));
         
@@ -223,12 +226,12 @@ public class SpeciesMatchDetailsDialog extends JDialog {
             try {
                 exportMatchedToFile(outputFile);
                 JOptionPane.showMessageDialog(this,
-                    "Matched sequences exported successfully!",
-                    "Export Complete", JOptionPane.INFORMATION_MESSAGE);
+                    I18n.t("dialog.speciesMatch.message.matchedExported"),
+                    I18n.t("dialog.speciesMatch.dialogTitle.exportComplete"), JOptionPane.INFORMATION_MESSAGE);
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(this,
-                    "Error exporting matched sequences: " + ex.getMessage(),
-                    "Export Error", JOptionPane.ERROR_MESSAGE);
+                    I18n.t("dialog.speciesMatch.message.matchedExportError", "error", ex.getMessage()),
+                    I18n.t("dialog.speciesMatch.dialogTitle.exportError"), JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -236,13 +239,13 @@ public class SpeciesMatchDetailsDialog extends JDialog {
     private void exportUnmatchedSequences() {
         if (result.getUnmatchedIds().isEmpty()) {
             JOptionPane.showMessageDialog(this, 
-                "No unmatched sequences to export.",
-                "Export Error", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.speciesMatch.message.noUnmatchedToExport"),
+                I18n.t("dialog.speciesMatch.dialogTitle.exportError"), JOptionPane.WARNING_MESSAGE);
             return;
         }
         
         JFileChooser fileChooser = new JFileChooser();
-        fileChooser.setDialogTitle("Export Unmatched Sequences");
+        fileChooser.setDialogTitle(I18n.t("dialog.speciesMatch.dialogTitle.exportUnmatched"));
         fileChooser.setSelectedFile(new File(
             result.getSpecies().getSpeciesName().replaceAll("\\s+", "_") + "_unmatched.txt"));
         
@@ -251,12 +254,12 @@ public class SpeciesMatchDetailsDialog extends JDialog {
             try {
                 exportUnmatchedToFile(outputFile);
                 JOptionPane.showMessageDialog(this,
-                    "Unmatched sequences exported successfully!",
-                    "Export Complete", JOptionPane.INFORMATION_MESSAGE);
+                    I18n.t("dialog.speciesMatch.message.unmatchedExported"),
+                    I18n.t("dialog.speciesMatch.dialogTitle.exportComplete"), JOptionPane.INFORMATION_MESSAGE);
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(this,
-                    "Error exporting unmatched sequences: " + ex.getMessage(),
-                    "Export Error", JOptionPane.ERROR_MESSAGE);
+                    I18n.t("dialog.speciesMatch.message.unmatchedExportError", "error", ex.getMessage()),
+                    I18n.t("dialog.speciesMatch.dialogTitle.exportError"), JOptionPane.ERROR_MESSAGE);
             }
         }
     }

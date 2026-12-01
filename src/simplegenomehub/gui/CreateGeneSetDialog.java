@@ -1,5 +1,6 @@
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.util.fileio.GeneSetSupport;
 import simplegenomehub.util.fileio.SetNoteSupport;
@@ -18,8 +19,10 @@ import java.util.logging.Logger;
 final class CreateGeneSetDialog extends JDialog {
 
     private static final Logger logger = Logger.getLogger(CreateGeneSetDialog.class.getName());
-    private static final String REGION_SET_DEFAULT_OPTION = "Select a Region Set";
-    private static final String REGION_SET_EMPTY_OPTION = "No Region Sets";
+    private static final String REGION_SET_DEFAULT_OPTION_KEY =
+        "dialog.createGeneSet.placeholder.selectRegionSet";
+    private static final String REGION_SET_EMPTY_OPTION_KEY =
+        "dialog.createGeneSet.placeholder.noRegionSets";
 
     private final SpeciesInfo species;
     private final Runnable onCreateSuccess;
@@ -35,15 +38,15 @@ final class CreateGeneSetDialog extends JDialog {
     private List<File> availableRegionSetFiles = new ArrayList<>();
 
     CreateGeneSetDialog(Window parent, SpeciesInfo species, Runnable onCreateSuccess) {
-        super(parent, "Create a Gene Set", ModalityType.MODELESS);
+        super(parent, I18n.t("dialog.createGeneSet.title"), ModalityType.MODELESS);
         this.species = species;
         this.onCreateSuccess = onCreateSuccess;
         this.geneSetNameField = new JTextField();
         this.geneIdsArea = new JTextArea(14, 48);
         this.regionSetComboBox = new JComboBox<>();
         this.regionSetStatusLabel = new JLabel(" ");
-        this.createButton = new JButton("Create");
-        this.noteButton = new JButton("Note");
+        this.createButton = new JButton(I18n.t("dialog.createGeneSet.button.create"));
+        this.noteButton = new JButton(I18n.t("dialog.createGeneSet.button.note"));
 
         initializeComponents();
         setupLayout();
@@ -69,7 +72,7 @@ final class CreateGeneSetDialog extends JDialog {
         ));
 
         regionSetComboBox.setFont(SimpleGenomeHubStyle.FONT_SANS_PLAIN_12);
-        regionSetComboBox.setToolTipText("Extract genes that are fully contained in an existing Region Set");
+        regionSetComboBox.setToolTipText(I18n.t("dialog.createGeneSet.tip.regionSet"));
         regionSetStatusLabel.setFont(SimpleGenomeHubStyle.FONT_SANS_PLAIN_11);
         regionSetStatusLabel.setForeground(new Color(120, 128, 140));
 
@@ -84,7 +87,7 @@ final class CreateGeneSetDialog extends JDialog {
         noteButton.setForeground(SimpleGenomeHubStyle.DIALOG_SECONDARY_BUTTON_TEXT);
         noteButton.setFocusPainted(false);
         noteButton.setPreferredSize(new Dimension(120, 38));
-        noteButton.setToolTipText("Add a note and a card colour to the IDs above");
+        noteButton.setToolTipText(I18n.t("dialog.createGeneSet.tip.note"));
     }
 
     private void setupLayout() {
@@ -97,14 +100,14 @@ final class CreateGeneSetDialog extends JDialog {
 
         JPanel namePanel = new JPanel(new BorderLayout(0, 6));
         namePanel.setOpaque(false);
-        JLabel nameLabel = new JLabel("Gene Set Name");
+        JLabel nameLabel = new JLabel(I18n.t("dialog.createGeneSet.label.name"));
         nameLabel.setFont(SimpleGenomeHubStyle.FONT_SANS_BOLD_12);
         namePanel.add(nameLabel, BorderLayout.NORTH);
         namePanel.add(geneSetNameField, BorderLayout.CENTER);
 
         JPanel regionSetPanel = new JPanel(new BorderLayout(0, 6));
         regionSetPanel.setOpaque(false);
-        JLabel regionSetLabel = new JLabel("Extract Genes from Region Set");
+        JLabel regionSetLabel = new JLabel(I18n.t("dialog.createGeneSet.label.regionSet"));
         regionSetLabel.setFont(SimpleGenomeHubStyle.FONT_SANS_BOLD_12);
         regionSetPanel.add(regionSetLabel, BorderLayout.NORTH);
         regionSetPanel.add(regionSetComboBox, BorderLayout.CENTER);
@@ -118,7 +121,7 @@ final class CreateGeneSetDialog extends JDialog {
 
         JPanel geneIdPanel = new JPanel(new BorderLayout(0, 6));
         geneIdPanel.setOpaque(false);
-        JLabel geneIdLabel = new JLabel("Gene / mRNA / Transcript ID");
+        JLabel geneIdLabel = new JLabel(I18n.t("dialog.createGeneSet.label.geneIds"));
         geneIdLabel.setFont(SimpleGenomeHubStyle.FONT_SANS_BOLD_12);
         geneIdPanel.add(geneIdLabel, BorderLayout.NORTH);
         geneIdPanel.add(new JScrollPane(geneIdsArea), BorderLayout.CENTER);
@@ -168,7 +171,8 @@ final class CreateGeneSetDialog extends JDialog {
         availableRegionSetFiles = GeneSetImportSupport.loadAvailableRegionSetFiles(species);
 
         DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
-        model.addElement(availableRegionSetFiles.isEmpty() ? REGION_SET_EMPTY_OPTION : REGION_SET_DEFAULT_OPTION);
+        model.addElement(I18n.t(availableRegionSetFiles.isEmpty()
+            ? REGION_SET_EMPTY_OPTION_KEY : REGION_SET_DEFAULT_OPTION_KEY));
         for (File regionSetFile : availableRegionSetFiles) {
             model.addElement(GeneSetFileSupport.extractDisplayName(regionSetFile));
         }
@@ -195,7 +199,7 @@ final class CreateGeneSetDialog extends JDialog {
         String displayName = GeneSetFileSupport.extractDisplayName(selectedRegionSetFile);
         extractingGenes = true;
         regionSetComboBox.setEnabled(false);
-        regionSetStatusLabel.setText("Extracting genes from " + displayName + "...");
+        regionSetStatusLabel.setText(I18n.t("dialog.createGeneSet.status.extracting", "name", displayName));
         setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 
         SwingWorker<List<String>, Void> worker = new SwingWorker<List<String>, Void>() {
@@ -213,40 +217,44 @@ final class CreateGeneSetDialog extends JDialog {
                 try {
                     List<String> containedGeneIds = get();
                     if (containedGeneIds.isEmpty()) {
-                        regionSetStatusLabel.setText("No fully contained genes found.");
+                        regionSetStatusLabel.setText(I18n.t("dialog.createGeneSet.status.noContainedGenes"));
                         JOptionPane.showMessageDialog(CreateGeneSetDialog.this,
-                            "No genes are fully contained in the selected Region Set.",
-                            "No Genes Found",
+                            I18n.t("dialog.createGeneSet.message.noContainedGenes"),
+                            I18n.t("dialog.createGeneSet.dialogTitle.noGenesFound"),
                             JOptionPane.INFORMATION_MESSAGE);
                         return;
                     }
 
                     if (!geneIdsArea.getText().trim().isEmpty()) {
                         int choice = JOptionPane.showConfirmDialog(CreateGeneSetDialog.this,
-                            "Replace the current gene IDs with " + containedGeneIds.size()
-                                + " gene(s) fully contained in '" + displayName + "'?",
-                            "Replace Gene IDs",
+                            I18n.t("dialog.createGeneSet.message.replaceGeneIds",
+                                "count", containedGeneIds.size(), "name", displayName),
+                            I18n.t("dialog.createGeneSet.dialogTitle.replaceGeneIds"),
                             JOptionPane.YES_NO_OPTION,
                             JOptionPane.QUESTION_MESSAGE);
                         if (choice != JOptionPane.YES_OPTION) {
-                            regionSetStatusLabel.setText("Extraction cancelled.");
+                            regionSetStatusLabel.setText(
+                                I18n.t("dialog.createGeneSet.status.extractionCancelled"));
                             return;
                         }
                     }
 
                     geneIdsArea.setText(String.join("\n", containedGeneIds));
                     geneIdsArea.setCaretPosition(0);
-                    regionSetStatusLabel.setText("Extracted " + containedGeneIds.size()
-                        + " gene(s) fully contained in '" + displayName + "'.");
+                    regionSetStatusLabel.setText(I18n.t("dialog.createGeneSet.status.extracted",
+                        "count", containedGeneIds.size(), "name", displayName));
                 } catch (Exception ex) {
                     Throwable cause = ex instanceof java.util.concurrent.ExecutionException && ex.getCause() != null
                         ? ex.getCause()
                         : ex;
-                    String message = cause.getMessage() != null ? cause.getMessage() : "Unknown error";
-                    regionSetStatusLabel.setText("Extraction failed.");
+                    String message = cause.getMessage() != null
+                        ? cause.getMessage()
+                        : I18n.t("dialog.createGeneSet.message.unknownError");
+                    regionSetStatusLabel.setText(
+                        I18n.t("dialog.createGeneSet.status.extractionFailed"));
                     JOptionPane.showMessageDialog(CreateGeneSetDialog.this,
-                        "Failed to extract genes from the selected Region Set:\n" + message,
-                        "Extraction Failed",
+                        I18n.t("dialog.createGeneSet.message.extractionFailed", "error", message),
+                        I18n.t("dialog.createGeneSet.dialogTitle.extractionFailed"),
                         JOptionPane.ERROR_MESSAGE);
                 } finally {
                     regionSetComboBox.setSelectedIndex(0);
@@ -270,8 +278,8 @@ final class CreateGeneSetDialog extends JDialog {
         List<String> geneIds = parseGeneIds(geneIdsArea.getText());
         if (geneIds.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "Enter at least one ID first.",
-                "No IDs",
+                I18n.t("dialog.createGeneSet.message.noIds"),
+                I18n.t("dialog.createGeneSet.dialogTitle.noIds"),
                 JOptionPane.INFORMATION_MESSAGE);
             return;
         }
@@ -279,7 +287,10 @@ final class CreateGeneSetDialog extends JDialog {
         String geneSetName = geneSetNameField.getText().trim();
         Map<String, SetNoteSupport.Note> editedNotes = SetNoteUiSupport.editNotes(
             this,
-            "Notes - " + (geneSetName.isEmpty() ? "Gene Set" : geneSetName),
+            I18n.t("dialog.createGeneSet.notesTitle", "name",
+                geneSetName.isEmpty()
+                    ? I18n.t("dialog.createGeneSet.name.defaultGeneSet")
+                    : geneSetName),
             geneIds,
             pendingNotes
         );
@@ -298,8 +309,8 @@ final class CreateGeneSetDialog extends JDialog {
 
         if (GeneSetFileSupport.containsInvalidFileNameChars(geneSetName)) {
             JOptionPane.showMessageDialog(this,
-                "Gene Set Name contains invalid filename characters.",
-                "Invalid Gene Set Name",
+                I18n.t("dialog.createGeneSet.message.invalidName"),
+                I18n.t("dialog.createGeneSet.dialogTitle.invalidName"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -307,8 +318,8 @@ final class CreateGeneSetDialog extends JDialog {
         File geneSetDir = species.getGeneSetDir();
         if (geneSetDir == null && !species.createDirectoryStructure()) {
             JOptionPane.showMessageDialog(this,
-                "Failed to initialize GeneSet directory.",
-                "Directory Error",
+                I18n.t("dialog.createGeneSet.message.initDirectoryFailed"),
+                I18n.t("dialog.createGeneSet.dialogTitle.directoryError"),
                 JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -316,16 +327,17 @@ final class CreateGeneSetDialog extends JDialog {
         geneSetDir = species.getGeneSetDir();
         if (geneSetDir == null) {
             JOptionPane.showMessageDialog(this,
-                "GeneSet directory is not available.",
-                "Directory Error",
+                I18n.t("dialog.createGeneSet.message.directoryUnavailable"),
+                I18n.t("dialog.createGeneSet.dialogTitle.directoryError"),
                 JOptionPane.ERROR_MESSAGE);
             return;
         }
 
         if (!geneSetDir.exists() && !geneSetDir.mkdirs()) {
             JOptionPane.showMessageDialog(this,
-                "Failed to create GeneSet directory:\n" + geneSetDir.getAbsolutePath(),
-                "Directory Error",
+                I18n.t("dialog.createGeneSet.message.createDirectoryFailed",
+                    "path", geneSetDir.getAbsolutePath()),
+                I18n.t("dialog.createGeneSet.dialogTitle.directoryError"),
                 JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -334,8 +346,8 @@ final class CreateGeneSetDialog extends JDialog {
             GeneSetFileSupport.buildStandardFileName(geneSetName, GeneSetFileSupport.SetKind.GENE));
         if (outputFile.exists()) {
             JOptionPane.showMessageDialog(this,
-                "Gene Set Name conflict.",
-                "Gene Set Name Conflict",
+                I18n.t("dialog.createGeneSet.message.nameConflict"),
+                I18n.t("dialog.createGeneSet.dialogTitle.nameConflict"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -377,8 +389,8 @@ final class CreateGeneSetDialog extends JDialog {
 
                     geneSetCreated = true;
                     JOptionPane.showMessageDialog(CreateGeneSetDialog.this,
-                        "Gene set created successfully:\n" + outputFile.getName(),
-                        "Create Complete",
+                        I18n.t("dialog.createGeneSet.message.created", "file", outputFile.getName()),
+                        I18n.t("dialog.createGeneSet.dialogTitle.createComplete"),
                         JOptionPane.INFORMATION_MESSAGE);
                     dispose();
                     if (onCreateSuccess != null) {
@@ -387,8 +399,8 @@ final class CreateGeneSetDialog extends JDialog {
                 } catch (Exception ex) {
                     logger.warning("Failed to create gene set: " + ex.getMessage());
                     JOptionPane.showMessageDialog(CreateGeneSetDialog.this,
-                        "Failed to create gene set:\n" + ex.getMessage(),
-                        "Create Failed",
+                        I18n.t("dialog.createGeneSet.message.createFailed", "error", ex.getMessage()),
+                        I18n.t("dialog.createGeneSet.dialogTitle.createFailed"),
                         JOptionPane.ERROR_MESSAGE);
                 } finally {
                     setControlsEnabled(true);

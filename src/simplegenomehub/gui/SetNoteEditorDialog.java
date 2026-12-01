@@ -1,5 +1,6 @@
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.util.fileio.SetNoteSupport;
 
 import javax.swing.*;
@@ -90,13 +91,13 @@ final class SetNoteEditorDialog extends JDialog {
             }
         }
 
-        JLabel hintLabel = new JLabel("<html>Each entry gets a card: type its note and pick the card colour.<br>"
-            + "The notes are stored next to the set file. Ids are not checked here - the set itself is "
-            + "validated when it is created or saved.</html>");
+        JLabel hintLabel = new JLabel(I18n.t("dialog.setNote.header.hint"));
         hintLabel.setFont(SimpleGenomeHubStyle.FONT_SANS_PLAIN_12);
         hintLabel.setForeground(HINT_COLOR);
 
-        JLabel countLabel = new JLabel(entryCount + (entryCount == 1 ? " entry" : " entries"));
+        JLabel countLabel = new JLabel(I18n.t(
+            entryCount == 1 ? "dialog.setNote.label.entryCount.one" : "dialog.setNote.label.entryCount.many",
+            "count", entryCount));
         countLabel.setFont(SimpleGenomeHubStyle.FONT_SANS_BOLD_12);
         countLabel.setForeground(TEXT_COLOR);
         countLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 6, 0));
@@ -112,7 +113,7 @@ final class SetNoteEditorDialog extends JDialog {
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
         ModernScrollBarStyle.applyTo(scrollPane);
 
-        JButton okButton = new JButton("OK");
+        JButton okButton = new JButton(I18n.t("common.ok"));
         okButton.setPreferredSize(new Dimension(110, 36));
         okButton.setBackground(SimpleGenomeHubStyle.DIALOG_PRIMARY_BUTTON);
         okButton.setForeground(SimpleGenomeHubStyle.DIALOG_PRIMARY_BUTTON_TEXT);
@@ -122,7 +123,7 @@ final class SetNoteEditorDialog extends JDialog {
             dispose();
         });
 
-        JButton cancelButton = new JButton("Cancel");
+        JButton cancelButton = new JButton(I18n.t("common.cancel"));
         cancelButton.setPreferredSize(new Dimension(110, 36));
         cancelButton.setBackground(SimpleGenomeHubStyle.DIALOG_SECONDARY_BUTTON);
         cancelButton.setForeground(SimpleGenomeHubStyle.DIALOG_SECONDARY_BUTTON_TEXT);
@@ -199,7 +200,7 @@ final class SetNoteEditorDialog extends JDialog {
                 }
             });
 
-            colorButton = new JButton("Colour");
+            colorButton = new JButton(I18n.t("dialog.setNote.button.colour"));
             colorButton.setPreferredSize(COLOR_BUTTON_SIZE);
             colorButton.setMinimumSize(COLOR_BUTTON_SIZE);
             colorButton.setMaximumSize(COLOR_BUTTON_SIZE);
@@ -209,7 +210,7 @@ final class SetNoteEditorDialog extends JDialog {
             colorButton.setOpaque(true);
             colorButton.setContentAreaFilled(true);
             colorButton.setBorder(BorderFactory.createLineBorder(FIELD_BORDER, 1));
-            colorButton.setToolTipText("Pick the card colour");
+            colorButton.setToolTipText(I18n.t("dialog.setNote.tip.pickColour"));
             colorButton.addActionListener(e -> showPalette());
 
             panel.add(idLabel, BorderLayout.WEST);
@@ -247,7 +248,9 @@ final class SetNoteEditorDialog extends JDialog {
             Color color = currentRgb() == null ? null : new Color(currentRgb());
             colorButton.setBackground(color == null ? Color.WHITE : color);
             colorButton.setForeground(color != null && SetNoteUiSupport.isDark(color) ? Color.WHITE : TEXT_COLOR);
-            colorButton.setText(color == null ? "Colour" : SetNoteSupport.formatRgb(currentRgb()));
+            colorButton.setText(color == null
+                ? I18n.t("dialog.setNote.button.colour")
+                : SetNoteSupport.formatRgb(currentRgb()));
             panel.setBackground(color == null
                 ? ROW_BACKGROUND
                 : SetNoteUiSupport.mix(color, Color.WHITE, 0.6f));
@@ -278,17 +281,18 @@ final class SetNoteEditorDialog extends JDialog {
             popup.add(swatches);
             popup.addSeparator();
 
-            JMenuItem defaultItem = new JMenuItem("Default colour");
+            JMenuItem defaultItem = new JMenuItem(I18n.t("dialog.setNote.menu.defaultColour"));
             defaultItem.addActionListener(e -> {
                 applyColor(null);
                 popup.setVisible(false);
             });
             popup.add(defaultItem);
 
-            JMenuItem moreItem = new JMenuItem("More colours...");
+            JMenuItem moreItem = new JMenuItem(I18n.t("dialog.setNote.menu.moreColours"));
             moreItem.addActionListener(e -> {
                 popup.setVisible(false);
-                Color chosen = JColorChooser.showDialog(SetNoteEditorDialog.this, "Card colour", currentColor());
+                Color chosen = JColorChooser.showDialog(SetNoteEditorDialog.this,
+                    I18n.t("dialog.setNote.dialogTitle.colourChooser"), currentColor());
                 if (chosen != null) {
                     applyColor(chosen.getRGB() & 0xFFFFFF);
                 }

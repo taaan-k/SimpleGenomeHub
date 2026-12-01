@@ -1,0 +1,3519 @@
+{
+  "_meta": {
+    "language": "zh-CN",
+    "name": "中文",
+    "version": 1
+  },
+  "common": {
+    "ok": "确定",
+    "cancel": "取消",
+    "close": "关闭",
+    "yes": "是",
+    "no": "否",
+    "browse": "浏览…",
+    "clear": "清除",
+    "refresh": "刷新",
+    "apply": "应用",
+    "save": "保存",
+    "export": "导出",
+    "import": "导入",
+    "search": "搜索",
+    "selectAll": "全选",
+    "selectNone": "全不选",
+    "start": "开始",
+    "loading": "加载中…",
+    "ready": "就绪",
+    "error": "错误",
+    "warning": "警告",
+    "notAvailable": "不适用",
+    "notConfigured": "未配置",
+    "selectSpeciesFirst": "请先选择一个物种。",
+    "noSpeciesSelected": "未选择物种",
+    "itemType": {
+      "folder": "文件夹",
+      "file": "文件"
+    }
+  },
+  "util": {
+    "populationImport": {
+      "vcfImport": "VCF 导入",
+      "noneForGenome": "该基因组当前没有导入任务。",
+      "runningForGenome": "该基因组正在执行{reason}。",
+      "none": "当前没有导入任务。",
+      "running": "正在执行{reason}。"
+    }
+  },
+  "model": {
+    "species": {
+      "message": {
+        "exists": "物种已存在：{name}",
+        "configurationRequired": "尚未配置数据根目录，请先设置数据目录。",
+        "directoryCreateFailed": "无法创建目录结构：{name}",
+        "confirmDelete": "确定要删除物种 {name} 吗？\n该物种的所有关联文件都会被永久删除。",
+        "busyDelete": "{reason}\n请等待其完成或取消后再删除该基因组。",
+        "deletePartial": "部分文件删除失败：{name}",
+        "busyRename": "{reason}\n请等待其完成或取消后再重命名该基因组。",
+        "notFound": "物种记录已不存在：{name}",
+        "dataRootUnavailable": "数据根目录不可用。",
+        "directoryNotFound": "未找到物种目录：{path}",
+        "targetExists": "目标物种目录已存在：\n{path}",
+        "saveFailed": "保存物种修改失败：\n{error}",
+        "busyDataDirectory": "{reason}\n请等待其完成或取消后再更改数据目录。"
+      },
+      "dialogTitle": {
+        "exists": "物种已存在",
+        "configurationRequired": "需要配置",
+        "directoryCreateFailed": "目录创建失败",
+        "confirmDeletion": "确认删除",
+        "importInProgress": "导入进行中",
+        "deletionWarning": "删除警告",
+        "notFound": "未找到物种",
+        "directoryNotAvailable": "目录不可用",
+        "directoryNotFound": "未找到目录",
+        "directoryExists": "目录已存在",
+        "saveFailed": "保存失败"
+      }
+    }
+  },
+  "browser": {
+    "title": "基因组浏览器",
+    "label": {
+      "chromosome": "染色体：",
+      "position": "位置：",
+      "strand": "链：",
+      "codonTable": "密码子表：",
+      "gene": "基因："
+    },
+    "tip": {
+      "position": "输入位置（如 1,200）或区间（如 1,200-3,400）",
+      "amino": "显示或隐藏氨基酸行",
+      "wrap": "将整条染色体折行并纵向滚动",
+      "unwrap": "返回单行（线性）视图",
+      "blastNoGenome": "从基因组单元打开浏览器才能运行 BLAST",
+      "blast": "对选中序列或基因运行 BLAST",
+      "blastSelectFirst": "请先选择序列区间或基因",
+      "geneInfoNoGenome": "从基因组单元打开浏览器才能查看基因信息",
+      "geneInfo": "打开所选基因的信息",
+      "pickGeneFirst": "请先选择一个基因",
+      "scrollLanes": "滚动基因泳道（仅当基因需要更多泳道时显示）"
+    },
+    "button": {
+      "go": "转到",
+      "wrap": "折行",
+      "unwrap": "取消折行"
+    },
+    "status": {
+      "loading": "正在加载基因组和注释…",
+      "mouse": "鼠标：{position}",
+      "openFailed": "<html>打开基因组失败：<br>{error}</html>",
+      "noFasta": "该结果没有可用的基因组 FASTA 序列。"
+    },
+    "strand": {
+      "both": "双向",
+      "forward": "正向",
+      "reverse": "反向"
+    },
+    "menu": {
+      "copyForwardDna": "复制正向 DNA",
+      "copyReverseDna": "复制反向 DNA",
+      "copyForwardAmino": "复制正向氨基酸",
+      "copyReverseAmino": "复制反向氨基酸",
+      "runBlast": "运行 BLAST",
+      "openGeneInfo": "打开基因信息",
+      "openGeneSet": "打开基因集",
+      "openPositionSet": "打开位置集",
+      "noGeneSets": "（未找到基因集）",
+      "noPositionSets": "（未找到位置集）"
+    },
+    "setCard": {
+      "geneSetTitle": "基因集：{name}",
+      "positionSetTitle": "位置集：{name}",
+      "noCoordinates": "（未存储坐标）"
+    },
+    "dock": {
+      "dock": "停靠",
+      "popOut": "独立窗口"
+    }
+  },
+  "components": {
+    "table": {
+      "tip": {
+        "search": "输入搜索词以筛选表格"
+      },
+      "label": {
+        "search": "搜索："
+      },
+      "button": {
+        "exportVisible": "导出可见行",
+        "exportAll": "导出全部",
+        "copySelection": "复制选中内容"
+      },
+      "menu": {
+        "copyColumn": "复制该列",
+        "sortAscending": "升序排序",
+        "sortDescending": "降序排序"
+      },
+      "message": {
+        "copiedCells": "已复制 {rows} 行 × {columns} 列到剪贴板",
+        "copiedColumn": "已复制该列 {rows} 个值（列名：{column}）",
+        "exportSuccess": "数据已成功导出到：\n{path}",
+        "exportFailed": "导出失败：{error}"
+      },
+      "status": {
+        "rowsShown": "显示 {visible} / {total} 行",
+        "rows": "共 {total} 行",
+        "selected": " | 已选 {count} 行",
+        "cells": "（{count} 个单元格）"
+      },
+      "dialogTitle": {
+        "copyComplete": "复制完成",
+        "exportComplete": "导出完成",
+        "exportError": "导出错误"
+      }
+    },
+    "expressionTable": {
+      "message": {
+        "selectGenes": "请先选择基因。",
+        "heatmapPlaceholder": "将为选中的 {count} 个基因生成热图。\n与 HeatmapControl2 的集成尚待实现。",
+        "copiedGeneIds": "已复制 {count} 个基因 ID 到剪贴板",
+        "selectRows": "请先选择行。",
+        "noNumericValues": "未找到数值。",
+        "columnStatistics": "{sample} 的统计（{count} 个值）：\n\n平均值：{mean}\n最小值：{min}\n最大值：{max}\n标准差：{stdDev}\n合计：{sum}"
+      },
+      "dialogTitle": {
+        "noSelection": "未选择",
+        "heatmapGeneration": "生成热图",
+        "noData": "没有数据",
+        "columnStatistics": "列统计"
+      }
+    }
+  },
+  "main": {
+    "title": "SimpleGenomeHub - 基因组管理系统",
+    "status": {
+      "ready": "就绪",
+      "loaded": "就绪 - 已加载 {count} 个物种",
+      "refreshing": "正在刷新物种数据…",
+      "speciesAdded": "已添加物种：{name}",
+      "speciesRemoved": "已删除物种：{name}",
+      "speciesUpdated": "已更新物种：{name}",
+      "dataDirectoryChanged": "数据目录已更改为：{path}"
+    },
+    "statusBar": {
+      "runtimeLog": "运行日志",
+      "runtimeLogTip": "查看当前应用日志",
+      "dataDirectory": "数据目录：{path}",
+      "font": "字号",
+      "fontTip": "调整应用字号",
+      "language": "English",
+      "languageTip": "切换到英文界面"
+    },
+    "message": {
+      "configurationRequired": "请先用“配置”按钮设置数据目录。"
+    },
+    "dialogTitle": {
+      "configurationRequired": "需要配置"
+    }
+  },
+  "overview": {
+    "noGeneSet": "暂无基因集",
+    "selectAnalysisFirst": "请先选择一个分析结果。",
+    "noSpeciesSelected": "未选择物种",
+    "selectSpeciesForStatistics": "选择物种以查看统计信息。",
+    "statisticsNotAvailable": "统计信息不可用。\n请尝试刷新物种数据。",
+    "chromosomeStatisticsRegenerating": "stat.txt 中未找到染色体统计信息。\n正在重新生成染色体统计，请稍候…",
+    "chromosomeStatisticsNotAvailable": "染色体统计信息不可用。\nstat.txt 中没有染色体条目。",
+    "chromosomeRegenerateFailed": "重新生成染色体统计失败。\n{error}",
+    "time": "时间：{time}",
+    "genome1": "基因组1：{name}",
+    "genome2": "基因组2：{name}",
+    "expression": {
+      "name": "名称：{value}",
+      "genes": "基因数：{value}",
+      "totalSamples": "样本总数：{value}",
+      "sampleNames": "样本名称：{value}",
+      "noExperimentMetadata": "没有匹配的实验元数据"
+    },
+    "field": {
+      "species": "物种：",
+      "version": "版本：",
+      "imported": "导入时间：",
+      "notes": "备注："
+    },
+    "card": {
+      "speciesInformation": "物种信息",
+      "otherData": "其他数据"
+    },
+    "message": {
+      "selectGenome": "请选择一个基因组",
+      "geneSetEmpty": "该基因集为空",
+      "geneSetReadFailed": "读取基因集文件失败：{error}",
+      "previewUnavailable": "预览图不可用。",
+      "previewLoadFailed": "加载预览图失败。"
+    },
+    "tab": {
+      "genomeStatistics": "基因组统计",
+      "chromosomeStatistics": "染色体统计"
+    }
+  },
+  "dialog": {
+    "runtimeLog": {
+      "title": "运行日志",
+      "autoScroll": "自动滚动",
+      "copy": "复制",
+      "clearView": "清空视图",
+      "openLog": "打开日志",
+      "openLogFolder": "打开日志文件夹",
+      "viewLog": "查看日志",
+      "unexpectedError": "发生了未预期的错误。",
+      "errorDetailSuffix": "\n\n完整的错误详情已写入运行日志。",
+      "errorTitle": "SimpleGenomeHub 错误",
+      "notAvailable": "运行日志不可用。\n",
+      "readFailed": "无法读取运行日志：{error}\n",
+      "pathNotAvailable": "请求的日志路径不可用。",
+      "desktopUnsupported": "当前系统不支持桌面集成。",
+      "openFailed": "无法打开：\n{path}\n\n{error}"
+    },
+    "circos": {
+      "title": "一键 Circos",
+      "link": {
+        "newLink": "新建连接"
+      },
+      "tip": {
+        "reuseLink": "复用已有的 Genome Compare 结果，或保持“新建连接”。",
+        "highlightHint": "基因高亮列表与所选基因集会以标签形式显示。"
+      },
+      "section": {
+        "genomeInfo": "基因组信息",
+        "trackInfo": "轨道信息"
+      },
+      "label": {
+        "genome": "基因组",
+        "noPrimarySpecies": "未选择主物种",
+        "chromosomes": "染色体",
+        "geneHighlightList": "基因高亮列表",
+        "geneSet": "基因集"
+      },
+      "track": {
+        "gc": "GC 轨道",
+        "geneDensity": "基因密度轨道",
+        "link": "连接"
+      },
+      "message": {
+        "settingsFailed": "准备 Circos 设置失败：\n{error}",
+        "launchFailed": "启动 Advanced Circos 失败：\n{error}"
+      },
+      "dialogTitle": {
+        "settingsError": "Circos 设置错误"
+      }
+    },
+    "population": {
+      "title": "群体变异分析 - {name}",
+      "titlePercent": "群体变异分析 - {name}（{percent}%）",
+      "button": {
+        "runFst": "运行 FST"
+      },
+      "border": {
+        "selectedGenome": "已选基因组",
+        "importedDatasets": "已导入的 VCF 数据集（{count}）",
+        "datasetDetails": "数据集详情"
+      },
+      "status": {
+        "analyzing": "正在分析 {name} …\n\n文件就地读取，不会复制或保存。",
+        "analyzingPercent": "正在分析 {name} … {percent}%\n\n文件就地读取，不会复制或保存。"
+      },
+      "message": {
+        "analyzeFailed": "无法分析该文件：\n{error}"
+      },
+      "prompt": {
+        "main": "从上方选择一个已导入的数据集，或拖入 VCF 文件进行分析。\n\n",
+        "noDataset": "该基因组尚未导入任何 VCF 数据集。\n你仍可以拖入文件进行临时分析。",
+        "importedDatasets": "已导入数据集：{count}"
+      },
+      "drop": {
+        "title": "VCF 文件（临时，不保存）",
+        "placeholder": "将 .vcf 或 .vcf.gz 文件拖到此处分析，无需导入。",
+        "hint": "临时文件：就地分析，绝不复制或保存。"
+      },
+      "tip": {
+        "selectFirst": "请先选择或拖入 VCF 文件。",
+        "runFstOn": "对 {name} 运行 FST"
+      }
+    },
+    "vcfDrop": {
+      "tip": {
+        "dropFile": "将 .vcf 或 .vcf.gz 文件拖到此处，或点击浏览选择。"
+      },
+      "status": {
+        "waiting": "等待 .vcf 或 .vcf.gz 文件…",
+        "recognizing": "正在识别 VCF 头部…"
+      },
+      "message": {
+        "cannotUse": "无法使用该文件：\n{error}",
+        "dropOne": "请一次只拖入一个 VCF 文件。",
+        "readFailed": "无法读取拖入的文件：{error}"
+      },
+      "dialogTitle": {
+        "selectFile": "选择 VCF 文件"
+      },
+      "summary": {
+        "file": "文件：{name}",
+        "format": "格式：{version}{compression}",
+        "compressed": "（gzip 压缩）",
+        "plain": "（纯文本）",
+        "size": "大小：{size}",
+        "samples": "样本数：{count}",
+        "firstSamples": "（前 {count} 个：{names}）",
+        "referenceCheck": "\n\n参考序列检查（{source}）：\n",
+        "referenceAvailable": "{source}，{count} 条序列",
+        "referenceUnavailable": "不可用",
+        "status": "{status} - {message}\n",
+        "mismatch": "该文件与所选基因组不匹配，无法使用。"
+      }
+    },
+    "export": {
+      "title": "导出物种数据",
+      "section": {
+        "selection": "物种选择",
+        "format": "导出格式",
+        "outputDirectory": "输出目录",
+        "log": "导出日志"
+      },
+      "label": {
+        "directory": "目录："
+      },
+      "radio": {
+        "archive": "完整归档（ZIP）",
+        "fastaOnly": "仅基因组序列（FASTA）",
+        "annotationOnly": "仅注释文件",
+        "statistics": "统计信息与元数据",
+        "report": "综合报告"
+      },
+      "description": "• 完整归档：整个数据单元打包为一个 ZIP - 序列、注释、\n   表达、功能注释、基因集、基因组分析、\n   群体分析结果（VCF + FST）与元数据。BlastDB 不包含在内，\n   因为它会从序列文件重新构建。\n• 基因组序列：仅 FASTA 基因组文件\n• 注释文件：仅 GFF3/GTF 注释文件\n• 统计信息：仅数值数据与元数据\n• 报告：综合文本报告",
+      "button": {
+        "export": "导出数据"
+      },
+      "status": {
+        "ready": "准备导出",
+        "starting": "开始导出…",
+        "completed": "导出已成功完成",
+        "completedWithErrors": "导出已完成，但存在错误",
+        "failed": "导出失败：{error}"
+      },
+      "log": {
+        "started": "导出开始：{count} 个物种，格式：{format}",
+        "exporting": "正在导出：{name}",
+        "exportFailed": "错误：导出 {name} 失败",
+        "exported": "✓ 已导出：{name}",
+        "completed": "导出已成功完成！",
+        "completedWithErrors": "导出已完成，但部分内容出错。",
+        "error": "错误：{error}"
+      },
+      "message": {
+        "noSpecies": "请至少选择一个要导出的物种。",
+        "noOutputDirectory": "请指定输出目录。",
+        "confirmCreateDirectory": "输出目录不存在。是否创建？",
+        "createDirectoryFailed": "创建输出目录失败。",
+        "complete": "导出已成功完成！\n文件已保存至：{path}"
+      },
+      "dialogTitle": {
+        "noSelection": "未选择内容",
+        "noOutputDirectory": "未指定输出目录",
+        "createDirectory": "创建目录",
+        "directoryCreationFailed": "目录创建失败",
+        "complete": "导出完成",
+        "selectOutputDirectory": "选择输出目录"
+      }
+    },
+    "configuration": {
+      "title": "SimpleGenomeHub 配置",
+      "section": {
+        "dataDirectory": "数据目录配置",
+        "current": "当前配置"
+      },
+      "label": {
+        "dataDirectory": "数据目录：",
+        "status": "状态："
+      },
+      "button": {
+        "testDirectory": "测试目录"
+      },
+      "description": "选择一个用于存储基因组数据的目录。目录路径必须：\n• 不含空格\n• 仅使用英文字符（A-Z、a-z、0-9、-、_）\n• 应用程序可写",
+      "status": {
+        "loaded": "配置已加载",
+        "directorySelected": "已选择目录：{name}",
+        "noDirectory": "请指定目录路径",
+        "testPassed": "目录测试通过",
+        "testFailed": "目录测试失败",
+        "applied": "配置已成功应用",
+        "applyFailed": "设置数据目录失败",
+        "cancelled": "已取消更改"
+      },
+      "test": {
+        "header": "目录测试结果：\n\n",
+        "exists": "✓ 目录已存在\n",
+        "notDirectory": "✗ 路径存在但不是目录\n",
+        "created": "✓ 目录创建成功\n",
+        "cannotCreate": "✗ 无法创建目录\n",
+        "permissionDenied": "✗ 创建目录权限不足\n",
+        "containsSpaces": "✗ 路径包含空格（不允许）\n",
+        "noSpaces": "✓ 路径不含空格\n",
+        "englishOnly": "✓ 路径仅使用英文字符\n",
+        "nonEnglish": "✗ 路径包含非英文字符\n",
+        "writable": "✓ 目录可写\n",
+        "notWritable": "✗ 目录不可写\n",
+        "writeConfirmed": "✓ 写入权限已确认\n",
+        "cannotCreateTestFile": "✗ 无法创建测试文件\n",
+        "writeFailed": "✗ 写入测试失败：{error}\n",
+        "passed": "✓ 目录通过所有测试，可以使用。",
+        "failed": "✗ 目录未通过一项或多项测试。"
+      },
+      "message": {
+        "noDirectory": "请指定数据目录路径。"
+      },
+      "info": {
+        "header": "配置信息：\n",
+        "dataDirectory": "数据目录：{path}",
+        "directoryExists": "目录存在：{value}",
+        "directoryWritable": "目录可写：{value}",
+        "speciesCount": "当前物种数量：{count}",
+        "configurationFile": "配置文件：{path}",
+        "configFileExists": "配置文件存在：{value}"
+      },
+      "dialogTitle": {
+        "selectDataDirectory": "选择数据目录",
+        "testResults": "目录测试结果",
+        "configurationError": "配置错误"
+      }
+    },
+    "speciesEdit": {
+      "title": "编辑物种 - {name}",
+      "section": {
+        "speciesInfo": "物种信息",
+        "fileInformation": "文件信息",
+        "statistics": "基因组统计"
+      },
+      "label": {
+        "speciesName": "物种名称：",
+        "version": "版本：",
+        "imported": "导入时间：",
+        "notes": "备注：",
+        "genomeFile": "基因组文件：",
+        "annotationFile": "注释文件：",
+        "unknown": "未知",
+        "fileWithSize": "{file}（{size}）",
+        "noGenomeFile": "未找到基因组文件",
+        "sequenceDirNotFound": "未找到序列目录",
+        "noAnnotationFile": "未找到注释文件",
+        "annotationDirNotFound": "未找到注释目录"
+      },
+      "fileSize": {
+        "bytes": "{size} 字节"
+      },
+      "message": {
+        "noStatistics": "暂无统计信息。\n点击“更新缓存”可重新生成统计信息与序列缓存。",
+        "openDirectoryFailed": "打开目录失败：{error}",
+        "cachesMissing": "无法更新缓存：未找到基因组文件或注释文件。",
+        "cacheUpdated": "缓存更新成功！\n统计信息已重新计算，并已使用 TBtools 生成代表性序列文件与完整序列文件。\n\n生成的文件：\n- 代表性序列：.transcripts.fasta、.cds.fasta、.proteins.fasta\n- 完整序列：.all_transcripts.fasta、.all_cds.fasta、.all_proteins.fasta",
+        "updateFailed": "更新缓存失败：{error}",
+        "noSpeciesName": "请输入物种名称。",
+        "confirmRename": "修改物种名称或版本将重命名该物种条目，\n并更新其底层目录与元数据。\n是否继续？",
+        "saved": "物种信息已成功更新。"
+      },
+      "button": {
+        "updateCaches": "更新缓存",
+        "previewGenome": "预览基因组",
+        "previewAnnotation": "预览注释",
+        "openDirectory": "打开目录",
+        "save": "保存更改"
+      },
+      "status": {
+        "initializing": "正在初始化…",
+        "preparing": "正在准备更新缓存…",
+        "calculating": "正在计算基因组统计…",
+        "extractingTranscripts": "正在提取代表性转录本…",
+        "extractingAllTranscripts": "正在提取全部转录本…",
+        "extractingCds": "正在提取代表性 CDS 序列…",
+        "extractingAllCds": "正在提取全部 CDS 序列…",
+        "extractingProteins": "正在提取代表性蛋白质…",
+        "extractingAllProteins": "正在提取全部蛋白质…",
+        "updateCompleted": "更新已成功完成！"
+      },
+      "log": {
+        "detectedFormat": "检测到注释格式：{format}"
+      },
+      "dialogTitle": {
+        "openDirectoryFailed": "打开目录失败",
+        "updateFailed": "更新失败",
+        "updatingCaches": "正在更新缓存",
+        "updateComplete": "更新完成",
+        "inputRequired": "需要输入",
+        "confirmChanges": "确认更改",
+        "saveComplete": "保存完成"
+      }
+    },
+    "geneFilter": {
+      "title": "基因筛选 - {name}",
+      "instructions": "<html><b>基因筛选</b> - 按基因 ID 筛选表达矩阵<br>基因 ID 与 mRNA/转录本 ID 会互相匹配。在下方输入 ID 并配置筛选选项。</html>",
+      "section": {
+        "geneInput": "基因 / mRNA 输入",
+        "options": "筛选选项",
+        "results": "筛选结果"
+      },
+      "radio": {
+        "include": "包含匹配的基因",
+        "exclude": "排除匹配的基因"
+      },
+      "check": {
+        "caseInsensitive": "不区分大小写匹配",
+        "partialMatch": "允许部分匹配",
+        "preserveOrder": "保持输入顺序"
+      },
+      "tip": {
+        "geneInput": "输入基因或 mRNA ID，每行一个，或用空格/逗号分隔；基因与 mRNA ID 会互相匹配",
+        "preserveOrder": "使筛选后的基因顺序与输入基因列表一致（类似 TBtools Table Manipulator）",
+        "importGeneSet": "导入基因集（转录本 ID 会转换为基因 ID）或从区域集解析基因"
+      },
+      "button": {
+        "heatmap": "热图",
+        "exportFiltered": "导出筛选数据"
+      },
+      "placeholder": {
+        "geneInput": "## 输入基因 ID，每行一个\n## 或用空格/逗号分隔多个 ID\n",
+        "importGeneSet": "导入基因集",
+        "importGeneSetNoSets": "导入基因集（无可用集合）"
+      },
+      "label": {
+        "regionSet": "区域集",
+        "geneSet": "基因集"
+      },
+      "status": {
+        "noMatch": "没有基因匹配筛选条件",
+        "filterApplied": "筛选已应用：{count} 个基因可供导出",
+        "filterAppliedWithAliases": "筛选已应用：{count} 个基因可供导出（已包含 gene/mRNA 对应 ID）",
+        "loadingIdMapping": "正在加载基因/mRNA 对应关系…",
+        "importing": "正在导入 {name}…",
+        "imported": "已从 {source} 导入 {count} 个 {type}",
+        "importFailed": "导入失败"
+      },
+      "message": {
+        "noGeneIds": "请输入要筛选的基因 ID。",
+        "noValidGenes": "未找到有效的基因 ID。",
+        "noMatches": "没有基因匹配筛选条件。",
+        "noData": "暂无筛选数据。请先应用筛选。",
+        "heatmapError": "生成热图时出错：{error}",
+        "exported": "筛选数据已成功导出到：\\n{path}",
+        "exportError": "导出错误：{error}",
+        "importFailed": "导入所选集合失败：\n{error}",
+        "unknownError": "未知错误"
+      },
+      "filter": {
+        "tsv": "制表符分隔值 (*.tsv)"
+      },
+      "dialogTitle": {
+        "noGeneIds": "未输入基因 ID",
+        "noValidGenes": "无有效基因",
+        "noResults": "无结果",
+        "noData": "无数据",
+        "heatmapError": "热图错误",
+        "exportComplete": "导出完成",
+        "exportError": "导出错误",
+        "importFailed": "导入基因集失败"
+      }
+    },
+    "filePreview": {
+      "title": "文件预览 - {name}",
+      "message": {
+        "loadingFile": "正在加载文件…",
+        "previewLimit": "<html><i>注意：预览仅限前 {count} 行或 1MB 数据。超过 {length} 个字符的行会被截断。</i></html>",
+        "lineTruncated": "... [行已截断 - 共 {count} 个字符]",
+        "loadError": "加载文件出错：{error}"
+      },
+      "button": {
+        "copyPath": "复制路径",
+        "openFolder": "打开文件夹"
+      },
+      "section": {
+        "fileInformation": "文件信息",
+        "contentPreview": "内容预览"
+      },
+      "label": {
+        "file": "文件：",
+        "size": "大小：",
+        "lines": "行数：",
+        "bytes": "{count} 字节",
+        "kilobytes": "{value} KB",
+        "megabytes": "{value} MB",
+        "fileSize": "{size}（{count} 字节）",
+        "lineCount": "{count} 行",
+        "lineLimitByCount": "（受行数限制：{count}）",
+        "lineLimitBySize": "（受数据大小限制：1MB）"
+      },
+      "copyPath": {
+        "message": "文件路径已复制到剪贴板：\n{path}",
+        "title": "已复制路径"
+      },
+      "copyPathError": {
+        "message": "复制路径到剪贴板失败：{error}",
+        "title": "剪贴板错误"
+      },
+      "openFolderError": {
+        "message": "打开文件夹失败：{error}",
+        "title": "打开文件夹失败"
+      }
+    },
+    "matrixBrowser": {
+      "title": "矩阵浏览器 - {name}",
+      "search": {
+        "tip": "输入基因 ID 进行搜索（支持部分匹配）"
+      },
+      "button": {
+        "exportVisible": "导出可见行",
+        "exportAll": "导出全部"
+      },
+      "label": {
+        "searchGene": "搜索基因：",
+        "matrixInfo": "<html><b>矩阵：</b> {name} &nbsp;&nbsp; <b>数据类型：</b> {type} &nbsp;&nbsp; <b>基因数：</b> {genes} &nbsp;&nbsp; <b>样本数：</b> {samples}</html>"
+      },
+      "status": {
+        "showingAll": "显示 {count} 个基因",
+        "showingFiltered": "显示 {visible}/{total} 个基因"
+      },
+      "filter": {
+        "tsv": "制表符分隔值 (*.tsv)"
+      },
+      "exportSuccess": {
+        "message": "数据已成功导出至：\n{path}",
+        "title": "导出完成"
+      },
+      "exportError": {
+        "message": "导出出错：{error}",
+        "title": "导出错误"
+      }
+    },
+    "vcfImport": {
+      "title": "导入 VCF 文件",
+      "message": {
+        "genomeRequired": "导入 VCF 文件前必须先选择基因组。",
+        "recognizedHint": "原始文件按原样保存；统计信息在导入过程中生成。",
+        "startingImport": "正在开始导入…",
+        "cancelledOrFailed": "导入已取消或失败。文件仍处于选中状态。",
+        "cancellingImport": "正在取消导入…"
+      },
+      "section": {
+        "vcfFile": "VCF 文件",
+        "selectedGenome": "已选基因组"
+      },
+      "placeholder": {
+        "dropFile": "将一个 .vcf 或 .vcf.gz 文件拖到此区域。\n\n先识别文件头，再将染色体名称与该基因组比对，然后保存文件及其统计信息。"
+      },
+      "label": {
+        "genomeName": "{name}（{version}）",
+        "storage": "保存至：Population / VCF（含统计信息）"
+      },
+      "genomeUnavailable": {
+        "message": "所选基因组已被移动或删除。请重新打开导入窗口。",
+        "title": "基因组不可用"
+      },
+      "importBusy": {
+        "message": "{reason}\n同一基因组的另一个导入任务必须先完成。",
+        "title": "导入正在进行"
+      },
+      "progress": {
+        "phase": "{phase}… {percent}%"
+      },
+      "importComplete": {
+        "title": "导入完成"
+      },
+      "importFailed": {
+        "message": "导入 VCF 文件失败：\n{error}",
+        "title": "导入失败"
+      },
+      "complete": {
+        "message": "VCF 文件导入成功。\n\n{path}\n\n样本数：{samples}\n变异记录数：{records}\nSNP：{snps} | Indel：{indels}{multiallelic}\n\n参考基因组检查：{status}（{matched}/{total} 条染色体匹配）{warnings}\n统计信息已保存在文件旁，并显示在“其他数据”卡片中。",
+        "multiallelic": " | 多等位基因：{count}",
+        "warningsHeader": "\n\n警告：\n",
+        "warningItem": "- {warning}\n"
+      }
+    },
+    "setNote": {
+      "header": {
+        "hint": "<html>每个条目对应一张卡片：填写备注并选择卡片颜色。<br>备注保存在集合文件旁。此处不检查 ID —— 集合本身在创建或保存时会校验。</html>"
+      },
+      "label": {
+        "entryCount": {
+          "one": "{count} 个条目",
+          "many": "{count} 个条目"
+        }
+      },
+      "button": {
+        "colour": "颜色"
+      },
+      "tip": {
+        "pickColour": "选择卡片颜色"
+      },
+      "menu": {
+        "defaultColour": "默认颜色",
+        "moreColours": "更多颜色…"
+      },
+      "dialogTitle": {
+        "colourChooser": "卡片颜色"
+      }
+    },
+    "createGeneSet": {
+      "title": "创建基因集",
+      "button": {
+        "create": "创建",
+        "note": "备注"
+      },
+      "tip": {
+        "regionSet": "提取完全包含在现有区域集中的基因",
+        "note": "为上方 ID 添加备注与卡片颜色"
+      },
+      "label": {
+        "name": "基因集名称",
+        "regionSet": "从区域集提取基因",
+        "geneIds": "基因 / mRNA / 转录本 ID"
+      },
+      "placeholder": {
+        "selectRegionSet": "选择区域集",
+        "noRegionSets": "无区域集"
+      },
+      "status": {
+        "extracting": "正在从 {name} 提取基因…",
+        "noContainedGenes": "未找到完全包含的基因。",
+        "extractionCancelled": "已取消提取。",
+        "extracted": "已提取 {count} 个完全包含在“{name}”中的基因。",
+        "extractionFailed": "提取失败。"
+      },
+      "message": {
+        "noContainedGenes": "所选区域集中没有完全包含的基因。",
+        "replaceGeneIds": "是否用完全包含在“{name}”中的 {count} 个基因替换当前基因 ID？",
+        "unknownError": "未知错误",
+        "extractionFailed": "从所选区域集提取基因失败：\n{error}",
+        "noIds": "请先输入至少一个 ID。",
+        "invalidName": "基因集名称包含无效的文件名字符。",
+        "initDirectoryFailed": "无法初始化 GeneSet 目录。",
+        "directoryUnavailable": "GeneSet 目录不可用。",
+        "createDirectoryFailed": "创建 GeneSet 目录失败：\n{path}",
+        "nameConflict": "基因集名称冲突。",
+        "created": "基因集创建成功：\n{file}",
+        "createFailed": "创建基因集失败：\n{error}"
+      },
+      "dialogTitle": {
+        "noGenesFound": "未找到基因",
+        "replaceGeneIds": "替换基因 ID",
+        "extractionFailed": "提取失败",
+        "noIds": "无 ID",
+        "invalidName": "基因集名称无效",
+        "directoryError": "目录错误",
+        "nameConflict": "基因集名称冲突",
+        "createComplete": "创建完成",
+        "createFailed": "创建失败"
+      },
+      "name": {
+        "defaultGeneSet": "基因集"
+      },
+      "notesTitle": "备注 - {name}"
+    },
+    "editGeneSet": {
+      "title": "编辑基因集",
+      "button": {
+        "note": "备注"
+      },
+      "tip": {
+        "note": "为每个 ID 编辑备注与卡片颜色"
+      },
+      "label": {
+        "name": "基因集名称",
+        "geneIds": "基因 / mRNA / 转录本 ID"
+      },
+      "message": {
+        "loadFailed": "加载基因集文件失败：\n{error}",
+        "noIds": "请先输入至少一个 ID。",
+        "invalidName": "基因集名称包含无效的文件名字符。",
+        "directoryUnavailable": "GeneSet 目录不可用。",
+        "nameConflict": "基因集名称冲突。",
+        "removeOriginalFailed": "无法删除原有的基因集文件。",
+        "updated": "基因集更新成功：\n{file}",
+        "updateFailed": "更新基因集失败：\n{error}"
+      },
+      "dialogTitle": {
+        "loadFailed": "加载失败",
+        "noIds": "无 ID",
+        "invalidName": "基因集名称无效",
+        "directoryError": "目录错误",
+        "nameConflict": "基因集名称冲突",
+        "saveComplete": "保存完成",
+        "saveFailed": "保存失败"
+      },
+      "name": {
+        "defaultGeneSet": "基因集"
+      },
+      "notesTitle": "备注 - {name}"
+    },
+    "createRegionSet": {
+      "title": "创建区域集",
+      "button": {
+        "create": "创建",
+        "note": "备注"
+      },
+      "tip": {
+        "note": "为上方区域添加备注与卡片颜色"
+      },
+      "label": {
+        "name": "区域集名称",
+        "regionSet": "区域集"
+      },
+      "message": {
+        "noRegions": "请先输入至少一个有效区域。",
+        "invalidName": "区域集名称包含无效的文件名字符。",
+        "initDirectoryFailed": "无法初始化 GeneSet 目录。",
+        "directoryUnavailable": "GeneSet 目录不可用。",
+        "createDirectoryFailed": "创建 GeneSet 目录失败：\n{path}",
+        "nameConflict": "区域集名称冲突。",
+        "statsMissing": "未找到所选物种的 stat.txt。",
+        "created": "区域集创建成功：\n{file}",
+        "createFailed": "创建区域集失败：\n{error}"
+      },
+      "dialogTitle": {
+        "noRegions": "无区域",
+        "invalidName": "区域集名称无效",
+        "invalidRegionSet": "无效区域集",
+        "directoryError": "目录错误",
+        "nameConflict": "区域集名称冲突",
+        "statsMissing": "缺少 stat.txt",
+        "validationFailed": "区域集校验失败",
+        "createComplete": "创建完成",
+        "createFailed": "创建失败"
+      },
+      "name": {
+        "defaultRegionSet": "区域集"
+      },
+      "notesTitle": "备注 - {name}"
+    },
+    "editRegionSet": {
+      "title": "编辑区域集",
+      "button": {
+        "note": "备注"
+      },
+      "tip": {
+        "note": "为每个区域编辑备注与卡片颜色"
+      },
+      "label": {
+        "name": "区域集名称",
+        "regionSet": "区域集"
+      },
+      "message": {
+        "loadFailed": "加载区域集文件失败：\n{error}",
+        "noRegions": "请先输入至少一个有效区域。",
+        "invalidName": "区域集名称包含无效的文件名字符。",
+        "directoryUnavailable": "GeneSet 目录不可用。",
+        "nameConflict": "区域集名称冲突。",
+        "statsMissing": "未找到所选物种的 stat.txt。",
+        "removeOriginalFailed": "无法删除原有的区域集文件。",
+        "updated": "区域集更新成功：\n{file}",
+        "updateFailed": "更新区域集失败：\n{error}"
+      },
+      "dialogTitle": {
+        "loadFailed": "加载失败",
+        "noRegions": "无区域",
+        "invalidName": "区域集名称无效",
+        "invalidRegionSet": "无效区域集",
+        "directoryError": "目录错误",
+        "nameConflict": "区域集名称冲突",
+        "statsMissing": "缺少 stat.txt",
+        "validationFailed": "区域集校验失败",
+        "saveComplete": "保存完成",
+        "saveFailed": "保存失败"
+      },
+      "name": {
+        "defaultRegionSet": "区域集"
+      },
+      "notesTitle": "备注 - {name}"
+    },
+    "speciesImport": {
+      "title": "导入新物种",
+      "section": {
+        "speciesInformation": "物种信息",
+        "fileSelection": "文件选择",
+        "importLog": "导入日志"
+      },
+      "label": {
+        "speciesName": "物种名称：",
+        "version": "版本：",
+        "notes": "备注：",
+        "genomeFile": "基因组文件：",
+        "annotationFile": "注释文件："
+      },
+      "button": {
+        "validate": "校验文件",
+        "import": "导入物种"
+      },
+      "dialogTitle": {
+        "selectGenomeFile": "选择基因组文件",
+        "selectAnnotationFile": "选择注释文件",
+        "inputRequired": "需要输入",
+        "validationRequired": "需要校验",
+        "importComplete": "导入完成"
+      },
+      "filter": {
+        "fasta": "FASTA 文件",
+        "annotation": "注释文件",
+        "suffix": "（*.{extensions}）"
+      },
+      "status": {
+        "ready": "可以导入物种",
+        "validating": "正在校验文件...",
+        "importing": "正在导入物种...",
+        "filesValidated": "文件校验成功",
+        "validationFailed": "文件校验失败",
+        "validationError": "校验出错：{error}",
+        "importCompleted": "导入成功完成",
+        "importFailed": "导入失败",
+        "importError": "导入出错：{error}",
+        "dropError": "处理文件拖放时出错：{error}",
+        "warningGenomeType": "警告：基因组应为 FASTA 文件，实际为：{file}",
+        "warningAnnotationType": "警告：注释应为 GFF3/GTF 文件，实际为：{file}",
+        "fileDropped": "已拖入文件：{file}",
+        "fileDroppedCheck": "已拖入文件：{file}（请检查文件类型）"
+      },
+      "message": {
+        "speciesNameBeforeValidation": "校验前请先输入物种名称。",
+        "speciesNameRequired": "请输入物种名称。",
+        "validationRequired": "请先校验文件；若修改了物种名称、版本、基因组或注释，请重新校验。",
+        "importSuccess": "物种导入成功！",
+        "stageAnnotationFailed": "无法暂存注释文件用于校验",
+        "dataRootNotConfigured": "未配置数据根目录",
+        "speciesExists": "物种已存在：{name}.{version}",
+        "createAnnotationDirFailed": "无法创建 Annotation 目录：{path}",
+        "directoryNull": "目录对象为空",
+        "createDirectoryFailed": "无法创建目录：{path}",
+        "deleteFailed": "无法删除：{path}",
+        "targetFileNull": "目标文件为空",
+        "createParentDirFailed": "无法创建父目录：{path}"
+      },
+      "log": {
+        "startingValidation": "开始校验文件...",
+        "bothFilesRequired": "错误：请同时选择基因组文件和注释文件",
+        "speciesExists": "错误：物种已存在：{name}.{version}",
+        "validatingGenome": "正在校验基因组文件格式...",
+        "genomeValidationFailed": "错误：基因组文件校验失败 - {error}",
+        "genomeValid": "✓ 基因组文件格式有效：{format}",
+        "genomeValidOk": "OK 基因组文件格式有效：{format}",
+        "validatingAnnotation": "正在校验注释文件格式...",
+        "annotationValidationFailed": "错误：注释文件校验失败 - {error}",
+        "annotationValid": "✓ 注释文件格式有效：{format}",
+        "annotationValidOk": "OK 注释文件格式有效：{format}",
+        "annotationValidDetected": "✓ 注释文件格式有效：{format}（由 TBtools 检测）",
+        "annotationValidDetectedOk": "OK 注释文件格式有效：{format}（由 TBtools 检测）",
+        "runningCompatibilityCheck": "正在运行 TBtools 基因组-注释兼容性检查...",
+        "tbToolsFailed": "错误：TBtools 校验失败 - {error}",
+        "gxfDetails": "详情：{count} 个 GXF 染色体 ID 在基因组中未找到",
+        "missingIds": "缺失 ID：{ids}",
+        "tbToolsPassed": "✓ TBtools 校验通过 - 文件相互兼容",
+        "tbToolsPassedOk": "OK TBtools 校验通过 - 文件相互兼容",
+        "statistics": "统计：{common} 个共有染色体 ID，{genomeOnly} 个仅基因组 ID",
+        "commonIds": "共有染色体 ID（前 {count} 个）：{ids}",
+        "moreIds": "... 以及另外 {count} 个",
+        "unannotatedCount": "信息：{count} 条基因组序列没有注释",
+        "unannotatedSequences": "无注释序列：{ids}",
+        "validationCompleted": "校验成功完成",
+        "preparingAnnotation": "正在目标 Annotation 目录中准备注释文件...",
+        "runningGxfFixStaged": "正在对暂存注释文件运行 TBtools GXF Fix...",
+        "okMessage": "OK {message}",
+        "fixedAnnotationEmpty": "错误：修复后的注释结果为空",
+        "validatingFixedAnnotation": "正在校验修复后的注释文件格式...",
+        "creatingDirectories": "正在创建物种目录结构...",
+        "createSpeciesFailed": "错误：无法在管理器中创建物种",
+        "importStarting": "开始导入物种：{name} v{version}",
+        "copyingGenome": "正在复制基因组文件...",
+        "copyGenomeFailed": "错误：复制基因组文件失败",
+        "copyingAnnotation": "正在复制注释文件...",
+        "copyAnnotationFailed": "错误：复制注释文件失败",
+        "runningGxfFixCopied": "正在对已复制的注释文件运行 TBtools GXF Fix...",
+        "gxfFixFailed": "错误：修复注释文件失败 - {error}",
+        "gxfFixCompleted": "OK TBtools GXF Fix 完成",
+        "creatingFastaIndex": "正在创建 FASTA 索引...",
+        "fastaIndexFailed": "警告：创建 FASTA 索引失败",
+        "fastaIndexCreated": "✓ FASTA 索引已创建",
+        "fastaIndexCreatedOk": "OK FASTA 索引已创建",
+        "extractingSequences": "正在提取转录本、CDS 和蛋白质序列...",
+        "extractSequencesFailed": "警告：部分序列文件提取失败",
+        "sequenceFilesGenerated": "✓ 缓存序列文件已生成",
+        "sequenceFilesGeneratedOk": "OK 缓存序列文件已生成",
+        "generatingGeneSet": "正在生成随机基因集...",
+        "geneSetCreated": "随机基因集已创建：{file}（{count} 个代表性转录本）",
+        "geneSetFailed": "警告：创建随机基因集失败 - {error}",
+        "calculatingStatistics": "正在计算基因组统计...",
+        "statisticsSaved": "✓ 统计已计算并保存",
+        "statisticsSavedOk": "OK 统计已计算并保存",
+        "savingMetadata": "正在保存物种元数据...",
+        "metadataSaved": "✓ 物种元数据已保存",
+        "metadataSavedOk": "OK 物种元数据已保存",
+        "metadataSaveFailed": "警告：保存物种元数据失败",
+        "importCompleted": "物种导入成功完成！",
+        "cleaningAnnotationDir": "正在清理 Annotation 目录...",
+        "writingAnnotation": "正在写入已校验的注释文件...",
+        "error": "错误：{error}"
+      }
+    },
+    "annotationImport": {
+      "title": "导入功能注释 - {name}",
+      "header": {
+        "instructions": "<html><b>功能注释导入</b><br>导入 GO、KEGG 及其他功能注释文件，用于富集分析。</html>",
+        "formatInfo": "文件格式要求：\n• 至少 2 列：Gene_ID 和 Annotation_ID\n• GO：Gene_ID, GO_ID [, Term, Evidence, Category]\n• KEGG：Gene_ID, KEGG_ID [, Pathway_Name]\n• 支持 TAB、CSV 或其他分隔格式\n• 可将文件直接拖放到文本框"
+      },
+      "section": {
+        "annotationFiles": "注释文件",
+        "filePreview": "文件预览"
+      },
+      "label": {
+        "annotationType": "注释类型：",
+        "annotationFile": "注释文件：",
+        "fileFormat": "文件格式：",
+        "backendFile": "后端文件：",
+        "oboResource": "GO OBO 资源：",
+        "keggBackend": "KEGG 后端：",
+        "typeGo": "GO（基因本体）",
+        "typeKegg": "KEGG（通路）",
+        "typeInterpro": "InterPro（结构域）",
+        "typePfam": "Pfam（蛋白家族）",
+        "typeCustom": "自定义注释"
+      },
+      "button": {
+        "choose": "选择...",
+        "downloadLatest": "下载最新",
+        "downloadSelected": "下载所选",
+        "update": "更新",
+        "import": "导入注释"
+      },
+      "filter": {
+        "goFiles": "GO 注释文件",
+        "keggFiles": "KEGG 注释文件",
+        "annotationFiles": "注释文件",
+        "oboFiles": "GO OBO 文件",
+        "keggRefFiles": "KEGG 参考文件"
+      },
+      "status": {
+        "resolvingObo": "正在解析 go-basic.obo 状态",
+        "selectKeggMode": "请选择 KEGG 后端模式",
+        "formatValidated": "将校验文件格式",
+        "selectFiles": "选择要导入的注释文件",
+        "selectTypeFile": "选择 {type} 注释文件",
+        "downloadingObo": "正在通过 TBtools 提供器下载最新 go-basic.obo...",
+        "noObo": "未找到 go-basic.obo。请选择本地文件或下载最新 OBO。",
+        "downloadingKegg": "正在通过 TBtools 提供器下载 KEGG 后端...",
+        "noPresetKegg": "没有可用的预设 KEGG 后端。请下载所选后端。",
+        "noCustomKegg": "未选择自定义 KEGG 后端。",
+        "noFileSelected": "未选择文件",
+        "fileNotFound": "文件未找到",
+        "oboRequired": "需要 GO OBO 资源",
+        "keggRequired": "需要 KEGG 后端",
+        "readError": "读取错误",
+        "validFormat": "✓ {type} 格式有效",
+        "readyGo": "准备使用 {source} 导入 {count} 条 GO 注释",
+        "readyKegg": "准备使用 {source} 导入 {count} 条 KEGG 注释",
+        "readyGeneric": "准备导入 {count} 条 {type} 注释",
+        "droppedOboUnreadable": "拖入的 OBO 文件无法读取",
+        "droppedKeggUnreadable": "拖入的 KEGG 后端文件无法读取",
+        "fileDropped": "已拖入文件：{file}",
+        "invalidFileType": "{type} 字段的文件类型无效"
+      },
+      "preview": {
+        "noFile": "选择注释文件以查看预览",
+        "fileNotFound": "文件未找到：{path}",
+        "invalidFormat": "文件格式无效：\n{error}\n\n前几行：\n{preview}",
+        "format": "格式：{value}",
+        "columns": "列数：{count}",
+        "sampleRows": "样本数据行：{count}",
+        "readError": "读取文件出错：{error}"
+      },
+      "format": {
+        "tabDelimited": "制表符分隔",
+        "csv": "CSV",
+        "otherDelimited": "其他分隔符"
+      },
+      "message": {
+        "invalidObo": "所选文件不是可读取的 go-basic.obo 文件。",
+        "invalidKeggBackend": "所选文件不是可读取的 KEGG 后端/参考文件。",
+        "oboRequired": "GO 导入需要可用的 go-basic.obo 资源。\n请选择本地文件或下载最新 OBO。",
+        "keggPresetRequired": "需要 KEGG 预设后端。\n请下载所选后端，或切换到自定义后端。",
+        "keggCustomRequired": "需要 KEGG 自定义后端文件。\n请选择可读取的 KEGG 后端文件。",
+        "keggBackendRequired": "KEGG 导入需要可用的后端。\n请下载所选预设后端，或选择自定义后端文件。",
+        "noFileSelected": "请先选择注释文件。",
+        "annotationFileNotFound": "注释文件未找到：{path}",
+        "importSuccess": "成功导入 {count} 条 {type} 注释！",
+        "importFailed": "导入注释失败。请检查文件格式后重试。",
+        "importError": "导入出错：{error}",
+        "invalidFormat": "文件格式无效：{error}",
+        "noDataRows": "未找到数据行",
+        "minColumns": "至少需要 2 列（Gene_ID、Annotation_ID）"
+      },
+      "dialogTitle": {
+        "invalidObo": "无效的 GO OBO 文件",
+        "invalidKeggBackend": "无效的 KEGG 后端文件",
+        "noFileSelected": "未选择文件",
+        "fileNotFound": "文件未找到",
+        "oboRequired": "需要 GO OBO 资源",
+        "keggBackendRequired": "需要 KEGG 后端",
+        "importComplete": "导入完成",
+        "importFailed": "导入失败",
+        "importError": "导入错误"
+      },
+      "log": {
+        "settingUp": "正在准备注释数据...",
+        "loadingAnnotations": "正在从文件加载注释...",
+        "processingMapping": "正在处理转录本到基因的映射...",
+        "convertingIds": "正在将转录本 ID 转换为基因 ID...",
+        "enhancingGo": "正在用 OBO 术语信息完善 GO 注释...",
+        "cachingObo": "正在为该物种缓存 GO OBO 文件...",
+        "enhancingKegg": "正在用背景信息完善 KEGG 注释...",
+        "cachingKegg": "正在为该物种缓存 KEGG 后端...",
+        "savingAnnotations": "正在保存注释数据..."
+      }
+    },
+    "autoAnnotation": {
+      "title": "自动功能注释 - {name}",
+      "header": {
+        "intro": "自动注释将使用代表性蛋白质，并整合 GO/KEGG/PFAM/描述信息。\n"
+      },
+      "section": {
+        "configuration": "自动注释配置",
+        "runStatus": "运行状态"
+      },
+      "label": {
+        "inputProteins": "输入蛋白质：",
+        "taxScope": "分类范围：",
+        "cpu": "CPU：",
+        "evalue": "E-value：",
+        "outputPrefix": "输出前缀：",
+        "keggMode": "KEGG 模式：",
+        "backendType": "后端类型：",
+        "customBackend": "自定义后端："
+      },
+      "button": {
+        "run": "运行自动注释"
+      },
+      "filter": {
+        "keggBackendFiles": "KEGG 后端文件"
+      },
+      "log": {
+        "starting": "正在启动自动注释...",
+        "completed": "自动注释已完成。\n",
+        "rawOutputs": "原始输出：{path}",
+        "failed": "失败：{error}"
+      },
+      "message": {
+        "evalueRequired": "E-value 为必填项。",
+        "outputPrefixRequired": "输出前缀为必填项。",
+        "customBackendRequired": "自定义模式下需要 KEGG 自定义后端文件。",
+        "customBackendMissing": "KEGG 自定义后端文件不存在。"
+      },
+      "dialogTitle": {
+        "invalidConfiguration": "配置无效",
+        "complete": "自动注释完成",
+        "failed": "自动注释失败"
+      }
+    },
+    "annotationType": {
+      "title": "选择注释类型 - {name}",
+      "header": {
+        "instructions": "<html><b>功能注释类型选择</b><br>选择特定注释类型进行查看和管理，或一起查看全部类型。</html>"
+      },
+      "section": {
+        "availableTypes": "可用注释类型",
+        "summary": "摘要信息"
+      },
+      "button": {
+        "viewAll": "查看全部类型（混合）",
+        "type": "<html><b>{name}</b>（{count} 条注释）<br><i>{description}</i></html>"
+      },
+      "tip": {
+        "viewAll": "打开注释管理并同时显示全部类型"
+      },
+      "message": {
+        "noAnnotations": "<html><i>尚未导入功能注释。<br>使用“导入注释”添加数据。</i></html>"
+      }
+    },
+    "annotationData": {
+      "windowTitle": "注释数据管理 - {name}",
+      "windowTitleFiltered": "注释数据管理 - {name} [仅 {type}]",
+      "instructions": {
+        "allTypes": "<html><b>功能注释数据管理</b><br>查看、筛选并管理 {name} 的已导入功能注释<br><i>提示：粘贴基因 ID（每行一个）或加载基因集，然后点击“显示”</i></html>",
+        "singleType": "<html><b>{description} 注释管理</b><br>查看并管理 {name} 的 {type} 注释<br><i>提示：粘贴基因 ID 或加载基因集，然后点击“显示”</i></html>"
+      },
+      "section": {
+        "filters": "筛选",
+        "annotations": "注释",
+        "details": "注释详情"
+      },
+      "label": {
+        "annotationType": "注释类型：",
+        "allTypes": "全部类型",
+        "mixed": "混合",
+        "geneSet": "基因集："
+      },
+      "placeholder": {
+        "geneSet": "选择基因集",
+        "noGeneSets": "无可用基因集"
+      },
+      "check": {
+        "partialMatch": "部分匹配"
+      },
+      "button": {
+        "show": "显示",
+        "clearAllFilters": "清除全部筛选",
+        "clearGeneFilters": "清除基因筛选",
+        "editSelected": "编辑所选",
+        "deleteSelected": "删除所选",
+        "deleteAllType": "删除该类型全部",
+        "export": "导出注释",
+        "statistics": "显示统计",
+        "importMore": "继续导入"
+      },
+      "tip": {
+        "typeFilter": "按注释类型筛选；“全部类型”显示所有已导入的类型",
+        "geneIdInput": "每行一个基因 ID（也支持逗号分隔）。点击“显示”应用。",
+        "partialMatch": "按子串而非完全一致的 ID 匹配基因（作用于基因 ID 列表）",
+        "show": "应用注释类型与基因 ID 列表筛选",
+        "showFiltered": "将基因 ID 列表筛选应用于 {type} 注释",
+        "clearAllFilters": "清除类型、基因 ID 列表与部分匹配筛选",
+        "clearGeneFilters": "清除基因 ID 列表与部分匹配（仍仅查看 {type} 注释）",
+        "geneSet": "加载基因集：其中的转录本 ID 会转换为基因 ID",
+        "editSelected": "编辑所选注释（请先选择一行）",
+        "deleteSelected": "删除所选注释（请先选择一行）",
+        "deleteAllType": "删除所选类型的全部注释"
+      },
+      "status": {
+        "rowSelected": "已选择行 - 编辑/删除按钮现已可用",
+        "selectRow": "选择一行以启用编辑/删除操作",
+        "allFiltersCleared": "已清除全部筛选",
+        "filtersClearedSingleType": "已清除基因 ID 筛选（仍仅显示 {type}）",
+        "loadingGeneSet": "正在加载基因集：{name} ...",
+        "noGeneIdsMapped": "未能从基因集映射到基因 ID：{name}",
+        "geneSetLoadFailed": "加载基因集失败：{name}",
+        "geneSetLoaded": "已从基因集“{name}”加载 {count} 个基因 ID。点击“显示”应用。",
+        "geneSetLoadedSkipped": "已从基因集“{name}”加载 {count} 个基因 ID（{skipped} 个 ID 未映射）。点击“显示”应用。",
+        "viewMixed": "视图：{view} | 行数：{rows} | 注释总数：{total}",
+        "viewType": "类型：{type} | 行数：{rows} | 列数：{columns} | 质量：{quality}%",
+        "page": " | 第 {page}/{pages} 页",
+        "rowsColumns": "行数：{rows} | 列数：{columns}",
+        "total": "合计：{genes} 个基因的 {total} 条注释",
+        "noData": "未加载数据",
+        "geneFilterPartial": "基因 ID：{count} 个（部分匹配）",
+        "geneFilterExact": "基因 ID：{count} 个（完全匹配）",
+        "copiedCell": "已将单元格值复制到剪贴板",
+        "noRowsSelected": "未选择任何行",
+        "copiedRows": "已将 {count} 行复制到剪贴板",
+        "removeDuplicatesUnavailable": "去重功能需要针对元数据驱动模型重新实现",
+        "deletedAll": "已删除 {count} 条 {type} 注释"
+      },
+      "details": {
+        "noSelection": "选择一条注释以查看详情",
+        "basic": "所选基因：{gene}\n行：{row}\n\n注意：详细注释视图将在后续版本中增强。",
+        "geneIdLine": "基因 ID：{gene}",
+        "typeLine": "类型：{type}",
+        "annotationIdLine": "注释 ID：{id}",
+        "termLine": "词条：{term}",
+        "descriptionLine": "描述：{description}",
+        "evidenceLine": "证据：{evidence}",
+        "columnsHeader": "\n列：\n",
+        "columnLine": "{header}：{value}",
+        "row": "\n行：{row}",
+        "deletedAll": "已成功删除全部 {type} 注释"
+      },
+      "stats": {
+        "heading": "注释统计",
+        "totalGenes": "已注释基因总数：{count}",
+        "typeLine": "{type}：{count} 条注释",
+        "importTime": "\n导入时间：{time}",
+        "unknown": "未知"
+      },
+      "menu": {
+        "copyCell": "复制单元格值",
+        "copyRows": "复制所选行",
+        "column": "列：{name}",
+        "sortAscending": "升序排序",
+        "sortDescending": "降序排序",
+        "removeDuplicates": "列内去重",
+        "selectAll": "选择全部行",
+        "clearSelection": "清除选择"
+      },
+      "dialogTitle": {
+        "noGeneFound": "未找到基因",
+        "geneSetLoadError": "基因集加载错误",
+        "editNotAvailable": "编辑不可用",
+        "deleteNotAvailable": "删除不可用",
+        "exportComplete": "导出完成",
+        "exportError": "导出错误",
+        "statistics": "注释统计",
+        "noTypeSelected": "未选择类型",
+        "nothingToDelete": "无可删除内容",
+        "confirmDeleteAll": "确认删除全部 {type} 注释",
+        "deletionComplete": "删除完成",
+        "deleteError": "删除错误",
+        "featureNotAvailable": "功能不可用"
+      },
+      "message": {
+        "noGeneFound": "基因集“{name}”中的 ID 均无法解析为基因 ID。\n请确认该基因集属于当前物种。",
+        "geneSetLoadFailed": "加载基因集失败：\n{error}",
+        "editNotAvailable": "新的元数据驱动注释系统尚未实现编辑功能。\n该功能将在后续版本中增强。",
+        "deleteNotAvailable": "新的元数据驱动系统尚未实现单条注释删除。\n请暂时使用“删除该类型全部”，或等待后续版本增强该功能。",
+        "exportComplete": "注释已成功导出至：\n{path}",
+        "exportFailed": "导出失败：{error}",
+        "noTypeSelected": "请选择一个具体的注释类型（不能是“全部类型”）后再删除。",
+        "nothingToDelete": "未找到 {type} 类型的注释。",
+        "confirmDeleteAll": "确定要删除类型“{type}”的全部注释吗？\n\n这将永久删除 {count} 条注释，且无法撤销。\n\n类型：{description}\n数量：{count} 条注释\n同时会保存一个空的 {type}.tsv，以免旧注释再次出现。",
+        "deletedAll": "已成功删除 {count} 条 {type} 注释。",
+        "deleteFailed": "从数据模型删除注释失败。",
+        "deleteError": "删除注释时出错：{error}",
+        "featureNotAvailable": "新的元数据驱动系统尚未实现去重功能。\n该功能将在后续版本中增强。"
+      }
+    },
+    "speciesIdentification": {
+      "title": "基于序列 ID 的物种鉴定",
+      "placeholder": {
+        "sequenceIds": "# 输入序列 ID（每行一个）\n# 示例 ID：\n# AT1G01010.1\n# LOC_Os01g01010.1\n# GRMZM2G000001_T01\n\n",
+        "sequenceIdsCleared": "# 输入序列 ID（每行一个）\n\n"
+      },
+      "button": {
+        "loadFile": "从文件加载",
+        "sampleData": "示例数据",
+        "startSearch": "开始搜索",
+        "viewDetails": "查看详情",
+        "exportResults": "导出结果"
+      },
+      "check": {
+        "fuzzyMatch": "包含模糊匹配",
+        "patternMatch": "模式识别",
+        "allVersions": "搜索所有版本",
+        "caseSensitive": "区分大小写"
+      },
+      "progress": {
+        "ready": "准备搜索",
+        "searching": "正在跨物种搜索…",
+        "completed": "搜索完成",
+        "failed": "搜索失败"
+      },
+      "label": {
+        "instructions": "输入序列 ID 并点击“开始搜索”",
+        "dragDrop": "  |  可将文件拖放到此处",
+        "minConfidence": "最低置信度 %："
+      },
+      "section": {
+        "input": "序列 ID 输入",
+        "options": "搜索选项",
+        "results": "结果（按置信度排序）"
+      },
+      "status": {
+        "loadedFrom": "已从以下文件加载序列 ID：{file}",
+        "inputCleared": "输入已清空 - 可输入新的序列 ID",
+        "sampleInserted": "已插入当前数据库的示例数据 - 可以开始分析",
+        "processing": "正在处理 {count} 个序列 ID…",
+        "initializingEngine": "正在初始化物种鉴定引擎…",
+        "searchingAllSpecies": "正在所有已加载物种中搜索…",
+        "noMatches": "未找到与所提供序列 ID 匹配的物种",
+        "foundMatches": "找到 {count} 个匹配物种",
+        "error": "错误：{error}",
+        "exportedTo": "结果已导出至：{file}"
+      },
+      "sample": {
+        "header": "# 来自当前数据库的示例序列 ID\n# 根据可用物种自动生成\n\n",
+        "speciesLine": "# {name} v{version}\n",
+        "fallback": "# 备用示例数据\n",
+        "errorFallback": "# 生成示例数据出错 - 使用默认数据\n"
+      },
+      "message": {
+        "inputRequired": "请输入要搜索的序列 ID。",
+        "noValidIds": "输入中未找到有效的序列 ID。",
+        "fileLoadError": "加载文件出错：{error}",
+        "searchError": "搜索过程中出错：{error}",
+        "selectionRequired": "请从结果表中选择一个物种。",
+        "noResultsToExport": "没有可导出的结果。请先执行搜索。",
+        "exported": "结果导出成功！",
+        "exportError": "导出结果出错：{error}"
+      },
+      "dialogTitle": {
+        "selectSequenceFile": "选择序列 ID 文件",
+        "fileLoadError": "文件加载错误",
+        "inputRequired": "需要输入",
+        "inputError": "输入错误",
+        "searchError": "搜索错误",
+        "selectionRequired": "需要选择",
+        "exportResults": "导出搜索结果",
+        "exportComplete": "导出完成",
+        "exportError": "导出错误"
+      }
+    },
+    "speciesMatch": {
+      "title": "物种匹配详情",
+      "button": {
+        "exportMatched": "导出匹配项",
+        "exportUnmatched": "导出未匹配项"
+      },
+      "section": {
+        "speciesInfo": "物种信息",
+        "matchedIds": "匹配的 ID（{count}）",
+        "unmatchedIds": "未匹配的 ID（{count}）"
+      },
+      "label": {
+        "species": "物种：",
+        "version": "版本：",
+        "overallConfidence": "总体置信度：",
+        "confidenceValue": "{percentage}（匹配 {matched} 条序列）"
+      },
+      "message": {
+        "noMatchedToExport": "没有可导出的匹配序列。",
+        "noUnmatchedToExport": "没有可导出的未匹配序列。",
+        "matchedExported": "匹配序列导出成功！",
+        "unmatchedExported": "未匹配序列导出成功！",
+        "matchedExportError": "导出匹配序列出错：{error}",
+        "unmatchedExportError": "导出未匹配序列出错：{error}"
+      },
+      "dialogTitle": {
+        "exportMatched": "导出匹配序列",
+        "exportUnmatched": "导出未匹配序列",
+        "exportComplete": "导出完成",
+        "exportError": "导出错误"
+      }
+    },
+    "sequenceLookup": {
+      "title": "序列查询 - {name}",
+      "option": {
+        "loadGeneSet": "加载基因集",
+        "noGeneSets": "加载基因集（无基因集）"
+      },
+      "tip": {
+        "geneSet": "选择要将其 ID 载入输入框的基因集"
+      },
+      "tab": {
+        "transcript": "转录本序列",
+        "cds": "CDS 序列",
+        "protein": "蛋白序列"
+      },
+      "button": {
+        "export": "导出结果"
+      },
+      "section": {
+        "species": "当前物种",
+        "lookup": "序列 ID 查询"
+      },
+      "label": {
+        "id": "ID：",
+        "cacheAvailable": " [缓存可用]"
+      },
+      "status": {
+        "example": {
+          "gene": "输入序列 ID（例如，基因：{gene}，转录本：{transcript}）",
+          "transcript": "输入序列 ID（例如，{transcript}）",
+          "plain": "输入序列 ID 以查询序列",
+          "fallback": "输入基因 ID 或转录本 ID 以查询序列"
+        },
+        "searching": "正在查询：{id}...",
+        "noId": "请输入要查询的 ID",
+        "generatingCache": "正在生成序列缓存文件，请稍候...",
+        "searchingMany": "正在查询 {count} 个 ID...",
+        "searchFailed": "查询失败：{error}",
+        "noResults": "没有查询结果",
+        "found": "在 {found}/{total} 个 ID 中找到序列",
+        "notFoundSuffix": "（未找到：{ids}）",
+        "foundOne": "已找到序列：{id}",
+        "notFoundOne": "未找到序列：{id}",
+        "similarSuffix": "（相似：{ids}）",
+        "exported": "序列已导出到：{name}",
+        "loadedGeneSet": "已从基因集 {name} 载入 {count} 个 ID"
+      },
+      "progress": {
+        "extractingTranscripts": "正在提取转录本序列...",
+        "extractingCds": "正在提取 CDS 序列...",
+        "extractingProteins": "正在提取蛋白序列...",
+        "processing": "处理完成，正在查询..."
+      },
+      "export": {
+        "title": "导出序列"
+      },
+      "message": {
+        "exportFailed": "导出序列失败：{error}",
+        "emptyGeneSet": "所选基因集不含任何 ID。",
+        "loadGeneSetFailed": "加载基因集失败：\n{error}"
+      },
+      "exportError": {
+        "title": "导出错误"
+      },
+      "emptyGeneSet": {
+        "title": "空基因集"
+      },
+      "loadError": {
+        "title": "基因集加载错误"
+      }
+    },
+    "sequenceExtraction": {
+      "title": "提取序列 - {name}",
+      "option": {
+        "loadGeneSet": "加载基因集",
+        "noGeneSets": "加载基因集（无基因集）"
+      },
+      "tip": {
+        "geneSet": "从当前物种的基因集中载入 ID",
+        "promoterLength": "上游区域长度（碱基对）"
+      },
+      "check": {
+        "allGenes": "全部基因",
+        "extractTranscripts": "提取转录本",
+        "extractCds": "提取 CDS 序列",
+        "extractProteins": "提取蛋白序列",
+        "extractPromoters": "提取“启动子”序列",
+        "representativeOnly": "仅代表性转录本"
+      },
+      "radio": {
+        "longestTranscript": "最长转录本",
+        "longestCds": "最长 CDS",
+        "highestExpression": "最高表达（如有）",
+        "firstAnnotation": "注释中的第一个"
+      },
+      "button": {
+        "extract": "提取序列",
+        "generateGff": "生成代表性 GFF3",
+        "openOutputDir": "打开输出目录"
+      },
+      "section": {
+        "sequenceTypes": "要提取的序列类型",
+        "representative": "代表性转录本选择",
+        "geneSelection": "基因选择",
+        "output": "输出选项",
+        "log": "提取日志"
+      },
+      "label": {
+        "upstream": "上游：",
+        "bp": "bp",
+        "sequenceIdLookup": "序列 ID 查询：",
+        "outputDirectory": "输出目录："
+      },
+      "desc": {
+        "representative": "代表性选择仅在基因存在多个转录本时生效。该选项按所选标准为每个基因选择一个转录本，从而减少冗余。"
+      },
+      "status": {
+        "ready": "已就绪，可提取序列",
+        "starting": "正在开始序列提取...",
+        "completed": "提取成功完成",
+        "completedWithErrors": "提取完成但存在错误",
+        "failed": "提取失败：{error}",
+        "gffStarting": "正在生成代表性转录本 GFF3...",
+        "gffCompleted": "GFF3 生成成功完成",
+        "gffFailed": "GFF3 生成失败",
+        "gffError": "GFF3 生成错误：{error}"
+      },
+      "log": {
+        "preparingAnnotation": "正在为 {count} 个选定基因准备注释...",
+        "extractingTranscripts": "正在提取转录本序列...",
+        "usingRepresentativeCriteria": "使用代表性选择标准：{criteria}",
+        "extractedTranscripts": "✓ 已提取转录本序列到 {file}",
+        "transcriptFailed": "✗ 转录本提取失败：{error}",
+        "extractingCds": "正在提取 CDS 序列...",
+        "extractedCds": "✓ 已提取 CDS 序列到 {file}",
+        "cdsFailed": "✗ CDS 提取失败",
+        "extractingProteins": "正在提取蛋白序列...",
+        "extractedProteins": "✓ 已提取蛋白序列到 {file}",
+        "proteinFailed": "✗ 蛋白提取失败",
+        "extractingPromoters": "正在提取启动子序列...",
+        "promoterLength": "启动子上游长度：{length} bp",
+        "extractedPromoters": "✓ 已提取启动子序列到 {file}（{count} 条序列）",
+        "promoterFailed": "✗ 启动子提取失败：{error}",
+        "invalidPromoterLength": "✗ 启动子长度无效：{error}",
+        "promoterError": "✗ 启动子提取错误：{error}",
+        "extractionSuccess": "序列提取成功完成！",
+        "extractionErrors": "序列提取完成，但存在错误。",
+        "error": "错误：{error}",
+        "startingGff": "正在开始生成代表性转录本 GFF3...",
+        "usingCriteria": "使用选择标准：{criteria}",
+        "writingGff": "正在写入代表性转录本 GFF3 到：{file}",
+        "gffSuccess": "✓ 代表性转录本 GFF3 生成成功！",
+        "outputFile": "输出文件：{path}",
+        "gffFailed": "错误：生成代表性转录本 GFF3 失败"
+      },
+      "message": {
+        "emptyGeneSet": "所选基因集不含任何 ID。",
+        "loadGeneSetFailed": "加载基因集失败：\n{error}",
+        "noGeneIds": "请至少输入一个基因或转录本 ID，或加载一个基因集。",
+        "noGenesFound": "在当前注释中未找到有效的基因 ID。",
+        "resolveFailed": "解析基因 ID 失败：\n{error}",
+        "missingIds": "以下 ID 在当前注释中未找到：\n\n{ids}",
+        "noOutputDir": "请先指定输出目录。",
+        "specifyOutputDir": "请指定输出目录。",
+        "outputDirNotExist": "输出目录不存在。要创建它吗？",
+        "createDirFailed": "创建输出目录失败。",
+        "desktopUnsupported": "当前系统不支持桌面操作。",
+        "openDirFailed": "打开输出目录失败：{error}",
+        "missingFiles": {
+          "header": "缺少必需的文件：\n",
+          "genome": "- 基因组文件（FASTA）\n",
+          "annotation": "- 注释文件（GFF3/GTF）\n",
+          "footer": "\n请在提取前确保两个文件均可用。"
+        },
+        "selectSequenceType": "请至少选择一种要提取的序列类型。",
+        "filesNotFound": "找不到基因组或注释文件。",
+        "extractionComplete": "序列提取成功完成！\n文件已保存到：{path}",
+        "generationComplete": "代表性转录本 GFF3 生成成功！\n文件已保存到：{path}",
+        "promoterLengthPositive": "启动子长度必须为正数",
+        "promoterLengthTooLarge": "启动子长度过大（最大 10000 bp）"
+      },
+      "emptyGeneSet": {
+        "title": "空基因集"
+      },
+      "loadError": {
+        "title": "基因集加载错误"
+      },
+      "noGeneIds": {
+        "title": "无基因 ID"
+      },
+      "noGenesFound": {
+        "title": "未找到基因"
+      },
+      "resolveError": {
+        "title": "基因 ID 解析错误"
+      },
+      "missingIds": {
+        "title": "未找到基因 ID"
+      },
+      "chooser": {
+        "selectOutputDir": "选择输出目录"
+      },
+      "noOutputDir": {
+        "title": "无输出目录"
+      },
+      "createDir": {
+        "title": "创建目录"
+      },
+      "createDirFailed": {
+        "title": "目录创建失败"
+      },
+      "cannotOpenDir": {
+        "title": "无法打开目录"
+      },
+      "missingFiles": {
+        "title": "缺少文件"
+      },
+      "noSelection": {
+        "title": "未选择"
+      },
+      "filesNotFound": {
+        "title": "未找到文件"
+      },
+      "extractionComplete": {
+        "title": "提取完成"
+      },
+      "generationComplete": {
+        "title": "生成完成"
+      }
+    },
+    "regionExtractor": {
+      "title": "染色体区域序列提取",
+      "option": {
+        "loadRegionSet": "加载区域集",
+        "noRegionSets": "加载区域集（无区域集）"
+      },
+      "button": {
+        "loadRegionFile": "加载区域文件",
+        "extract": "提取序列",
+        "sampleData": "示例数据",
+        "formatText": "格式化文本"
+      },
+      "tip": {
+        "regionSet": "选择要将其内容载入输入框的区域集",
+        "sampleData": "插入示例染色体区域数据",
+        "formatText": "清理并格式化粘贴的文本以获得更好的对齐"
+      },
+      "check": {
+        "includeGeneName": "包含自定义基因名（4 列格式）",
+        "reverseComplement": "负链自动反向互补"
+      },
+      "section": {
+        "species": "物种信息",
+        "regionInput": "染色体区域输入",
+        "options": "提取选项",
+        "output": "输出",
+        "outputFile": "输出文件"
+      },
+      "label": {
+        "species": "物种：{species} {version}",
+        "genome": "  |  基因组：{file}",
+        "dropHint": "  |  可将区域文件拖放到此处"
+      },
+      "placeholder": {
+        "regions": "# 输入染色体区域（每行一个）\n# 格式 1（3 列）：ChrID        StartPos    EndPos\n# 示例：Chr_1        100000      102000\n# \n# 格式 2（4 列）：GeneID       ChrID       StartPos    EndPos\n# 示例：FinalGeneID  Chr_1        100000      120000\n# \n# 以 # 开头的行会被忽略\n# 在下方粘贴数据（使用空格或制表符分隔）：\n\n",
+        "regionsMarker": "# 输入染色体区域"
+      },
+      "sample": {
+        "data": "# 示例染色体区域 - 可复制后按需修改\n#\n# 格式 1（3 列）：ChrID        StartPos    EndPos\ncontig01        12051346    12074215\nChr_1           100000      102000\nscaffold_40     613021      617108\n#\n# 格式 2（4 列）：GeneID       ChrID       StartPos    EndPos\nGene001         contig01    12051346    12074215\nTestGene1       Chr_1       100000      120000\nFinalGeneID     scaffold_40 613021      617108\n\n"
+      },
+      "filter": {
+        "textFiles": "文本文件 (*.txt, *.tsv, *.csv)",
+        "fastaFiles": "FASTA 文件 (*.fasta, *.fa, *.fas)"
+      },
+      "chooser": {
+        "regionList": "选择区域列表文件",
+        "outputFasta": "选择输出 FASTA 文件"
+      },
+      "progress": {
+        "extracting": "正在提取序列...",
+        "completed": "提取完成",
+        "error": "发生错误",
+        "buildingTbToolsTitle": "正在准备 TBtools 兼容基因组",
+        "buildingTbTools": "主基因组的索引无法直接使用，正在生成 TBtools 兼容副本。大基因组可能需要几分钟。"
+      },
+      "status": {
+        "ready": "已就绪，可提取染色体区域序列",
+        "loadedRegionFile": "已加载区域文件：{name}",
+        "loadedRegionSet": "已加载区域集：{name}",
+        "processing": "正在处理染色体区域...",
+        "extractedToOutput": "序列已成功提取到输出",
+        "extractedToPath": "序列已成功提取到：{path}",
+        "error": "错误：{error}",
+        "formatted": "文本格式已清理 - 各列已按固定间距对齐",
+        "sampleInserted": "示例数据已插入 - 请按需修改染色体 ID 和位置"
+      },
+      "message": {
+        "loadFileError": "加载文件出错：{error}",
+        "emptyRegionSet": "所选区域集不含任何内容。",
+        "loadRegionSetFailed": "加载区域集失败：\n{error}",
+        "noRegions": "请输入要提取的染色体区域。",
+        "noGenomeFile": "未找到该物种的基因组文件。",
+        "noSequences": "无法从提供的区域提取任何序列。请检查染色体 ID 和坐标是否与基因组匹配。",
+        "extracted": "染色体区域序列提取成功！",
+        "extractionError": "提取过程中出错：{error}"
+      },
+      "loadError": {
+        "title": "文件加载错误"
+      },
+      "emptyRegionSet": {
+        "title": "空区域集"
+      },
+      "regionSetLoadError": {
+        "title": "区域集加载错误"
+      },
+      "inputError": {
+        "title": "输入错误"
+      },
+      "genomeError": {
+        "title": "基因组错误"
+      },
+      "extractionComplete": {
+        "title": "提取完成"
+      },
+      "extractionError": {
+        "title": "提取错误"
+      },
+      "log": {
+        "initializing": "正在初始化序列提取器...",
+        "usingPrimaryGenome": "使用标准化基因组及其 FASTA 索引。",
+        "usingTbToolsFallback": "使用 TBtools 兼容的缓存基因组副本。",
+        "buildingTbToolsFallback": "主基因组索引不可用，正在生成 TBtools 兼容副本...",
+        "loadingIndex": "正在加载基因组索引...",
+        "extractingCount": "正在提取 {count} 个染色体区域...",
+        "processingRegion": "正在处理区域 {processed}/{total}：{line}",
+        "completed": "提取完成 - 已处理 {processed} 个区域，提取 {count} 条序列"
+      }
+    },
+    "pfamScan": {
+      "title": "查找 Pfam 家族",
+      "messageBox": {
+        "title": "Pfam 库"
+      },
+      "button": {
+        "download": "下载库",
+        "downloadAgain": "重新下载",
+        "choose": "使用其他文件...",
+        "scan": "扫描库",
+        "use": "使用该家族"
+      },
+      "tip": {
+        "download": "一次性下载整个 Pfam 谱库（{size}）。所有家族共用此库。",
+        "scan": "使用当前种子序列在库中搜索每个家族。"
+      },
+      "section": {
+        "library": "Pfam 库",
+        "candidates": "候选家族"
+      },
+      "hint": {
+        "useFamily": "双击一行，或选中一行后点击“使用该家族”。"
+      },
+      "tab": {
+        "candidates": "候选",
+        "log": "日志"
+      },
+      "status": {
+        "ready": "就绪。",
+        "working": "正在处理...",
+        "libraryFound": "已找到库。",
+        "libraryFoundWithMeta": "已找到库（{meta}）。",
+        "notDownloaded": "尚未下载：{path}",
+        "libraryReady": "库已就绪。",
+        "downloadCancelled": "下载已取消。",
+        "downloadFailed": "下载失败。",
+        "noFamily": "没有家族通过 E <= 0.01。",
+        "candidateFamilies": "{count} 个候选家族。",
+        "cancelled": "已取消。",
+        "scanFailed": "扫描失败。"
+      },
+      "log": {
+        "using": "正在使用 {path}",
+        "libraryReady": "库已就绪：{path}",
+        "error": "错误：{error}"
+      },
+      "progress": {
+        "mb": "{downloaded} MB",
+        "downloadedOfTotal": "{downloaded} / {total} MB",
+        "starting": "正在开始下载...",
+        "scanning": "正在扫描..."
+      },
+      "chooser": {
+        "chooseHmm": "选择 Pfam-A.hmm"
+      },
+      "filter": {
+        "hmmerLibrary": "HMMER 库 (*.hmm)"
+      },
+      "message": {
+        "notALibrary": "该文件看起来不是 Pfam 谱库：\n{path}",
+        "confirmDownload": "现在下载 Pfam 谱库吗？\n\n来源：{url}\n大小：{size}（压缩），解压后约 1.7 GB。\n它将一次性存储在 {dir} 下，所有家族共用。",
+        "nothingToScan": "没有可用于扫描的种子序列。请先在主窗口提供种子序列。",
+        "unknownError": "未知错误。",
+        "downloadFailed": "无法下载 Pfam 库",
+        "scanFailed": "无法扫描 Pfam 库"
+      },
+      "notALibrary": {
+        "title": "非库文件"
+      },
+      "confirmDownload": {
+        "title": "下载 Pfam 库"
+      },
+      "nothingToScan": {
+        "title": "无可扫描内容"
+      }
+    },
+    "blastPanel": {
+      "title": {
+        "targetSpecies": "目标物种选择",
+        "parameters": "BLAST 参数",
+        "query": "查询序列",
+        "status": "状态信息"
+      },
+      "label": {
+        "databaseType": "数据库类型：",
+        "speciesList": "物种列表",
+        "blastType": "BLAST 类型：",
+        "output": "输出：",
+        "evalue": "E 值：",
+        "threads": "线程数：",
+        "maxTargets": "最大目标数：",
+        "shortQueryMode": "短查询序列模式",
+        "outputFormat": "输出格式："
+      },
+      "query": {
+        "placeholder": ">Query_Sequence\n请在此输入 FASTA 格式序列"
+      },
+      "button": {
+        "execute": "BLAST"
+      },
+      "status": {
+        "running": "运行中...",
+        "failed": "失败",
+        "completed": "已完成"
+      },
+      "dialogTitle": {
+        "initFailed": "BLAST 初始化失败",
+        "inputError": "输入错误",
+        "executionFailed": "BLAST 执行失败"
+      },
+      "message": {
+        "selectTargetSpecies": "请选择目标物种",
+        "inputQuery": "请输入查询序列",
+        "startingQuery": "开始 BLAST 查询：{species}（{type}）",
+        "command": "命令：{command}",
+        "usingDatabase": "使用数据库：{path}",
+        "databasePathWarning": "警告：无法确定数据库路径：{error}",
+        "executionFailed": "BLAST 执行失败：{error}",
+        "executionCompleted": "BLAST 执行完成，找到 {count} 个命中",
+        "queryId": "查询 ID：{id}"
+      },
+      "tip": {
+        "blastn": "BLASTN - 核苷酸查询序列比对核苷酸数据库",
+        "blastp": "BLASTP - 蛋白质查询序列比对蛋白质数据库",
+        "blastx": "BLASTX - 核苷酸查询序列翻译后比对蛋白质数据库",
+        "tblastn": "TBLASTN - 蛋白质查询序列比对翻译后的核苷酸数据库",
+        "tblastx": "TBLASTX - 翻译后的核苷酸查询序列比对翻译后的核苷酸数据库",
+        "default": "BLAST 搜索类型"
+      }
+    },
+    "blastDialog": {
+      "title": "BLAST 分析 - {name}",
+      "dialogTitle": {
+        "initError": "BLAST 初始化错误"
+      },
+      "message": {
+        "initFailed": "BLAST 初始化失败：{error}",
+        "initFailedDetails": "BLAST 初始化失败：\n{error}\n\n请检查：\n1. BLAST+ 文件是否可用\n2. SimpleGenomeHub\\bin\\tools 是否包含 BLAST 可执行文件，或 PATH 中包含它们\n3. 是否有足够的磁盘空间创建数据库"
+      },
+      "section": {
+        "unavailable": "BLAST 功能不可用"
+      },
+      "button": {
+        "help": "帮助"
+      },
+      "help": {
+        "text": "BLAST 分析帮助\n\n功能：\n- 支持多种 BLAST 类型（BLASTN、BLASTP、BLASTX、TBLASTN、TBLASTX）\n- 自动检测查询序列类型\n- 按需创建目标数据库\n- 支持批量查询\n\n使用步骤：\n1. 在左侧选择目标物种和序列类型\n2. 在查询区域输入 FASTA 格式序列\n3. 调整 BLAST 参数（可选）\n4. 点击“Execute BLAST”开始分析\n5. 在右侧面板查看结果\n\n注意：\n- 首次使用数据库时会自动创建（可能需要一些时间）\n- 确保查询序列为有效的 FASTA 格式\n- 较长的序列查询可能需要更长的处理时间",
+        "title": "BLAST 分析帮助"
+      }
+    },
+    "blastLaunch": {
+      "dialogTitle": {
+        "runBlastFailed": "运行 BLAST 失败",
+        "missingSequences": "BLAST 查询已生成，但缺少部分序列"
+      },
+      "message": {
+        "geneSetResolveFailed": "无法将所选基因集解析为物种。",
+        "geneSetFileMissing": "所选基因集文件已不存在。",
+        "geneSetOnlyForGeneIds": "只有包含基因 ID 的基因集文件才能生成 BLAST 查询。",
+        "geneSetNoGeneIds": "所选基因集文件不包含任何基因 ID。",
+        "noSequencesForGeneSet": "未在所选基因集中找到{type}序列。",
+        "prepareQueryFailed": "准备 BLAST 查询失败：\n{error}",
+        "partialSuccessGeneIds": "已将 {found}/{total} 个基因 ID 载入 BLAST 查询。\n\n有 {missing} 个基因 ID 缺少{type}序列。",
+        "regionResolveFailed": "无法将所选区域集解析为物种。",
+        "regionFileMissing": "所选区域集文件已不存在。",
+        "notRegionSet": "所选文件不是区域集。",
+        "noValidRegions": "所选区域集不包含任何有效区域。",
+        "extractRegionFailed": "提取区域序列失败：{region}",
+        "coordinateOutOfRange": "区域坐标超出支持范围：{value}",
+        "genomeFileMissing": "物种 {species} 缺少基因组 FASTA 文件。",
+        "noGeneFound": "未找到基因",
+        "noSequencesForOverlap": "未找到与所选区域集重叠基因的{type}序列。",
+        "prepareRegionQueryFailed": "从区域集准备 BLAST 查询失败：\n{error}",
+        "prepareRegionSequenceQueryFailed": "准备区域序列 BLAST 查询失败：\n{error}",
+        "partialSuccessOverlap": "已将 {found}/{total} 个重叠基因载入 BLAST 查询。\n\n有 {missing} 个基因缺少{type}序列。"
+      },
+      "label": {
+        "firstMissingIds": "首批缺失 ID："
+      },
+      "progress": {
+        "preparingQuery": "正在准备{type} BLAST 查询",
+        "preparingRegionSequence": "正在准备区域序列 BLAST 查询",
+        "readingGeneSet": "<html>正在读取基因集 <b>{name}</b><br>正在为 BLAST 解析{type}序列...</html>",
+        "readingRegionSetOverlap": "正在读取区域集并解析重叠基因...",
+        "readingRegionSetSequence": "正在读取区域集并提取基因组序列..."
+      },
+      "sequenceType": {
+        "protein": "蛋白质",
+        "cds": "CDS",
+        "transcript": "转录本"
+      }
+    },
+    "blastResults": {
+      "title": "BLAST 结果",
+      "border": {
+        "hitList": "命中列表",
+        "hitDetails": "命中详情"
+      },
+      "label": {
+        "noHitsLoaded": "尚未加载命中",
+        "batchSize": "每批数量：",
+        "emptyState": "正在等待 BLAST 结果...",
+        "testDataLoaded": "已加载测试数据 - 5 个命中",
+        "showingRange": "显示第 1-{count} 个命中，共 {total} 个",
+        "summary": "BLAST 类型：{type} | 命中数：{hits} | 耗时：{duration}ms",
+        "executionFailed": "BLAST 执行失败：{error}"
+      },
+      "button": {
+        "buildTree": "用前 N 个命中构建树",
+        "loadMore": "加载更多",
+        "showAll": "显示全部"
+      },
+      "tip": {
+        "buildTree": "用查询序列和前 N 个命中序列构建系统发育树（仅支持 BLASTP）"
+      },
+      "placeholder": {
+        "selectHit": "选择一个命中以查看详细信息..."
+      },
+      "menu": {
+        "copySelected": "复制选中内容",
+        "removeDuplicates": "列内去重",
+        "sortAscending": "升序排序",
+        "sortDescending": "降序排序"
+      },
+      "details": {
+        "hitMrnaId": "命中 mRNA ID：{id}",
+        "hitGeneId": "命中基因 ID：{id}",
+        "description": "描述：{description}",
+        "length": "长度：{length} aa/bp",
+        "bitScore": "Bit Score：{score}",
+        "evalue": "E-value：{evalue}",
+        "identity": "一致性：{identity}/{length}（{percent}）",
+        "positives": "相似性：{positives}/{length}（{percent}）",
+        "queryRange": "查询序列范围：{start}-{end}",
+        "subjectRange": "目标序列范围：{start}-{end}",
+        "alignmentHeader": "比对结果：",
+        "alignmentQuery": "查询序列：{sequence}",
+        "alignmentMiddle": "          {alignment}",
+        "alignmentSubject": "目标序列：{sequence}",
+        "alignmentNote": "注意：详细比对信息需要解析 XML 文件。"
+      },
+      "message": {
+        "largeResultSet": "检测到大型 BLAST 结果（{count} 个命中）。\n表格正采用增量加载，以控制内存占用和界面延迟。",
+        "showAllConfirm": "显示全部 {count} 个命中可能降低界面响应速度。\n是否继续？",
+        "duplicateNotApplicable": "行号列不适用去重操作。",
+        "removedDuplicates": "已移除 {count} 条重复记录。",
+        "noAlignment": "没有可用的详细比对信息。",
+        "noResultsForTree": "没有可用于构建树的 BLAST 结果。",
+        "treeBlastpOnly": "只有蛋白质 BLAST（BLASTP）支持构建系统发育树。",
+        "noHitsForQuery": "所选查询序列没有可用命中。",
+        "enterTopHits": "输入要纳入树的前 N 个命中数\n（查询序列 ID：{queryId}，总命中数：{total}，唯一命中数：{unique}）：",
+        "invalidTopHits": "请输入 1 到 {max} 之间的有效数字",
+        "invalidNumber": "请输入有效的数字。",
+        "treeBuildFailed": "构建系统发育树失败。",
+        "treeBuildError": "构建树时出错：{error}",
+        "displayTreeError": "显示树时出错：{error}",
+        "exportedHits": "已导出 {count} 个命中到：\n{path}",
+        "exportFailed": "导出 BLAST 结果失败：\n{error}",
+        "exportNotImplemented": "导出功能尚未实现"
+      },
+      "dialogTitle": {
+        "largeResultSet": "结果集过大",
+        "showAll": "显示全部命中",
+        "removeDuplicates": "去除重复项",
+        "noResults": "无结果",
+        "invalidBlastType": "无效的 BLAST 类型",
+        "buildTree": "构建系统发育树",
+        "invalidInput": "输入无效",
+        "treeFailed": "建树失败",
+        "treeError": "建树错误",
+        "displayError": "显示错误",
+        "export": "导出 BLAST 结果",
+        "exportComplete": "导出完成",
+        "exportFailed": "导出失败",
+        "info": "提示"
+      }
+    },
+    "goEnrichment": {
+      "title": "GO 富集分析 - {name}",
+      "header": {
+        "title": "GO 富集分析"
+      },
+      "label": {
+        "species": "物种：{name}（{version}）",
+        "geneCount": "基因数：{count}",
+        "pValueCutoff": "P 值阈值：",
+        "minGenes": "最少基因数：",
+        "goCategory": "GO 类别：",
+        "minGoLevel": "最低 GO 层级：",
+        "importGeneSet": "导入基因集",
+        "importGeneSetNoSets": "导入基因集（无可用基因集）",
+        "regionSet": "区域集",
+        "geneSet": "基因集"
+      },
+      "button": {
+        "loadGeneList": "加载基因列表",
+        "run": "运行 GO 富集",
+        "exportResults": "导出结果",
+        "visualization": "可视化"
+      },
+      "tip": {
+        "importGeneSet": "导入基因集，或从区域集解析基因",
+        "goLevel": "最低 GO 层级阈值"
+      },
+      "section": {
+        "geneListInput": "基因列表输入",
+        "analysisParameters": "分析参数",
+        "results": "GO 富集结果"
+      },
+      "dialogTitle": {
+        "loadingDatabase": "正在加载 GO 数据库",
+        "fileError": "文件错误",
+        "importFailed": "导入基因集失败",
+        "noResults": "无结果",
+        "visualizationError": "可视化错误"
+      },
+      "status": {
+        "databaseReady": "GO 数据库初始化成功",
+        "databaseFailedLimited": "警告：GO 数据库初始化失败，部分功能可能受限",
+        "databaseFailed": "警告：GO 数据库初始化失败",
+        "ready": "已就绪，可进行 GO 富集分析",
+        "copied": "已复制 {rows} 行、{columns} 列到剪贴板",
+        "needThreeGenes": "至少需要 3 个基因才能进行 GO 富集分析",
+        "loadedGenes": "已从 {file} 加载 {count} 个基因",
+        "geneListCleared": "基因列表已清空",
+        "importing": "正在导入 {name}...",
+        "importedSet": "已从{type}导入 {count} 个基因 ID",
+        "importFailed": "导入失败",
+        "analysisCompleted": "分析完成",
+        "analyzing": "正在分析 {count} 个基因...",
+        "foundSignificant": "找到 {significant} 个显著 GO 术语（共 {total} 个）",
+        "exported": "结果已导出至 {file}",
+        "resultsCleared": "结果已清除",
+        "error": "错误：{error}",
+        "visualizationCreated": "可视化创建成功",
+        "visualizationFailed": "可视化创建失败"
+      },
+      "message": {
+        "loadGeneListFailed": "加载基因列表失败：{error}",
+        "importFailed": "导入所选集合失败：\n{error}",
+        "unknownError": "未知错误",
+        "needThreeGenes": "请输入至少 3 个基因以进行 GO 富集分析。",
+        "noGoAnnotations": "没有可用的 GO 注释。请先导入 GO 注释数据。",
+        "analysisFailed": "GO 富集分析失败：{error}",
+        "noResultsToExport": "没有可导出的结果。",
+        "exportFailed": "导出结果失败：{error}",
+        "noVisualizationResults": "没有可用于可视化的富集结果",
+        "visualizationFailed": "创建可视化时出错：{error}",
+        "tempFileFailed": "为可视化创建临时文件时出错：{error}"
+      },
+      "progress": {
+        "initializing": "正在初始化 GO 富集数据库...",
+        "loadingAnnotations": "正在加载 GO 注释数据",
+        "readingObo": "正在读取 GO OBO 文件...",
+        "processingAnnotations": "正在处理 GO 注释...",
+        "engine": "正在初始化富集引擎...",
+        "running": "正在运行 GO 富集分析..."
+      },
+      "filter": {
+        "textFiles": "文本文件 (*.txt, *.tsv)",
+        "tsvFiles": "TSV 文件 (*.tsv)"
+      },
+      "warning": {
+        "noAnnotations": "<html><b>⚠ 警告：</b>未找到该物种的 GO 注释。<br>请导入 GO 注释数据以进行富集分析。</html>"
+      },
+      "category": {
+        "all": "全部",
+        "bp": "BP（生物过程）",
+        "mf": "MF（分子功能）",
+        "cc": "CC（细胞组分）"
+      },
+      "visualization": {
+        "title": "可视化参数",
+        "label": {
+          "pValueColumn": "P 值列：",
+          "xAxis": "X 轴标签：",
+          "yAxis": "Y 轴标签：",
+          "maxTerms": "最多显示术语数：",
+          "valueFormat": "数值格式：",
+          "graphMode": "图形模式："
+        },
+        "button": {
+          "create": "创建可视化"
+        },
+        "section": {
+          "parameterDescription": "参数说明"
+        },
+        "info": "• P 值列：选择原始 P 值或经 FDR 校正的校正 P 值\n• 图形模式：Normal（文字在右）、TextOnLeft（文字在左）、BarOnLeft（条形在左）\n• 数值格式：坐标轴标签的数字格式（如 0.00、0.000、00.0）",
+        "xLabel": {
+          "adjusted": "-log10(校正 P 值)",
+          "raw": "-log10(P 值)"
+        },
+        "yLabel": {
+          "default": "GO 术语"
+        }
+      }
+    },
+    "keggEnrichment": {
+      "title": "KEGG 富集分析 - {name}",
+      "header": {
+        "title": "KEGG 富集分析"
+      },
+      "label": {
+        "species": "物种：{name}（{version}）",
+        "geneCount": "基因数：{count}",
+        "keggCategory": "KEGG 分类：",
+        "maxPValue": "最大 P 值：",
+        "minGeneCount": "最少基因数：",
+        "importGeneSet": "导入基因集",
+        "importGeneSetNoSets": "导入基因集（无可用基因集）",
+        "regionSet": "区域集",
+        "geneSet": "基因集"
+      },
+      "button": {
+        "loadGeneList": "加载基因列表",
+        "run": "运行 KEGG 富集",
+        "exportResults": "导出结果",
+        "visualization": "可视化"
+      },
+      "tip": {
+        "geneListInput": "输入基因 ID，每行一个或用逗号/空格分隔。可将文件拖放到此处。",
+        "loadGeneList": "从文件加载基因列表",
+        "importGeneSet": "导入基因集，或从区域集解析基因",
+        "keggCategory": "选择用于分析的 KEGG 分类层级",
+        "maxPValue": "用于过滤的最大 P 值（默认 0.05）",
+        "minGeneCount": "一个术语中所需的最少基因数",
+        "run": "使用 TBtools 引擎启动 KEGG 富集分析",
+        "exportResults": "将富集结果导出为 TSV 文件",
+        "visualization": "创建富集条形图可视化"
+      },
+      "section": {
+        "geneListInput": "基因列表输入",
+        "analysisParameters": "分析参数",
+        "results": "KEGG 富集结果"
+      },
+      "category": {
+        "all": "全部",
+        "pathway": "通路",
+        "module": "模块",
+        "mainClass": "主类",
+        "subClass": "子类"
+      },
+      "menu": {
+        "copySelectedCells": "复制所选单元格",
+        "removeDuplicatesInColumn": "去除该列重复项",
+        "sortAscending": "升序排序（A-Z、0-9）",
+        "sortDescending": "降序排序（Z-A、9-0）",
+        "showOnlySelectedRows": "仅显示所选行",
+        "clearFilter": "清除筛选（显示全部）"
+      },
+      "status": {
+        "ready": "已就绪，可进行 KEGG 富集分析",
+        "annotationMissing": "警告：未找到 KEGG 注释文件。请先导入 KEGG 注释。",
+        "engineReady": "TBtools KEGG 富集引擎初始化成功",
+        "prepareFilesFailed": "错误：准备 KEGG 富集文件失败",
+        "engineInitFailed": "错误：初始化 KEGG 富集引擎失败",
+        "error": "错误：{error}",
+        "noSignificant": "当前参数下未找到显著富集",
+        "analysisComplete": "分析完成：找到 {count} 个显著术语",
+        "showingFiltered": "正在显示 {count} 条筛选结果",
+        "filterCleared": "筛选已清除，正在显示全部当前结果",
+        "resultsCleared": "结果已清除",
+        "selectionPrefix": "已选：",
+        "selection": "已选：{rows} 行 × {columns} 列",
+        "loadedGenes": "已从 {file} 加载 {count} 个基因",
+        "loadGeneListFailed": "加载基因列表失败",
+        "geneListCleared": "基因列表已清空",
+        "importing": "正在导入 {name}...",
+        "importedSet": "已从{type}导入 {count} 个基因 ID",
+        "importFailed": "导入失败",
+        "generatingVisualization": "正在生成 KEGG 富集可视化...",
+        "visualizationCreated": "KEGG 富集可视化创建成功",
+        "visualizationError": "创建可视化时出错：{error}"
+      },
+      "progress": {
+        "initializing": "正在初始化 KEGG 富集分析..."
+      },
+      "dialogTitle": {
+        "inputRequired": "需要输入",
+        "invalidInput": "输入无效",
+        "analysisError": "分析错误",
+        "removeDuplicates": "去重",
+        "exportComplete": "导出完成",
+        "exportError": "导出错误",
+        "visualizationError": "可视化错误",
+        "loadError": "加载错误",
+        "importFailed": "导入基因集失败"
+      },
+      "message": {
+        "inputRequired": "请输入用于分析的基因 ID 列表。",
+        "noValidGeneIds": "输入中未找到有效的基因 ID。",
+        "analysisFailed": "分析失败：{error}",
+        "removedDuplicates": "已移除 {count} 条重复记录。",
+        "noResultsToExport": "没有可导出的结果。",
+        "exported": "结果已成功导出至：{path}",
+        "exportFailed": "导出结果时出错：{error}",
+        "noVisualizationResults": "没有可用于可视化的富集结果。",
+        "visualizationFailed": "创建可视化失败：{error}",
+        "loadGeneListFailed": "加载基因列表时出错：{error}",
+        "unknownError": "未知错误",
+        "importFailed": "导入所选集合失败：\n{error}",
+        "engineNotInitialized": "TBtools KEGG 富集引擎未初始化。请检查 KEGG 注释文件和初始化设置。"
+      },
+      "filter": {
+        "textFiles": "文本文件 (*.txt, *.tsv)"
+      },
+      "visualization": {
+        "title": "KEGG 可视化配置",
+        "label": {
+          "pValueColumn": "P 值列：",
+          "xAxis": "X 轴标签：",
+          "yAxis": "Y 轴标签：",
+          "maxTerms": "最多术语数：",
+          "valueFormat": "数值格式：",
+          "graphMode": "图形模式："
+        },
+        "button": {
+          "create": "创建可视化"
+        },
+        "pValueColumn": {
+          "raw": "P 值",
+          "adjusted": "校正 P 值"
+        },
+        "xLabel": {
+          "raw": "-log10(P 值)",
+          "adjusted": "-log10(校正 P 值)"
+        },
+        "yLabel": {
+          "default": "KEGG 通路"
+        }
+      }
+    },
+    "familyIdentify": {
+      "windowTitle": "鉴定家族成员",
+      "tip": {
+        "fastaInput": "以 FASTA 格式粘贴蛋白质序列（每条记录以 '>' 开头）。",
+        "geneIdInput": "每行一个基因或转录本标识符。",
+        "geneSetCombo": "为所选基因组导入的基因集。",
+        "loadGeneSet": "将所选基因集的标识符复制到列表中。",
+        "enableHmm": "用 HMM 模型运行第二次搜索。默认关闭，此时只运行 BLASTP。",
+        "pfamAccession": "Pfam 登录号，例如 PF04755。",
+        "findFamily": "不知道登录号？用这些种子序列扫描 Pfam 库，并从排序列表中挑选家族。",
+        "fetch": "立即下载该模型以核对登录号并显示家族名称。开始运行需要时会自动执行此操作。",
+        "domainCoverage": "结构域必须覆盖家族模型的比例；0 表示不启用该过滤。",
+        "completeDomain": "丢弃只与模型部分区段匹配的片段，这通常是家族数量比文献报道偏大的常见原因。",
+        "blastCoverage": "种子蛋白必须比对上的百分比；0 表示不启用该过滤。",
+        "start": "运行两种搜索，合并结果并显示成员。",
+        "cancel": "停止正在运行的搜索。",
+        "geneSetName": "保存所选成员时使用的名称。",
+        "saveGeneSet": "把勾选的成员写入该基因组的基因集。",
+        "cpuThreads": "传给 hmmsearch（--cpu）和 BLASTP（-num_threads）的线程数；其他部分不使用这些线程。",
+        "startDisabled": "请提供种子序列，或启用带家族模型的 HMM 搜索。",
+        "openInBrowser": "在基因组浏览器中打开该命中",
+        "notLocatable": "该命中既没有坐标也没有标识符，无法定位"
+      },
+      "status": {
+        "noSequences": "尚未粘贴序列。",
+        "noIdentifiers": "尚未输入标识符。",
+        "noModel": "尚无模型。",
+        "noHmmFile": "未选择 HMM 文件。",
+        "ready": "就绪。",
+        "sequencesPasted": "✓ 已粘贴 {count} 条序列",
+        "noFastaRecord": "未找到 FASTA 记录：每条记录必须以 '>' 开头。",
+        "identifiersEntered": "已输入 {count} 个标识符（{genome}）",
+        "hmmOff": "HMM 搜索已关闭。",
+        "noModelOnlyBlast": "无模型：仅运行 BLASTP。",
+        "notFetched": "尚未获取：{accession}",
+        "hmmFileSelected": "✓ {file}",
+        "pfamDescription": "✓ {description}",
+        "fetchFailed": "获取失败。",
+        "noHmmFileOnlyBlast": "未选择 HMM 文件：仅运行 BLASTP。",
+        "finished": "完成，用时 {seconds} 秒，已选择 {count} 个成员。",
+        "cancelled": "已取消。",
+        "cancelling": "正在取消…",
+        "geneSetSaved": "基因集已保存：{file}",
+        "running": "运行中…",
+        "failed": "失败。"
+      },
+      "button": {
+        "load": "加载",
+        "fetch": "获取",
+        "findFamily": "查找家族…",
+        "saveGeneSet": "保存为基因集"
+      },
+      "check": {
+        "enableHmm": "启用",
+        "completeDomain": "仅完整结构域"
+      },
+      "section": {
+        "blastAdvanced": "BLASTP 高级选项",
+        "hmmAdvanced": "HMMER 高级选项",
+        "runOptions": "运行选项",
+        "seed": "1. 种子序列（BLASTP 查询）",
+        "model": "2. 家族模型（HMMER 查询）",
+        "result": "结果"
+      },
+      "radio": {
+        "modelCutoff": "模型阈值（--cut_tc）",
+        "evalue": "E 值"
+      },
+      "combo": {
+        "merge": {
+          "union": "并集",
+          "intersection": "交集"
+        }
+      },
+      "label": {
+        "genomeLine": "基因组：{name}",
+        "genome": "基因组",
+        "geneSet": "基因集",
+        "identity": "一致性 ≥",
+        "coverage": "覆盖度 ≥",
+        "evalueThreshold": "E 值 ≤",
+        "maxTargets": "最大目标数",
+        "domainCoverage": "结构域覆盖度 ≥",
+        "cpuThreads": "CPU 线程数",
+        "tools": "(hmmsearch / BLASTP)",
+        "proteinSet": "蛋白质集",
+        "combineSearches": "合并两种搜索结果",
+        "geneSetName": "基因集名称",
+        "selectedGenome": "所选基因组",
+        "summary": "候选：{total}    已选：{selected}"
+      },
+      "tab": {
+        "fasta": "FASTA 文本",
+        "geneIds": "基因 ID",
+        "pfam": "Pfam",
+        "local": "本地",
+        "members": "成员",
+        "log": "日志"
+      },
+      "hint": {
+        "modelOff": "未启用：仅运行 BLASTP。",
+        "pfamEmpty": "留空则仅运行 BLASTP。"
+      },
+      "chooser": {
+        "chooseHmm": "选择 HMM 模型文件"
+      },
+      "filter": {
+        "hmmerProfile": "HMMER 模型 (*.hmm, *.hmm.gz)"
+      },
+      "message": {
+        "nothingToShow": "该命中既没有坐标也没有标识符，因此无法在基因组浏览器中显示。",
+        "genomeFastaMissing": "{name} 的基因组 FASTA 缺失，无法打开其基因组浏览器。",
+        "noSeedSequences": "请先提供种子序列：库扫描需要可匹配的序列。",
+        "nothingToScan": "无法从当前输入准备种子肽序列。",
+        "downloadLibrary": "HMM 搜索需要用 Pfam 库来确定这些序列属于哪个家族。\n\n库文件：{library}\n大小：{size}（压缩，解压后约 1.7 GB），下载一次后重复使用。\n\n现在下载吗？\n选择“No”仅运行 BLASTP。",
+        "directoryMissing": "该基因组没有可用的 GenomeAnalysis 目录。",
+        "emptySelection": "未选择任何成员，没有可保存的内容。请至少勾选一行。",
+        "nameRequired": "请为基因集输入名称。",
+        "noGeneSetDir": "该基因组没有 GeneSet 目录。",
+        "replaceGeneSet": "名为“{name}”的基因集已存在。\n是否替换？",
+        "geneSetSaved": "已保存为：\n{path}\n\n它现在列在基因组树的 GeneSet 下，其他模块均可使用。",
+        "unknownError": "未知错误。",
+        "failure": "{title}：\n{message}"
+      },
+      "title": {
+        "nothingToShow": "无可显示内容",
+        "genomeBrowser": "基因组浏览器",
+        "browserWindow": "{name} {version} - 基因组浏览器",
+        "noSeedSequences": "没有种子序列",
+        "nothingToScan": "无可扫描内容",
+        "downloadLibrary": "下载 Pfam 库？",
+        "directoryMissing": "目录缺失",
+        "emptySelection": "未选择成员",
+        "nameRequired": "需要名称",
+        "cannotSave": "无法保存",
+        "replaceGeneSet": "替换基因集",
+        "geneSetSaved": "基因集已保存",
+        "error": "基因家族鉴定"
+      },
+      "error": {
+        "identificationFailed": "鉴定失败",
+        "readGeneSet": "无法读取基因集",
+        "prepareScan": "无法准备库扫描",
+        "fetchModel": "无法获取家族模型",
+        "saveGeneSet": "无法保存基因集"
+      },
+      "progress": {
+        "working": "处理中…"
+      }
+    },
+    "geneInfo": {
+      "tip": {
+        "selectSpecies": "选择用于基因检索的物种",
+        "geneId": "输入基因 ID 或选择一个示例",
+        "examples": "点击查看所选物种的示例基因 ID",
+        "searchGene": "检索基因信息",
+        "clear": "清除所有输入和结果",
+        "tabSequences": "基因序列信息",
+        "tabAnnotations": "功能注释",
+        "tabExpression": "表达数据可视化",
+        "viewInGenome": "在当前基因的位置打开基因组浏览器",
+        "geneStructureAdvanced": "为当前基因打开 TBtools 基因结构视图（高级）",
+        "exportAll": "将全部基因信息导出为文件",
+        "exportMenu": "导出当前标签页的数据，或该基因的全部数据"
+      },
+      "placeholder": {
+        "selectSpecies": "选择物种以查看示例",
+        "examples": "例如：{examples}",
+        "geneId": "输入基因 ID（例如 {name}_gene001）"
+      },
+      "button": {
+        "examples": "示例 ▼",
+        "examplesToggle": "示例 v",
+        "searchGene": "检索基因",
+        "viewInGenome": "在基因组中查看",
+        "geneStructureAdvanced": "基因结构视图（高级）",
+        "exportAll": "导出全部数据",
+        "exportSequences": "导出序列",
+        "runBlast": "运行 BLAST 分析",
+        "exportAnnotations": "导出注释",
+        "exportAllExpression": "导出全部表达数据",
+        "heatmap": "生成多实验热图",
+        "exportExperiment": "导出本实验",
+        "exportMenu": "导出"
+      },
+      "status": {
+        "initial": "选择物种并输入基因 ID 进行检索",
+        "searching": "正在检索基因：{gene}…",
+        "coreLoaded": "已加载 {gene} 的核心数据（注释加载中…）",
+        "searchingAnnotations": "正在检索 {gene} 的注释…",
+        "searchError": "基因 {gene} 检索出错：{error}",
+        "geneFound": "已找到基因：{gene} - 注释已加载",
+        "geneNotFound": "未找到基因：{gene}",
+        "coreLoadedAnnotationFailed": "已加载 {gene} 的核心数据（注释加载失败）",
+        "locating": "正在 {species} 的注释中定位 {gene}…",
+        "noPosition": "未存储 {gene} 的位置信息",
+        "browserOpened": "已在 {chrom}:{start}-{end} 打开 {gene} 的基因组浏览器",
+        "noSpeciesAvailable": "没有可用的物种，请先导入物种数据。",
+        "enterGeneId": "输入基因 ID 并点击检索（物种：{species}）",
+        "noSequenceData": "未加载序列数据",
+        "noAnnotationData": "未加载注释数据",
+        "noExpressionData": "未加载表达数据",
+        "noSequenceForGene": "基因 {gene} 没有可用的序列数据",
+        "sequencesLoaded": "已加载序列 - 转录本：{transcript} bp，CDS：{cds} bp，蛋白质：{protein} aa",
+        "noAnnotationForGene": "基因 {gene} 没有可用的注释数据",
+        "annotationsLoaded": "已加载注释 - 总计：{total}，其他：{other}，GO：{go}，KEGG：{kegg}",
+        "loadingAnnotations": "正在加载 {gene} 的注释…",
+        "noExpressionForGene": "基因 {gene} 没有可用的表达数据",
+        "expressionLoaded": "已加载表达数据 - {experiments} 个实验，共 {samples} 个样本",
+        "loadingExpression": "正在加载表达数据…",
+        "experimentStats": "实验：{experiment} | 样本数：{samples} | 最大值：{max} | 最小值：{min} | 平均值：{avg}"
+      },
+      "tab": {
+        "sequences": "序列",
+        "annotations": "注释",
+        "expression": "表达",
+        "transcript": "转录本",
+        "cds": "CDS",
+        "protein": "蛋白质",
+        "otherAnnotations": "其他注释",
+        "goAnnotations": "GO 注释",
+        "keggPathways": "KEGG 通路",
+        "allAnnotations": "全部注释",
+        "experiment": {
+          "pineapplePeel": "菠萝果皮颜色（{id}）",
+          "ethyleneFlowering": "乙烯开花（{id}）",
+          "fruitDevelopment": "果实发育（{id}）"
+        }
+      },
+      "section": {
+        "search": "基因检索",
+        "expressionChart": "表达柱状图"
+      },
+      "message": {
+        "enterGeneId": "请输入要检索的基因 ID。",
+        "selectSpecies": "请选择用于检索的物种。",
+        "noGeneData": "没有可导出的基因数据。",
+        "exportedTo": "基因数据已成功导出到：\n{path}\n\n导出文件前缀：{prefix}",
+        "searchGeneFirst": "请先检索一个基因。",
+        "noGenomeFile": "未找到该基因组单元的基因组 FASTA 文件。",
+        "noPosition": "{species} 的注释中没有该基因的染色体和位置：\n{gene}",
+        "noAnnotationFile": "当前物种没有可用的注释文件。",
+        "noGffRecords": "未找到基因 {gene} 的 GFF3 记录",
+        "selectSpeciesForExamples": "请先选择物种以查看示例基因 ID。",
+        "noExampleGenes": "该物种没有可用的示例基因 ID。",
+        "selectDbBeforeBlast": "运行 BLAST 前请先选择数据库/物种。",
+        "noSequenceForBlast": "没有可发送到 BLAST 的序列。",
+        "noTranscript": "没有可用的转录本序列",
+        "noCds": "没有可用的 CDS 序列",
+        "noProtein": "没有可用的蛋白质序列",
+        "sequencesExported": "序列已成功导出到：\n{path}",
+        "annotationsExported": "注释已成功导出到：\n{path}",
+        "expressionExported": "表达数据已成功导出到：\n{path}",
+        "experimentExported": "实验数据已成功导出到：\n{path}"
+      },
+      "title": {
+        "searchFailed": "基因检索失败",
+        "exportSuccess": "导出成功",
+        "exportFailed": "导出失败",
+        "genomeBrowser": "{name} {version} - 基因组浏览器",
+        "openFailed": "打开失败",
+        "geneStructure": "TBtools - 基因结构视图（高级） - {gene}",
+        "blastError": "BLAST 分析错误"
+      },
+      "error": {
+        "emptySearchResult": "检索结果为空",
+        "searchFailed": "检索基因 {gene} 失败\n\n错误：{error}",
+        "exportFailed": "导出基因数据失败：\n{error}",
+        "openFailed": "打开基因结构视图（高级）失败：\n{error}",
+        "geneStructureGraph": "TBtools 未能创建基因结构图。",
+        "blastOpenFailed": "打开 BLAST 分析失败：\n{error}",
+        "sequencesExportFailed": "导出序列失败：\n{error}",
+        "annotationsExportFailed": "导出注释失败：\n{error}",
+        "expressionExportFailed": "导出表达数据失败：\n{error}",
+        "experimentExportFailed": "导出实验数据失败：\n{error}"
+      },
+      "fileChooser": {
+        "exportDir": "选择导出目录",
+        "exportExperiment": "导出实验数据"
+      },
+      "menu": {
+        "exampleGeneIds": "示例基因 ID"
+      },
+      "label": {
+        "exampleGeneIdsFor": "{species} 的示例基因 ID"
+      },
+      "value": {
+        "unknown": "未知"
+      },
+      "heatmap": {
+        "windowTitle": "多实验热图 - {gene}",
+        "gene": "基因：{gene}",
+        "instructions": "<html><b>单行展示，每个样本一列。</b><br>样品名上方的色带标明该列来自哪个实验。拖动样品名即可移动整列；生成热图将按当前顺序绘制。</html>",
+        "button": {
+          "generate": "生成热图",
+          "resetOrder": "恢复样本顺序"
+        },
+        "status": {
+          "summary": "共 {experiments} 个实验、{samples} 个样本。拖动样品名可调整热图顺序。"
+        },
+        "dialogTitle": {
+          "failed": "热图错误"
+        },
+        "message": {
+          "failed": "无法生成热图：\n{error}"
+        }
+      },
+      "windowTitle": "基因信息查看器"
+    },
+    "geneInfoMenu": {
+      "section": {
+        "geneSearch": "基因检索与分析",
+        "speciesIdentification": "物种鉴定"
+      },
+      "menu": {
+        "searchGeneById": "按 ID 检索基因",
+        "identifySpeciesByIds": "根据 ID 鉴定物种"
+      },
+      "tip": {
+        "searchGeneById": "打开综合基因信息查看器",
+        "identifySpeciesByIds": "使用序列 ID 鉴定物种"
+      },
+      "error": {
+        "openGeneViewer": "打开基因查看器时出错：{error}",
+        "openSpeciesIdentification": "打开物种鉴定时出错：{error}"
+      }
+    },
+    "expressionData": {
+      "title": "表达数据管理 - {name}",
+      "button": {
+        "deleteExperiment": "删除实验",
+        "exportData": "导出数据",
+        "browseMatrix": "浏览矩阵",
+        "exploreGeneExpression": "探索多基因表达"
+      },
+      "instructions": "<html><b>表达数据管理</b><br>选择一个实验以查看详情并执行操作。</html>",
+      "section": {
+        "experiments": "表达实验（{count}）",
+        "details": "实验详情"
+      },
+      "placeholder": {
+        "noSelection": "选择一个实验以查看详情。"
+      },
+      "message": {
+        "confirmDelete": "确定要删除实验“{name}”吗？\n这将永久删除所有关联的数据文件。",
+        "deleteSuccess": "实验删除成功。",
+        "deleteFailed": "部分实验文件删除失败，请检查文件权限。",
+        "deleteError": "删除实验时出错：{error}",
+        "exportSuccess": "已导出 {count} 个数据文件和元数据到：\n{path}",
+        "exportError": "导出实验时出错：{error}",
+        "noMatrixData": "该实验没有可用的矩阵数据。"
+      },
+      "dialogTitle": {
+        "confirmDelete": "确认删除",
+        "deleteComplete": "删除完成",
+        "deleteFailed": "删除失败",
+        "deleteError": "删除错误",
+        "exportExpressionData": "导出表达数据",
+        "exportComplete": "导出完成",
+        "exportError": "导出错误",
+        "noMatrixData": "无矩阵数据"
+      },
+      "details": {
+        "heading": "实验详情",
+        "id": "ID：{value}",
+        "name": "名称：{value}",
+        "type": "类型：{value}",
+        "description": "描述：{value}",
+        "noDescription": "无描述",
+        "importTime": "导入时间：{value}",
+        "matricesHeading": "数据矩阵",
+        "noMatrices": "无可用矩阵",
+        "genes": "  - 基因数：{count}",
+        "samples": "  - 样本数：{count}",
+        "source": "  - 来源：{value}",
+        "unknown": "未知",
+        "notes": "  - 备注：{value}",
+        "sampleHeading": "样本信息",
+        "noSamples": "无可用样本",
+        "totalSamples": "样本总数：{count}",
+        "sampleNames": "样本名称：{value}",
+        "more": "…（另有 {count} 个）"
+      }
+    },
+    "expressionImport": {
+      "title": "导入表达数据",
+      "section": {
+        "matrixFile": "表达矩阵文件",
+        "preview": "文件预览",
+        "experimentInfo": "实验信息"
+      },
+      "label": {
+        "file": "文件",
+        "dataType": "数据类型",
+        "experimentName": "实验名称",
+        "notes": "备注"
+      },
+      "filter": {
+        "expressionMatrix": "表达矩阵文件"
+      },
+      "fileInfo": {
+        "noFileSelected": "未选择文件",
+        "fileNotFound": "文件不存在",
+        "tabDelimited": "制表符分隔",
+        "commaSeparated": "逗号分隔",
+        "summaryWithIdMatch": "{format}\n{file}\n{size} MB，{genes} 个基因，{samples} 个样本\nID 匹配：{matched}/{total}",
+        "summary": "{format}\n{type} 数据\n{file}\n{size} MB，{genes} 个基因，{samples} 个样本",
+        "loadFailed": "文件加载失败。\n请检查文件格式。",
+        "loadError": "加载文件出错"
+      },
+      "preview": {
+        "geneId": "基因 ID",
+        "parseError": "错误：无法解析文件。请确认文件为带表头的制表符分隔或 CSV 文件。",
+        "error": "错误：{error}",
+        "moreSamples": "…（另有 {count} 个）",
+        "moreGenes": "…（另有 {count} 个基因）\n"
+      },
+      "message": {
+        "noMatchingIds": "表达文件中的 ID 与当前基因组不匹配。\n导入已被禁用。",
+        "noMatchingIdsCancelled": "表达文件中的 ID 与当前基因组不匹配。\n导入已取消。",
+        "unmatchedIds": "表达文件中的部分 ID 与当前基因组不匹配。",
+        "unmatchedIdsFirst": "前几个未匹配的 ID：",
+        "validationIssues": "文件校验问题：\n{errors}",
+        "noValidFile": "请先选择一个有效的表达矩阵文件。",
+        "missingName": "请提供实验名称。",
+        "importFailed": "导入表达数据失败。请检查文件格式。",
+        "importSuccess": "表达数据导入成功！\n接下来将自动打开实验数据管理页面。",
+        "importError": "导入错误：{error}",
+        "emptyId": "（空 ID）"
+      },
+      "dialogTitle": {
+        "noMatchingIds": "无匹配 ID",
+        "unmatchedIds": "发现未匹配 ID",
+        "validationWarning": "校验警告",
+        "noValidFile": "无有效文件",
+        "missingInformation": "信息缺失",
+        "importComplete": "导入完成",
+        "importFailed": "导入失败",
+        "importError": "导入错误"
+      },
+      "status": {
+        "creatingExperiment": "正在创建实验…",
+        "processingMatrix": "正在处理表达矩阵…",
+        "saving": "正在保存实验数据…",
+        "completed": "导入成功完成！",
+        "importFailed": "导入失败",
+        "importError": "导入错误"
+      },
+      "summary": {
+        "heading": "导入摘要：",
+        "experiment": "- 实验：{name}",
+        "dataType": "- 数据类型：{type}",
+        "genes": "- 基因数：{count}",
+        "samples": "- 样本数：{count}",
+        "file": "- 文件：{file}",
+        "savedTo": "- 保存至：{path}"
+      },
+      "tip": {
+        "filePath": "可将文件拖放到此处，或点击“浏览”选择文件"
+      }
+    },
+    "genomeCompare": {
+      "section": {
+        "targetSpecies": "目标物种选择",
+        "selectedGenomes": "已选基因组",
+        "parameters": "参数",
+        "settings": "设置",
+        "log": "日志"
+      },
+      "button": {
+        "select": "选择"
+      },
+      "label": {
+        "speciesList": "物种列表",
+        "assignmentHint": "从左侧树中拖动物种到基因组 1 或基因组 2，或单击以选择目标。",
+        "genome1": "基因组 1",
+        "genome2": "基因组 2",
+        "geneHighlightList": "基因高亮列表",
+        "geneSet": "基因集",
+        "geneSetHint": "列表/集合中基因的连线将高亮显示。",
+        "chromosomes": "染色体",
+        "cpu": "相似性检索 CPU 数",
+        "evalue": "E 值",
+        "numHits": "命中数",
+        "directPlot": "直接绘图",
+        "reorderChromosomes": "染色体重排"
+      },
+      "placeholder": {
+        "selectedSet": "已选集合",
+        "noGenomeSelected": "未选择基因组",
+        "log": "日志输出将显示在此处。\n"
+      },
+      "tip": {
+        "dropToAssign": "将物种拖放到此处以设为{title}。",
+        "dropToFillChromosomes": "将物种拖放到此处以自动填充{title}的染色体。",
+        "reorderChromosomes": "启动 Dual Synteny Plot 前，按连线数量和比对跨度对染色体对排序。"
+      },
+      "message": {
+        "selectGenomeFirst": "请先在“目标物种选择”中选择一个基因组。",
+        "genome1Missing": "启动基因组比较前请先选择基因组 1。",
+        "genome2Missing": "启动基因组比较前请先选择基因组 2。",
+        "selfComparison": "基因组 1 与基因组 2 是同一物种。\n是否继续自身比较？",
+        "completed": "基因组比较已完成。\n\n",
+        "outputFolder": "输出目录：\n{path}\n\n",
+        "primaryCollinearityFile": "主要共线性文件：\n{path}\n",
+        "directPlot": "\n直接绘图：{value}",
+        "reorderChromosomes": "\n染色体重排：{value}",
+        "chromosomeReorderingFile": "\n染色体重排文件：\n{path}"
+      },
+      "title": {
+        "noGenomeSelected": "未选择基因组",
+        "genome1Missing": "缺少基因组 1",
+        "genome2Missing": "缺少基因组 2",
+        "confirmSelfComparison": "确认自身比较",
+        "error": "基因组比较错误",
+        "finished": "基因组比较完成",
+        "geneSetImportFailed": "导入基因集失败"
+      },
+      "status": {
+        "preparing": "正在准备基因组比较…",
+        "dualPlotLaunched": "Dual Synteny Plot：已启动",
+        "dualPlotFailed": "Dual Synteny Plot：启动失败\n{error}",
+        "completed": "基因组比较已完成。",
+        "outputFolder": "输出目录：{path}",
+        "directPlot": "直接绘图：{value}",
+        "reorderChromosomes": "染色体重排：{value}",
+        "failed": "基因组比较失败：{error}"
+      },
+      "value": {
+        "on": "开启",
+        "off": "关闭"
+      },
+      "error": {
+        "failed": "基因组比较失败：\n{error}",
+        "highlightIdsNotValidated": "部分高亮 ID 无法验证：\n{ids}",
+        "highlightIdValidationFailed": "验证高亮 ID“{id}”失败：{error}",
+        "fieldRequired": "{field} 为必填项。",
+        "fieldAtLeastOne": "{field} 必须至少为 1。",
+        "fieldInteger": "{field} 必须为整数。",
+        "fieldGreaterThanZero": "{field} 必须大于 0。",
+        "fieldNumber": "{field} 必须为有效数字。",
+        "geneSetImportFailed": "导入所选基因集失败：\n{error}"
+      },
+      "option": {
+        "none": "<无>"
+      }
+    },
+    "multipleSynteny": {
+      "section": {
+        "genomeSelection": "基因组选择",
+        "layoutWorkspace": "布局工作区",
+        "log": "日志"
+      },
+      "button": {
+        "addGenome": "添加基因组",
+        "openViewer": "打开查看器"
+      },
+      "label": {
+        "speciesList": "物种列表",
+        "workspaceHint": "<html>左键拖动基因组可移动位置。右键点击两个基因组可创建连线。双击悬停的连线可切换其形状。<br>使用鼠标滚轮缩放。点击左侧按钮可启用基因组位置吸附。</html>",
+        "highlightSet": "高亮集合",
+        "highlightSetHint": "<html>仅显示所选基因组的集合。<br>区域集保留原始区间。</html>",
+        "geneHighlightList": "基因高亮列表"
+      },
+      "tip": {
+        "gridSnap": "切换网格吸附（{spacing} 单位网格，{tolerance} 单位容差）"
+      },
+      "placeholder": {
+        "log": "日志输出将显示在此处。\n"
+      },
+      "message": {
+        "selectGenomeFirst": "请先在左侧树中选择一个基因组。",
+        "completed": "多共线性已完成。\n\n",
+        "batchFolder": "批次目录：\n{path}\n\n",
+        "pairwiseResultFolders": "两两比较结果目录：\n",
+        "pairResultFolder": "{pair}：{path}\n",
+        "openViewerPrompt": "{message}\n是否现在打开渲染结果查看器？"
+      },
+      "title": {
+        "noGenomeSelected": "未选择基因组",
+        "error": "多共线性错误",
+        "finished": "多共线性完成",
+        "resultViewerError": "结果查看器错误",
+        "highlightSetImportFailed": "导入高亮集合失败"
+      },
+      "status": {
+        "addedGenome": "已添加 {genome}：{name}",
+        "removedLink": "已移除连线：{link}",
+        "addedLink": "已添加连线：{link}",
+        "removedGenome": "已移除 {genome}。",
+        "preparing": "正在准备多共线性…",
+        "previewExportFailed": "预览导出失败：{error}",
+        "completed": "多共线性已完成。",
+        "batchFolder": "批次目录：{path}",
+        "pairResultFolder": "{pair}：{path}",
+        "failed": "多共线性失败：{error}",
+        "regionSetImported": "已为 {genome} 导入区域集 {set}（新增 {added} 个 / 共 {total} 个区域）。"
+      },
+      "error": {
+        "failed": "多共线性失败：\n{error}",
+        "openResultViewerFailed": "打开多共线性结果查看器失败：\n{error}",
+        "noLinks": "启动多共线性前请至少创建一条连线。",
+        "requiresTwoGenomes": "多共线性至少需要两个已链接的基因组。",
+        "noChromosomeForGenome": "请为 {genome} 至少提供一个染色体。",
+        "linkGenomeUnavailable": "某条连线引用了本次运行中不可用的基因组。",
+        "highlightIdsNotValidated": "部分高亮 ID 无法为 {genome} 验证：\n{ids}",
+        "highlightIdsValidationFailed": "验证 {genome} 的高亮 ID 失败：{error}",
+        "highlightSetImportFailed": "导入所选高亮集合失败：\n{error}"
+      },
+      "option": {
+        "none": "<无>"
+      }
+    },
+    "multipleSyntenyProperty": {
+      "section": {
+        "genomeProperties": "基因组属性",
+        "layoutControls": "布局控制"
+      },
+      "label": {
+        "name": "名称",
+        "chromosome": "染色体",
+        "highlights": "高亮",
+        "emptyHint": "在布局工作区中选择一个基因组条以进行编辑。",
+        "centerSelect": "中心选择",
+        "position": "位置",
+        "rotation": "旋转"
+      },
+      "button": {
+        "anchorLeft": "左",
+        "anchorCenter": "中",
+        "anchorRight": "右"
+      }
+    },
+    "regionSetMenu": {
+      "button": {
+        "create": "创建"
+      },
+      "dialogTitle": {
+        "addToRegionSet": "添加到区域集",
+        "createRegionSet": "创建区域集",
+        "regionCheck": "区域检查"
+      },
+      "label": {
+        "name": "区域集名称："
+      },
+      "menu": {
+        "addToRegionSet": "添加到区域集",
+        "createRegionSet": "创建区域集…",
+        "noRegionSets": "（无区域集）"
+      },
+      "message": {
+        "regionMismatch": "所选区域可能与基因组不匹配：\n\n{warnings}\n确定仍要使用吗？"
+      },
+      "tip": {
+        "noGenomeUnit": "此可视化未关联基因组单元。"
+      }
+    },
+    "setCard": {
+      "label": {
+        "itemCount": "{count} 项",
+        "itemCountPlural": "{count} 项",
+        "set": "集合："
+      },
+      "status": {
+        "failed": "失败：{error}",
+        "notFound": "此基因组中未找到：{name}"
+      }
+    },
+    "syntenySettings": {
+      "border": {
+        "linkProperties": "连接属性"
+      },
+      "button": {
+        "remove": "移除"
+      },
+      "check": {
+        "directPlot": "直接绘图",
+        "equalGenomeLength": "基因组等长"
+      },
+      "label": {
+        "bendHeight": "弯曲高度",
+        "boxHeight": "盒高度",
+        "boxHeightHint": "盒高度决定连线边缘检测的路由范围。",
+        "canvasHeight": "画布高度",
+        "canvasWidth": "画布宽度",
+        "cpu": "相似性搜索 CPU",
+        "evalue": "E 值",
+        "gapLength": "间隔长度",
+        "linkMode": "连线模式",
+        "minimumGenomeLength": "最小基因组长度",
+        "noLinks": "尚未添加连线。在布局工作区中右键单击两个基因组即可添加。",
+        "numHits": "命中数"
+      },
+      "routeMode": {
+        "auto": "自动",
+        "doubleArc": "双弧",
+        "singleArc": "单弧"
+      },
+      "section": {
+        "globalSettings": "全局设置",
+        "runSettings": "运行设置"
+      }
+    },
+    "syntenyViewer": {
+      "border": {
+        "parseNotes": "解析说明"
+      },
+      "header": {
+        "renderedFrom": "渲染自：{path}"
+      },
+      "label": {
+        "exportNote": "导出使用 TBtools/JIGplot 的保存流程。"
+      },
+      "message": {
+        "invalidResultDir": "多共线性结果目录无效。",
+        "missingPreviewImage": "必须提供多共线性预览图。"
+      },
+      "summary": {
+        "scene": "基因组：{genomes} | 连线：{links} | 高亮基因：{highlightGenes} | 画布：{width} x {height}"
+      },
+      "title": "多共线性结果查看器"
+    },
+    "fstChart": {
+      "menu": {
+        "file": "文件",
+        "exportImage": "导出图片…",
+        "fst": "FST",
+        "plot": "绘图",
+        "top": "Top",
+        "sortChromosomes": "按编号排序染色体",
+        "genome": "基因组",
+        "settings": "设置"
+      },
+      "tip": {
+        "exportImage": "将可视化区域导出为 PNG / SVG / PDF",
+        "plot": "在绘图与普通显示之间切换",
+        "top": "重新计算 Top 百分比标记",
+        "refresh": "重新读取结果文件并重绘（结果文件夹中新增的文件也会一并载入）",
+        "sortChromosomes": "<html>与策略窗口中的“按编号排序染色体”选项相同。<br>按每个染色体名称末尾的编号（Chr1、Chr2、…、Chr10）重新排序并刷新显示。</html>",
+        "showAllCards": "显示全部卡牌",
+        "showOnlyCards": "仅显示 {type} 卡牌"
+      },
+      "error": {
+        "applyTopPercent": "应用 Top 百分比失败：{error}"
+      }
+    },
+    "fstGrouping": {
+      "title": {
+        "sampleGrouping": "样本分组",
+        "groupsAndStrategy": "分组与比较策略"
+      },
+      "section": {
+        "settings": "设置",
+        "allSamples": "全部样本",
+        "groupInfo": "分组信息",
+        "windowSettings": "窗口设置",
+        "existingStrategy": "已有策略"
+      },
+      "label": {
+        "windowSize": "窗口大小：",
+        "windowStep": "步长：",
+        "search": "搜索：",
+        "compare": "比较：",
+        "noExistingStrategy": "无已有策略",
+        "defaultComparison": "比较",
+        "noGroups": "（无）",
+        "cardWindow": "<html>窗口大小：{window}<br>步长：{step}</html>"
+      },
+      "checkbox": {
+        "sortChromosomes": "按染色体编号排序"
+      },
+      "tip": {
+        "sortChromosomes": "<html>勾选后，结果按每条染色体名称末尾的编号排序展示（Chr1、Chr2、…、Chr10；Chr01 等同于 Chr1）。<br>不勾选：保持数据文件（VCF）中的顺序。</html>",
+        "searchFilter": "输入样本名称以筛选列表",
+        "existingGroupReadOnly": "已有分组（只读）",
+        "existingComparisonReadOnly": "已有比较（只读）",
+        "groupNameRename": "分组名称：双击可重命名",
+        "removeGroup": "移除此分组"
+      },
+      "button": {
+        "addGroup": "添加分组",
+        "addTo": "添加到 {group}",
+        "runNewComparisons": "运行新增比较",
+        "calculating": "计算中…"
+      },
+      "message": {
+        "atLeastTwoGroups": "请至少指定两个分组。",
+        "samplesForBothPopulations": "请为两个群体都指定样本。",
+        "eachPopulationNeedsSample": "每个群体至少需要一个样本。",
+        "noValidComparison": "请至少在 VS 面板中配置一个有效的比较。\n每个比较的左侧和右侧框中都必须至少有一个分组。",
+        "noValidResults": "没有完成任何有效的 FST 计算。",
+        "calculationFailed": "计算 FST 时出错：{error}",
+        "createOutputFolderFailed": "无法创建输出文件夹：{error}",
+        "createResultFolderFailed": "无法创建结果文件夹：{error}",
+        "resultsWritten": "FST 结果已写入：\n{path}",
+        "vcfNotRecorded": "（run.info.txt 中未记录）",
+        "vcfMissing": "未找到原始 VCF 文件，因此无法按当前窗口/步长重新运行该策略：\n{path}\n\n将只展示该文件夹中已有的结果。",
+        "unavailableHeader": "以下样本不在 VCF 中，无法参与计算：\n\n",
+        "unavailableEmptiedGroups": "注意：忽略后 [{groups}] 将没有可用样本，涉及它们的比较会被跳过。\n\n",
+        "unavailableOk": "确定：忽略这些样本并继续。\n",
+        "unavailableCancel": "取消：停止并检查样本。",
+        "groupNamesUnique": "分组名称必须唯一。"
+      },
+      "dialogTitle": {
+        "calculationFinished": "计算完成",
+        "cannotRunStrategy": "无法运行该策略",
+        "samplesUnavailable": "样本不可用"
+      },
+      "manifest": {
+        "comparisonNote": "比较：{name}",
+        "fstEntry": "分组（左）：{left}  vs  分组（右）：{right}",
+        "groupLeft": "分组：{group}（左）\n{note}",
+        "groupRight": "分组：{group}（右）\n{note}",
+        "combined": "合并：{left} + {right}\n{note}"
+      }
+    },
+    "fstStrategy": {
+      "tip": {
+        "doubleClickRename": "双击可重命名"
+      },
+      "dialogTitle": {
+        "invalidName": "名称无效"
+      },
+      "message": {
+        "nameEmpty": "名称不能为空。",
+        "nameTooLong": "名称过长（最多 80 个字符）。",
+        "nameInvalidChars": "名称不能包含 \\ / : * ? \" < > |"
+      }
+    },
+    "fstCompare": {
+      "label": {
+        "vs": "VS",
+        "noGroups": "（无）"
+      },
+      "section": {
+        "groups": "分组",
+        "newComparisons": "新增比较",
+        "existingStrategy": "已有策略"
+      },
+      "button": {
+        "addComparison": "添加比较"
+      },
+      "tip": {
+        "comparisonName": "比较名称：由左右分组自动生成，双击可重命名",
+        "removeComparison": "移除此比较",
+        "dragGroup": "拖拽到左侧或右侧框内以创建比较"
+      },
+      "message": {
+        "comparisonNamesUnique": "比较名称必须唯一。"
+      }
+    },
+    "fstViewer": {
+      "windowTitle": "FST 可视化",
+      "title": {
+        "genomeBrowser": "基因组浏览器",
+        "fileError": "文件错误",
+        "exportFailed": "导出失败",
+        "exportChooser": "导出可视化",
+        "confirmOverwrite": "确认覆盖",
+        "exportComplete": "导出完成"
+      },
+      "label": {
+        "noGenomeFile": "此结果没有可用的基因组 FASTA 文件。",
+        "format": "格式：",
+        "runWindowStep": "窗口大小：{window}\n窗口步长：{step}"
+      },
+      "message": {
+        "piEmpty": "PI 文件为空或格式不正确。",
+        "piReadError": "读取 PI 文件时出错：{error}",
+        "tajimaDEmpty": "Tajima's D 文件为空或格式不正确。",
+        "tajimaDReadError": "读取 Tajima's D 文件时出错：{error}",
+        "fstReadError": "读取 FST 文件时出错：{error}",
+        "logisticReadError": "读取 Logistic 文件时出错：{error}",
+        "refreshFailed": "刷新失败：{error}",
+        "nothingToExport": "当前没有可导出的内容。",
+        "overwriteConfirm": "文件已存在，是否覆盖？\n{path}",
+        "exportFinished": "导出完成：\n{path}",
+        "vectorLibraryMissing": "缺少矢量导出库 VectorGraphics2D。\n请确认 classpath 中包含 lib/VectorGraphics2D-0.13.jar。\n\n{error}",
+        "exportFailed": "导出失败：{error}"
+      }
+    },
+    "fstSettings": {
+      "title": "设置",
+      "section": {
+        "color": "颜色",
+        "geneColor": "基因颜色",
+        "luckyColor": "随机配色",
+        "size": "尺寸",
+        "window": "窗口",
+        "show": "显示",
+        "genome": "基因组"
+      },
+      "color": {
+        "first": "第一组颜色",
+        "second": "第二组颜色",
+        "top": "顶部标记颜色",
+        "intron": "内含子颜色",
+        "forwardExon": "正链外显子颜色",
+        "reverseExon": "负链外显子颜色",
+        "pi": "PI 颜色",
+        "tajimaD": "TajimaD 颜色",
+        "label": "{name}：",
+        "chooserTitle": "选择{name}"
+      }
+    },
+    "fstReader": {
+      "error": {
+        "fileNameEmpty": "文件名不能为空。",
+        "unsupportedFile": "不支持的文件：FSTReader 只读取 .fst 或 .fst.gz 文件，实际为 {path}",
+        "invalidHeader": "表头格式无效，需要以下列：CHROM、BIN_START、BIN_END、WEIGHTED_FST"
+      }
+    },
+    "fstExport": {
+      "error": {
+        "nothingToExport": "没有可导出的内容。",
+        "noComponent": "没有可导出的组件。"
+      }
+    }
+  },
+  "speciesInfo": {
+    "actions": {
+      "title": "文件操作与功能分析",
+      "fileOperations": "文件操作",
+      "sequenceTools": "序列工具",
+      "geneExpression": "基因表达",
+      "functionAnnotation": "功能注释",
+      "geneSet": "基因集",
+      "geneInfo": "基因信息",
+      "genomeAnalysis": "基因组分析",
+      "blastAnalysis": "BLAST 分析",
+      "populationAnalysis": "群体分析"
+    },
+    "menu": {
+      "fastaExtract": "Fasta 提取",
+      "fastaRegion": "Fasta 区域提取",
+      "sequenceSet": "获取 CDS/蛋白/启动子序列集",
+      "importExpression": "导入表达数据",
+      "exploreExpression": "浏览表达数据",
+      "copyPaths": "复制路径",
+      "copyGenomePath": "复制基因组路径",
+      "copyAnnotationPath": "复制注释路径",
+      "previewFiles": "预览文件",
+      "previewGenome": "预览基因组",
+      "previewAnnotation": "预览注释",
+      "dataAccess": "数据访问",
+      "openDirectory": "打开目录",
+      "annotationManagement": "注释管理",
+      "autoFunctional": "自动功能注释",
+      "importAnnotations": "导入注释",
+      "exploreAnnotations": "浏览注释",
+      "deleteAnnotations": "删除注释",
+      "enrichmentAnalysis": "富集分析",
+      "goEnrichment": "GO 富集分析",
+      "keggEnrichment": "KEGG 富集分析",
+      "createGeneSet": "创建基因集",
+      "createRegionSet": "创建区域集",
+      "randomGeneSet": "随机基因集",
+      "importVcf": "导入 VCF 文件",
+      "populationVariation": "群体变异分析",
+      "circos": "Circos",
+      "mcscanx": "MCscanX（纯 Java）",
+      "multipleSynteny": "多共线性",
+      "geneFamily": "基因家族",
+      "identifyFamilyMembers": "鉴定家族成员…",
+      "deleteAllOfType": "删除全部 {type}"
+    },
+    "tip": {
+      "fastaExtract": "按基因/转录本 ID 检索序列",
+      "fastaRegion": "使用 TBtools 引擎提取染色体区域序列",
+      "sequenceSet": "从基因组和注释中提取 CDS、蛋白和启动子序列",
+      "selectSpecies": "请先选择一个物种",
+      "autoFunctional": "对代表蛋白运行本地 eggNOG-mapper 并导入 GO/KEGG/PFAM/描述",
+      "importAnnotationsFirst": "请先导入注释才能管理",
+      "exploreAnnotations": "管理已导入的功能注释",
+      "noAnnotationsToDelete": "没有可删除的注释",
+      "goEnrichment": "使用 TBtools 引擎进行基因本体功能富集分析",
+      "keggEnrichment": "使用 TBtools 引擎进行 KEGG 通路富集分析",
+      "annotationRequired": "需要注释文件",
+      "statRequired": "需要 stat.txt",
+      "identifyFamilyMembers": "用 HMMER 和 BLASTP 将家族种子（Pfam 模型、本地 HMM、种子蛋白或基因集）比对到该基因组，然后把成员保存为基因集"
+    },
+    "status": {
+      "preparingCircos": "正在准备 Advanced Circos 文件…",
+      "loadingAnnotations": "正在加载功能注释…",
+      "checkingChromosomeStats": "正在检查染色体统计…",
+      "creatingCircosTemplate": "正在创建 Advanced Circos 模板文件…"
+    },
+    "message": {
+      "genomePathCopied": "基因组文件路径已复制到剪贴板：\n{path}",
+      "annotationPathCopied": "注释文件路径已复制到剪贴板：\n{path}",
+      "noGenomeFile": "未找到该物种的基因组文件。",
+      "openDirectoryFailed": "打开目录失败：\n{error}",
+      "clipboardFailed": "复制到剪贴板失败：{error}",
+      "speciesManagerUnavailable": "物种管理器不可用。",
+      "saveNotesFailed": "保存备注失败，请检查文件权限。",
+      "noExpressionData": "没有可用的表达数据，请先导入表达数据。",
+      "requiredDataMissing": "所选物种缺少注释文件或 stat.txt。",
+      "randomGeneSetCreated": "随机基因集创建成功：\n{file}\n代表转录本：{count}",
+      "randomGeneSetFailed": "创建随机基因集失败：\n{error}",
+      "geneFamilyFailed": "打开基因家族鉴定失败：\n{error}",
+      "genomeAnalysisMissing": "所选物种没有 GenomeAnalysis 目录。",
+      "circosPrepareFailed": "准备 Advanced Circos 模板失败：\n{error}",
+      "loadingAnnotations": "正在加载 {name} 的注释数据",
+      "loadAnnotationsFailed": "加载功能注释失败。",
+      "loadAnnotationsError": "加载注释时出错：{error}",
+      "noAnnotations": "没有可用的功能注释，请先导入注释。",
+      "nothingToDelete": "未找到可删除的注释文件。",
+      "noAnnotationsToDelete": "未找到可删除的注释。",
+      "deletedAll": "已成功删除全部注释（{count} 个文件）。",
+      "deleteAnnotationsFailed": "删除注释时出错：{error}",
+      "blastFailed": "打开 BLAST 分析失败：{error}",
+      "mcscanxFailed": "打开 MCscanX（纯 Java）失败：{error}",
+      "multipleSyntenyFailed": "打开多共线性失败：{error}",
+      "extractorFailed": "打开染色体区域提取器失败：{error}",
+      "genomeFileMissing": "基因组文件缺失。",
+      "noChromosomeStats": "未能从 stat.txt 或基因组数据生成染色体统计。",
+      "comingSoon": "{name} 界面已就绪，功能将在后续加入。",
+      "confirmDeleteAllBody": "确定要删除全部功能注释吗？\n\n这将永久删除全部 {total} 条注释，且无法撤销。\n\n包括：\n- GO 注释：{go}\n- KEGG 注释：{kegg}\n- InterPro 注释：{interpro}\n- Pfam 注释：{pfam}\n- 自定义注释：{custom}\n\n所有注释文件都会从文件系统中删除。"
+    },
+    "dialogTitle": {
+      "pathCopied": "已复制路径",
+      "genomeFileNotFound": "未找到基因组文件",
+      "openDirectoryFailed": "打开目录失败",
+      "clipboardError": "剪贴板错误",
+      "cannotOpenGeneDetail": "无法打开基因详情",
+      "blastError": "BLAST 错误",
+      "mcscanxError": "MCscanX（纯 Java）错误",
+      "multipleSyntenyError": "多共线性错误",
+      "comingSoon": "敬请期待",
+      "saveError": "保存错误",
+      "noExpressionData": "没有表达数据",
+      "extractorError": "提取器错误",
+      "requiredDataMissing": "缺少必需数据",
+      "randomGeneSetCreated": "已创建随机基因集",
+      "randomGeneSetFailed": "随机基因集失败",
+      "geneFamilyError": "基因家族错误",
+      "directoryMissing": "目录缺失",
+      "preparingCircosTemplate": "正在准备 Advanced Circos 模板",
+      "circosError": "Circos 错误",
+      "loadingError": "加载错误",
+      "noAnnotationData": "没有注释数据",
+      "nothingToDelete": "无可删除内容",
+      "deletionComplete": "删除完成",
+      "deleteError": "删除错误",
+      "loadingAnnotations": "正在加载注释",
+      "confirmDeleteAll": "确认删除全部注释"
+    }
+  },
+  "speciesTree": {
+    "title": "物种库",
+    "search": "搜索基因组：",
+    "searchTip": "输入以筛选基因组，然后选择一个在树中定位",
+    "browserTitle": "{name} {version} - 基因组浏览器",
+    "root": "物种库",
+    "rootWithCount": "物种库（{count} 个物种）",
+    "searchResults": "搜索结果（{count} 个物种）",
+    "versionGroup": "{name}（{count} 个版本）",
+    "newResult": "-新",
+    "newResultTip": "新结果。点击后标记为已查看。",
+    "button": {
+      "config": "配置",
+      "importGenome": "导入基因组",
+      "refresh": "刷新",
+      "edit": "编辑",
+      "delete": "删除",
+      "export": "导出"
+    },
+    "section": {
+      "population": "群体",
+      "expression": "表达",
+      "geneSet": "基因集",
+      "functionalAnnotation": "功能注释",
+      "genomeAnalysis": "基因组分析"
+    },
+    "menu": {
+      "openFilePath": "打开文件位置",
+      "edit": "编辑",
+      "runRegionSequenceBlast": "运行区域序列 BLAST",
+      "runTranscriptBlast": "运行转录本 BLAST",
+      "runCdsBlast": "运行 CDS BLAST",
+      "runProteinBlast": "运行蛋白 BLAST",
+      "delete": "删除",
+      "openDirectory": "打开目录",
+      "openWithAdvanceCircos": "用 AdvanceCircos 打开",
+      "openWithMultipleSynteny": "用多共线性查看器打开",
+      "openWithDualSyntenyPlot": "用双共线性图打开",
+      "openFstResults": "打开 FST 结果",
+      "openComparisonStrategy": "打开比较策略",
+      "openComparisonStrategyTip": "重新打开该运行的样本分组与比较策略，并追加新的比较",
+      "deleteFolder": "删除文件夹",
+      "deleteFile": "删除文件",
+      "editSpecies": "编辑物种",
+      "deleteSpecies": "删除物种",
+      "exportData": "导出数据",
+      "viewStatistics": "查看统计",
+      "randomGeneSet": "随机基因集",
+      "browseGenome": "浏览基因组",
+      "browseGenomeTip": "在独立基因组浏览器中打开该基因组"
+    },
+    "tip": {
+      "dataIncomplete": "物种数据不完整"
+    },
+    "message": {
+      "nothingSelected": "请选择要删除的物种、文件夹或文件。",
+      "confirmDeleteSpecies": "确定要删除物种 {name} 吗？\n该物种的所有关联文件都会被永久删除。",
+      "deleteFailed": "删除物种失败，部分文件可能仍然存在。",
+      "notDeletable": "所选节点无法删除。",
+      "noSpeciesToExport": "没有可导出的物种。",
+      "genomeUnitMissing": "无法确定基因组浏览器对应的基因组单元。",
+      "genomeFileMissing": "未找到该基因组单元的基因组 FASTA 文件。",
+      "openDirectoryFailed": "打开目录失败：\n{error}",
+      "randomGeneSetResolveFailed": "无法将所选 GeneSet 文件夹解析为物种。",
+      "randomGeneSetCreated": "随机基因集创建成功：\n{file}\n代表转录本：{count}",
+      "randomGeneSetCreateFailed": "创建随机基因集失败：\n{error}",
+      "editFileMissing": "所选文件已不存在。",
+      "editResolveFailed": "无法将所选基因集解析为物种。",
+      "blastFileMissing": "所选集合文件已不存在。",
+      "blastSetResolveFailed": "无法将所选集合解析为物种。",
+      "regionFileMissing": "所选区域集文件已不存在。",
+      "regionResolveFailed": "无法将所选区域集解析为物种。",
+      "directoryNotFound": "目录不存在。",
+      "advancedCircosFailed": "打开 Advanced Circos 项目失败：\n{error}",
+      "dualSyntenyConfirm": "是否按重排后的染色体顺序显示双共线性图？\n选择“是”将使用该结果文件夹中的染色体重排 txt，\n如果不存在则自动创建。",
+      "dualSyntenyFailed": "打开双共线性图失败。",
+      "fstGenomeMissing": "无法确定该 FST 运行对应的基因组单元。",
+      "fstResultsFailed": "打开 FST 结果窗口失败。",
+      "strategyGenomeMissing": "无法确定该 FST 运行对应的基因组单元。",
+      "strategyMissing": "未找到该 FST 结果的比较策略（run.info.txt）。",
+      "strategyReadFailed": "读取 run.info.txt 失败：\n{path}",
+      "selectResultFolder": "选择要打开的结果文件夹：",
+      "statisticsFor": "{name} 的统计信息：\n\n{report}",
+      "invalidPath": "所选路径无效。",
+      "pathNotFound": "所选路径已不存在：\n{path}",
+      "confirmDeleteItem": "确定要删除该{type}吗？\n\n{path}\n\n此操作无法撤销。",
+      "deleteItemFailed": "删除所选{type}失败。\n请检查文件是否被占用。",
+      "folderInvalid": "所选文件夹无效。",
+      "multipleSyntenyFailed": "打开多共线性结果查看器失败。",
+      "noExceptionDetails": "未提供异常详情。",
+      "noDetailMessage": "（无详细信息）",
+      "exceptionPrefix": "异常：",
+      "messagePrefix": "消息：",
+      "stackTracePrefix": "堆栈跟踪：\n"
+    },
+    "dialogTitle": {
+      "nothingSelected": "未选择",
+      "confirmDeletion": "确认删除",
+      "deletionFailed": "删除失败",
+      "deleteNotAvailable": "无法删除",
+      "noSpeciesAvailable": "没有可用物种",
+      "genomeBrowser": "基因组浏览器",
+      "openDirectoryFailed": "打开目录失败",
+      "randomGeneSetFailed": "随机基因集失败",
+      "randomGeneSetCreated": "已创建随机基因集",
+      "editFailed": "编辑失败",
+      "runBlastFailed": "运行 BLAST 失败",
+      "advancedCircosError": "Advanced Circos 错误",
+      "dualSyntenyPlot": "双共线性图",
+      "dualSyntenyError": "双共线性图错误",
+      "fstResultsError": "FST 结果错误",
+      "genomeNotFound": "未找到基因组",
+      "openComparisonStrategy": "打开比较策略",
+      "multipleSyntenyError": "多共线性查看器错误",
+      "speciesStatistics": "物种统计",
+      "deleteError": "删除错误",
+      "pathNotFound": "路径不存在",
+      "confirmDelete": "确认删除{type}",
+      "deleteFailed": "删除失败"
+    }
+  }
+}

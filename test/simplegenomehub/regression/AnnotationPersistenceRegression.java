@@ -286,6 +286,10 @@ public final class AnnotationPersistenceRegression {
             "Table changed the first gene identifier, nonnumeric value, unknown column or trailing empty field");
         table.filterByGenes(java.util.Collections.singleton("geneA"));
         check(table.getRowCount() == 2, "Exact gene filter dropped multiple annotations for the same gene");
+        table.filterByGenes(java.util.Collections.singleton(" GENEa "), false);
+        check(table.getRowCount() == 2, "Case/whitespace-insensitive exact gene filter dropped matching rows");
+        table.filterByGenes(new java.util.LinkedHashSet<>(java.util.Arrays.asList("", "  ", "GENEa")), false);
+        check(table.getRowCount() == 2, "Blank gene filter entries were not ignored");
         table.filterByGenes(java.util.Collections.singleton("geneA"), true);
         check(table.getRowCount() == 2, "Batch partial gene filter dropped multiple annotations for the same gene");
         table.filterByPartialGeneId("geneA");

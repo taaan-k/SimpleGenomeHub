@@ -1,5 +1,6 @@
 package simplegenomehub.population.fst.chart.view;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.population.fst.FstUiStyle;
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
@@ -26,44 +27,43 @@ public class FSTUIBuilder {
         JMenuBar menuBar = new JMenuBar();
 
         // 文件菜单
-        JMenu fileMenu = new JMenu("File");
-        JMenuItem exportItem = new JMenuItem("Export Image...");
-        exportItem.setToolTipText("Export the visualization area as PNG / SVG / PDF");
+        JMenu fileMenu = new JMenu(I18n.t("dialog.fstChart.menu.file"));
+        JMenuItem exportItem = new JMenuItem(I18n.t("dialog.fstChart.menu.exportImage"));
+        exportItem.setToolTipText(I18n.t("dialog.fstChart.tip.exportImage"));
         exportItem.addActionListener(e -> callbacks.onExportImage());
         fileMenu.add(exportItem);
         menuBar.add(fileMenu);
 
         // FST 菜单（原工具栏 Show 栏）
-        JMenu fstMenu = new JMenu("FST");
-        JMenuItem plotItem = new JMenuItem("Plot");
-        plotItem.setToolTipText("Switch between the plot and the plain display");
+        JMenu fstMenu = new JMenu(I18n.t("dialog.fstChart.menu.fst"));
+        JMenuItem plotItem = new JMenuItem(I18n.t("dialog.fstChart.menu.plot"));
+        plotItem.setToolTipText(I18n.t("dialog.fstChart.tip.plot"));
         plotItem.addActionListener(e -> callbacks.onPlotClick());
         fstMenu.add(plotItem);
 
-        JMenuItem topItem = new JMenuItem("Top");
-        topItem.setToolTipText("Recompute the Top percent markers");
+        JMenuItem topItem = new JMenuItem(I18n.t("dialog.fstChart.menu.top"));
+        topItem.setToolTipText(I18n.t("dialog.fstChart.tip.top"));
         topItem.addActionListener(e -> callbacks.onTopClick());
         fstMenu.add(topItem);
 
-        JMenuItem refreshItem = new JMenuItem("Refresh");
-        refreshItem.setToolTipText("Re-read the result files and repaint (files added to the result folder are picked up as well)");
+        JMenuItem refreshItem = new JMenuItem(I18n.t("common.refresh"));
+        refreshItem.setToolTipText(I18n.t("dialog.fstChart.tip.refresh"));
         refreshItem.addActionListener(e -> callbacks.onRefresh());
         fstMenu.add(refreshItem);
 
-        JMenuItem sortItem = new JMenuItem("Sort chromosomes by number");
-        sortItem.setToolTipText("<html>Same option as \"Sort chromosomes by number\" in the strategy window.<br>"
-            + "Re-sorts the display by the number at the end of each chromosome name (Chr1, Chr2, ..., Chr10) and refreshes it.</html>");
+        JMenuItem sortItem = new JMenuItem(I18n.t("dialog.fstChart.menu.sortChromosomes"));
+        sortItem.setToolTipText(I18n.t("dialog.fstChart.tip.sortChromosomes"));
         sortItem.addActionListener(e -> callbacks.onSortChromosomes());
         fstMenu.add(sortItem);
         menuBar.add(fstMenu);
 
         // 基因组菜单
-        JMenu genomeMenu = new JMenu("Genome");
+        JMenu genomeMenu = new JMenu(I18n.t("dialog.fstChart.menu.genome"));
         menuBar.add(genomeMenu);
 
         // 设置菜单
-        JMenu settingsMenu = new JMenu("Settings");
-        JMenuItem settingsItem = new JMenuItem("Settings");
+        JMenu settingsMenu = new JMenu(I18n.t("dialog.fstChart.menu.settings"));
+        JMenuItem settingsItem = new JMenuItem(I18n.t("dialog.fstChart.menu.settings"));
         settingsItem.addActionListener(e -> callbacks.onSettingsClick());
         settingsMenu.add(settingsItem);
         menuBar.add(settingsMenu);
@@ -82,7 +82,7 @@ public class FSTUIBuilder {
         JPanel browserPanel = new JPanel(new BorderLayout());
         browserPanel.setBorder(BorderFactory.createTitledBorder(
             BorderFactory.createEtchedBorder(),
-            "Genome Browser",
+            I18n.t("browser.title"),
             TitledBorder.LEFT,
             TitledBorder.TOP
         ));

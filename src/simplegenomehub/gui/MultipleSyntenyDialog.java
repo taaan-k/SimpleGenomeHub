@@ -4,6 +4,7 @@
  */
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.model.SpeciesManager;
 
@@ -23,7 +24,7 @@ public class MultipleSyntenyDialog extends JDialog {
     private MultipleSyntenyPanel multipleSyntenyPanel;
 
     public MultipleSyntenyDialog(Window parent, SpeciesInfo initialSpecies, SpeciesManager speciesManager) {
-        super(parent, "Multiple Synteny", ModalityType.MODELESS);
+        super(parent, I18n.t("speciesInfo.menu.multipleSynteny"), ModalityType.MODELESS);
 
         this.initialSpecies = initialSpecies;
         this.speciesManager = speciesManager;

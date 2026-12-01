@@ -1,6 +1,7 @@
 package simplegenomehub.genomebrowser;
 
 import simplegenomehub.gui.GeneSetCardsUi;
+import simplegenomehub.i18n.I18n;
 
 import java.awt.BorderLayout;
 import java.awt.Dimension;
@@ -88,7 +89,7 @@ public final class SetCardDialog extends JDialog {
         setCombo.addActionListener(e -> showSelectedSet());
 
         JPanel header = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-        header.add(new JLabel("Set:"));
+        header.add(new JLabel(I18n.t("dialog.setCard.label.set")));
         header.add(setCombo);
         header.add(countLabel);
         add(header, BorderLayout.NORTH);
@@ -122,7 +123,11 @@ public final class SetCardDialog extends JDialog {
         } else {
             List<Card> cards = loader.load(option.file);
             for (Card card : cards) cardPanel.add(createCardButton(card));
-            countLabel.setText(cards.size() + (cards.size() == 1 ? " item" : " items"));
+            countLabel.setText(I18n.t(
+                cards.size() == 1
+                    ? "dialog.setCard.label.itemCount"
+                    : "dialog.setCard.label.itemCountPlural",
+                "count", cards.size()));
         }
         cardPanel.revalidate();
         cardPanel.repaint();
@@ -195,7 +200,7 @@ public final class SetCardDialog extends JDialog {
         try {
             done = card.action != null && Boolean.TRUE.equals(card.action.apply(card));
         } catch (RuntimeException ex) {
-            statusLabel.setText("Failed: " + ex.getMessage());
+            statusLabel.setText(I18n.t("dialog.setCard.status.failed", "error", ex.getMessage()));
         }
         if (done) {
             statusLabel.setText(" ");
@@ -203,7 +208,7 @@ public final class SetCardDialog extends JDialog {
         } else {
             GeneSetCardsUi.markNotFound(button);
             if (" ".equals(statusLabel.getText())) {
-                statusLabel.setText("Not found in this genome: " + card.label);
+                statusLabel.setText(I18n.t("dialog.setCard.status.notFound", "name", card.label));
             }
         }
     }

@@ -9,11 +9,13 @@ import jigplot.engine.JIGBasePanel;
 import jigplot.engine.JIGSubPanel;
 import simplegenomehub.blast.BlastConfig;
 import simplegenomehub.genomebrowser.GenomeBrowserFrame;
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.*;
 import simplegenomehub.util.fileio.GeneSetSupport;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableRowSorter;
 import java.awt.*;
 import java.awt.event.WindowAdapter;
@@ -70,7 +72,7 @@ public class GeneInfoViewerDialog extends JDialog {
     // Control buttons
     private JButton viewInGenomeButton;
     private JButton geneStructureAdvancedButton;
-    private JButton exportButton;
+    private JButton exportMenuButton;
     private JButton closeButton;
     
     /**
@@ -84,7 +86,7 @@ public class GeneInfoViewerDialog extends JDialog {
      * Constructor with default species
      */
     public GeneInfoViewerDialog(Window parent, SpeciesManager speciesManager, SpeciesInfo defaultSpecies) {
-        super(parent, "Gene Information Viewer", ModalityType.MODELESS);
+        super(parent, I18n.t("dialog.geneInfo.windowTitle"), ModalityType.MODELESS);
 
         this.speciesManager = speciesManager;
         this.dataRetriever = new GeneDataRetriever();
@@ -114,19 +116,19 @@ public class GeneInfoViewerDialog extends JDialog {
     private void initializeComponents() {
         // Search panel components
         speciesCombo = new JComboBox<>();
-        speciesCombo.setToolTipText("Select species for gene search");
+        speciesCombo.setToolTipText(I18n.t("dialog.geneInfo.tip.selectSpecies"));
 
         geneIdField = new PlaceholderTextField(20);
-        geneIdField.setToolTipText("Enter gene ID or select an example");
-        geneIdField.setPlaceholder("Select species to see examples");
+        geneIdField.setToolTipText(I18n.t("dialog.geneInfo.tip.geneId"));
+        geneIdField.setPlaceholder(I18n.t("dialog.geneInfo.placeholder.selectSpecies"));
 
-        exampleButton = new JButton("Examples ▼");
-        exampleButton.setToolTipText("Click to see example gene IDs for selected species");
-        exampleButton.setText("Examples v");
+        exampleButton = new JButton(I18n.t("dialog.geneInfo.button.examples"));
+        exampleButton.setToolTipText(I18n.t("dialog.geneInfo.tip.examples"));
+        exampleButton.setText(I18n.t("dialog.geneInfo.button.examplesToggle"));
         exampleButton.setPreferredSize(SimpleGenomeHubStyle.SIZE_BUTTON_120_X_30);
 
-        searchButton = new JButton("Search Gene");
-        searchButton.setToolTipText("Search for gene information");
+        searchButton = new JButton(I18n.t("dialog.geneInfo.button.searchGene"));
+        searchButton.setToolTipText(I18n.t("dialog.geneInfo.tip.searchGene"));
         searchButton.setPreferredSize(SimpleGenomeHubStyle.SIZE_BUTTON_120_X_38);
         searchButton.setFont(SimpleGenomeHubStyle.FONT_SANS_BOLD_12);
         searchButton.setBackground(SimpleGenomeHubStyle.DIALOG_PRIMARY_BUTTON);
@@ -135,11 +137,11 @@ public class GeneInfoViewerDialog extends JDialog {
         searchButton.setFocusPainted(false);
         searchButton.setOpaque(true);
 
-        clearButton = new JButton("Clear");
-        clearButton.setToolTipText("Clear all fields and results");
+        clearButton = new JButton(I18n.t("common.clear"));
+        clearButton.setToolTipText(I18n.t("dialog.geneInfo.tip.clear"));
         clearButton.setPreferredSize(SimpleGenomeHubStyle.SIZE_BUTTON_84_X_30);
 
-        statusLabel = new JLabel("Select a species and enter gene ID to search");
+        statusLabel = new JLabel(I18n.t("dialog.geneInfo.status.initial"));
         statusLabel.setForeground(SimpleGenomeHubStyle.STATUS_INFO_TEXT);
         
         // Main display tabs
@@ -149,27 +151,30 @@ public class GeneInfoViewerDialog extends JDialog {
         expressionPanel = new ExpressionVisualizationPanel();
 
         // Add tabs
-        mainTabs.addTab("Sequences", createTabIcon("sequence"), sequencePanel, "Gene sequence information");
-        mainTabs.addTab("Annotations", createTabIcon("annotation"), annotationPanel, "Functional annotations");
-        mainTabs.addTab("Expression", createTabIcon("expression"), expressionPanel, "Expression data visualization");
+        mainTabs.addTab(I18n.t("dialog.geneInfo.tab.sequences"), createTabIcon("sequence"),
+            sequencePanel, I18n.t("dialog.geneInfo.tip.tabSequences"));
+        mainTabs.addTab(I18n.t("dialog.geneInfo.tab.annotations"), createTabIcon("annotation"),
+            annotationPanel, I18n.t("dialog.geneInfo.tip.tabAnnotations"));
+        mainTabs.addTab(I18n.t("dialog.geneInfo.tab.expression"), createTabIcon("expression"),
+            expressionPanel, I18n.t("dialog.geneInfo.tip.tabExpression"));
         
         // Initially disable tabs until data is loaded
         setTabsEnabled(false);
         
         // Control buttons
-        viewInGenomeButton = new JButton("View in Genome");
-        viewInGenomeButton.setToolTipText("Open the genome browser at the position of the current gene");
+        viewInGenomeButton = new JButton(I18n.t("dialog.geneInfo.button.viewInGenome"));
+        viewInGenomeButton.setToolTipText(I18n.t("dialog.geneInfo.tip.viewInGenome"));
         viewInGenomeButton.setEnabled(false);
 
-        geneStructureAdvancedButton = new JButton("Gene Structure View (Advanced)");
-        geneStructureAdvancedButton.setToolTipText("Open TBtools Gene Structure View (Advanced) for the current gene");
+        geneStructureAdvancedButton = new JButton(I18n.t("dialog.geneInfo.button.geneStructureAdvanced"));
+        geneStructureAdvancedButton.setToolTipText(I18n.t("dialog.geneInfo.tip.geneStructureAdvanced"));
         geneStructureAdvancedButton.setEnabled(false);
 
-        exportButton = new JButton("Export All Data");
-        exportButton.setToolTipText("Export all gene information to files");
-        exportButton.setEnabled(false);
+        exportMenuButton = new JButton(I18n.t("dialog.geneInfo.button.exportMenu") + " \u25BE");
+        exportMenuButton.setToolTipText(I18n.t("dialog.geneInfo.tip.exportMenu"));
+        exportMenuButton.setEnabled(false);
         
-        closeButton = new JButton("Close");
+        closeButton = new JButton(I18n.t("common.close"));
     }
     
     /**
@@ -195,7 +200,7 @@ public class GeneInfoViewerDialog extends JDialog {
      */
     private JPanel createSearchPanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(BorderFactory.createTitledBorder("Gene Search"));
+        panel.setBorder(BorderFactory.createTitledBorder(I18n.t("dialog.geneInfo.section.search")));
 
         JPanel inputPanel = new JPanel(new GridBagLayout());
         inputPanel.setBorder(BorderFactory.createEmptyBorder(6, 8, 8, 8));
@@ -243,17 +248,20 @@ public class GeneInfoViewerDialog extends JDialog {
      * Create control panel
      */
     private JPanel createControlPanel() {
-        JPanel panel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JPanel panel = new JPanel(new BorderLayout());
         panel.setBorder(BorderFactory.createEtchedBorder());
-        
-        panel.add(viewInGenomeButton);
-        panel.add(Box.createHorizontalStrut(10));
-        panel.add(geneStructureAdvancedButton);
-        panel.add(Box.createHorizontalStrut(10));
-        panel.add(exportButton);
-        panel.add(Box.createHorizontalStrut(10));
-        panel.add(closeButton);
-        
+
+        // Close stays on its own at the far left; the remaining actions stay together on the right.
+        JPanel closePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
+        closePanel.add(closeButton);
+        panel.add(closePanel, BorderLayout.WEST);
+
+        JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
+        actionPanel.add(viewInGenomeButton);
+        actionPanel.add(geneStructureAdvancedButton);
+        actionPanel.add(exportMenuButton);
+        panel.add(actionPanel, BorderLayout.EAST);
+
         return panel;
     }
     
@@ -280,8 +288,8 @@ public class GeneInfoViewerDialog extends JDialog {
             updateSearchStatus();
         });
         
-        // Export button
-        exportButton.addActionListener(e -> exportAllData());
+        // Export menu (its contents follow the active tab)
+        exportMenuButton.addActionListener(e -> showExportMenu());
 
         viewInGenomeButton.addActionListener(e -> openCurrentGeneInGenomeBrowser());
         geneStructureAdvancedButton.addActionListener(e -> openGeneStructureAdvancedView());
@@ -381,18 +389,18 @@ public class GeneInfoViewerDialog extends JDialog {
         String geneId = geneIdField.getText().trim();
         
         if (geneId.isEmpty()) {
-            showWarning("Please enter a gene ID to search.");
+            showWarning(I18n.t("dialog.geneInfo.message.enterGeneId"));
             return;
         }
         
         if (currentSpecies == null) {
-            showWarning("Please select a species for the search.");
+            showWarning(I18n.t("dialog.geneInfo.message.selectSpecies"));
             return;
         }
         
         // Disable search during processing
         setSearchEnabled(false);
-        statusLabel.setText("Searching for gene: " + geneId + "...");
+        statusLabel.setText(I18n.t("dialog.geneInfo.status.searching", "gene", geneId));
         statusLabel.setForeground(Color.BLUE);
 
         final long generation = searchGeneration.incrementAndGet();
@@ -437,7 +445,7 @@ public class GeneInfoViewerDialog extends JDialog {
         }
 
         if (result == null) {
-            handleSearchError(searchedGeneId, new IllegalStateException("Empty search result"));
+            handleSearchError(searchedGeneId, new IllegalStateException(I18n.t("dialog.geneInfo.error.emptySearchResult")));
             return;
         }
 
@@ -447,6 +455,7 @@ public class GeneInfoViewerDialog extends JDialog {
         sequencePanel.loadGeneData(result);
         expressionPanel.loadGeneData(result);
         annotationPanel.showLoadingState(result.getResolvedGeneId());
+        updateExportMenuState();
         
         // Keep the UI interactive while annotations continue loading.
         setTabsEnabled(true);
@@ -454,10 +463,11 @@ public class GeneInfoViewerDialog extends JDialog {
         geneStructureAdvancedButton.setEnabled(true);
 
         if (result.hasSequenceData() || result.hasExpressionData()) {
-            statusLabel.setText("Core data loaded for: " + searchedGeneId + " (annotations loading...)");
+            statusLabel.setText(I18n.t("dialog.geneInfo.status.coreLoaded", "gene", searchedGeneId));
             statusLabel.setForeground(new Color(0, 128, 0));
         } else {
-            statusLabel.setText("Searching annotations for: " + searchedGeneId + "...");
+            statusLabel.setText(I18n.t("dialog.geneInfo.status.searchingAnnotations",
+                "gene", searchedGeneId));
             statusLabel.setForeground(Color.BLUE);
         }
 
@@ -470,12 +480,16 @@ public class GeneInfoViewerDialog extends JDialog {
      * Handle search error
      */
     private void handleSearchError(String geneId, Exception error) {
-        statusLabel.setText("Search error for gene: " + geneId + " - " + error.getMessage());
+        statusLabel.setText(I18n.t("dialog.geneInfo.status.searchError", "gene", geneId,
+            "error", error.getMessage()));
         statusLabel.setForeground(Color.RED);
         setTabsEnabled(false);
-        exportButton.setEnabled(false);
+        // The panels may still hold the previous gene; do not offer its data after a failed search.
+        exportMenuButton.setEnabled(false);
         
-        showError("Gene search failed", "Failed to search for gene: " + geneId + "\n\nError: " + error.getMessage());
+        showError(I18n.t("dialog.geneInfo.title.searchFailed"),
+            I18n.t("dialog.geneInfo.error.searchFailed", "gene", geneId,
+                "error", error.getMessage()));
     }
 
     private void startAnnotationLoad(long generation, String searchedGeneId, SpeciesInfo searchSpecies, GeneSearchResult coreResult) {
@@ -517,16 +531,16 @@ public class GeneInfoViewerDialog extends JDialog {
         boolean hasAnyData = result.isFound() || !annotations.isEmpty();
         result.setFound(hasAnyData);
         if (hasAnyData) {
-            statusLabel.setText("Gene found: " + searchedGeneId + " - annotations loaded");
+            statusLabel.setText(I18n.t("dialog.geneInfo.status.geneFound", "gene", searchedGeneId));
             statusLabel.setForeground(new Color(0, 128, 0));
-            exportButton.setEnabled(true);
+            updateExportMenuState();
         } else {
-            statusLabel.setText("Gene not found: " + searchedGeneId);
+            statusLabel.setText(I18n.t("dialog.geneInfo.status.geneNotFound", "gene", searchedGeneId));
             statusLabel.setForeground(Color.RED);
             setTabsEnabled(false);
             viewInGenomeButton.setEnabled(false);
             geneStructureAdvancedButton.setEnabled(false);
-            exportButton.setEnabled(false);
+            updateExportMenuState();
         }
     }
 
@@ -537,16 +551,18 @@ public class GeneInfoViewerDialog extends JDialog {
 
         annotationPanel.clearData();
         if (result.hasSequenceData() || result.hasExpressionData()) {
-            statusLabel.setText("Core data loaded for: " + searchedGeneId + " (annotation load failed)");
+            statusLabel.setText(I18n.t("dialog.geneInfo.status.coreLoadedAnnotationFailed",
+                "gene", searchedGeneId));
             statusLabel.setForeground(new Color(184, 134, 11));
-            exportButton.setEnabled(true);
+            updateExportMenuState();
         } else {
-            statusLabel.setText("Search error for gene: " + searchedGeneId + " - " + error.getMessage());
+            statusLabel.setText(I18n.t("dialog.geneInfo.status.searchError", "gene", searchedGeneId,
+                "error", error.getMessage()));
             statusLabel.setForeground(Color.RED);
             setTabsEnabled(false);
             viewInGenomeButton.setEnabled(false);
             geneStructureAdvancedButton.setEnabled(false);
-            exportButton.setEnabled(false);
+            updateExportMenuState();
         }
     }
     
@@ -567,7 +583,7 @@ public class GeneInfoViewerDialog extends JDialog {
         setTabsEnabled(false);
         viewInGenomeButton.setEnabled(false);
         geneStructureAdvancedButton.setEnabled(false);
-        exportButton.setEnabled(false);
+        updateExportMenuState();
         updateSearchStatus();
         
         // Focus on gene ID field
@@ -579,12 +595,12 @@ public class GeneInfoViewerDialog extends JDialog {
      */
     private void exportAllData() {
         if (currentGeneId == null || currentSpecies == null) {
-            showWarning("No gene data available to export.");
+            showWarning(I18n.t("dialog.geneInfo.message.noGeneData"));
             return;
         }
         
         JFileChooser fileChooser = new JFileChooser();
-        fileChooser.setDialogTitle("Select Export Directory");
+        fileChooser.setDialogTitle(I18n.t("dialog.geneInfo.fileChooser.exportDir"));
         fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
         
         if (fileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
@@ -597,17 +613,72 @@ public class GeneInfoViewerDialog extends JDialog {
                 annotationPanel.exportData(exportDir, exportPrefix);
                 expressionPanel.exportData(exportDir, exportPrefix);
                 
-                showInfo("Export Successful", 
-                    "Gene data exported successfully to:\n" + exportDir.getAbsolutePath() + 
-                    "\n\nFiles exported with prefix: " + exportPrefix);
+                showInfo(I18n.t("dialog.geneInfo.title.exportSuccess"), 
+                    I18n.t("dialog.geneInfo.message.exportedTo",
+                    "path", exportDir.getAbsolutePath(), "prefix", exportPrefix));
                 
             } catch (Exception e) {
                 logger.severe("Export failed: " + e.getMessage());
-                showError("Export Failed", "Failed to export gene data:\n" + e.getMessage());
+                showError(I18n.t("dialog.geneInfo.title.exportFailed"),
+                    I18n.t("dialog.geneInfo.error.exportFailed", "error", e.getMessage()));
             }
         }
     }
     
+    /**
+     * The export menu follows the active tab: it lists the export that matches the visible
+     * data plus the whole-gene export. Building it on each click keeps it in sync with the tab
+     * the user is looking at, instead of stacking one export button per tab.
+     */
+    JPopupMenu createExportMenu() {
+        JPopupMenu menu = new JPopupMenu();
+        int selectedTab = mainTabs.getSelectedIndex();
+        if (selectedTab == 2) {
+            addExportItem(menu, "dialog.geneInfo.button.exportExperiment",
+                expressionPanel.hasExportableData(), expressionPanel::exportCurrentExperimentData);
+            addExportItem(menu, "dialog.geneInfo.button.exportAllExpression",
+                expressionPanel.hasExportableData(), expressionPanel::exportAllExpressionData);
+        } else if (selectedTab == 1) {
+            addExportItem(menu, "dialog.geneInfo.button.exportAnnotations",
+                annotationPanel.hasExportableData(), annotationPanel::exportAnnotations);
+        } else {
+            addExportItem(menu, "dialog.geneInfo.button.exportSequences",
+                sequencePanel.hasExportableData(), sequencePanel::exportSequences);
+        }
+        menu.addSeparator();
+        JMenuItem exportAllItem = addExportItem(menu, "dialog.geneInfo.button.exportAll",
+            hasExportableData(), this::exportAllData);
+        exportAllItem.setToolTipText(I18n.t("dialog.geneInfo.tip.exportAll"));
+        SimpleGenomeHubUi.stylePopupMenu(menu);
+        return menu;
+    }
+
+    private void showExportMenu() {
+        JPopupMenu menu = createExportMenu();
+        // The button sits on the bottom edge; open upwards so the menu never falls off-screen.
+        menu.show(exportMenuButton, 0, -menu.getPreferredSize().height);
+    }
+
+    private JMenuItem addExportItem(JPopupMenu menu, String labelKey, boolean enabled, Runnable action) {
+        JMenuItem item = new JMenuItem(I18n.t(labelKey));
+        item.setEnabled(enabled);
+        item.addActionListener(e -> action.run());
+        menu.add(item);
+        return item;
+    }
+
+    /** True when at least one of the three data views holds something to export. */
+    private boolean hasExportableData() {
+        return sequencePanel.hasExportableData()
+            || annotationPanel.hasExportableData()
+            || expressionPanel.hasExportableData();
+    }
+
+    private void updateExportMenuState() {
+        exportMenuButton.setEnabled(currentGeneId != null && currentSpecies != null
+            && hasExportableData());
+    }
+
     /**
      * Close dialog with confirmation
      */
@@ -623,13 +694,13 @@ public class GeneInfoViewerDialog extends JDialog {
      */
     private void openCurrentGeneInGenomeBrowser() {
         if (currentGeneId == null || currentSpecies == null) {
-            showWarning("Please search for a gene first.");
+            showWarning(I18n.t("dialog.geneInfo.message.searchGeneFirst"));
             return;
         }
 
         File genomeFile = currentSpecies.getGenomeFile();
         if (genomeFile == null || !genomeFile.isFile()) {
-            showWarning("No genome FASTA file was found for this genome unit.");
+            showWarning(I18n.t("dialog.geneInfo.message.noGenomeFile"));
             return;
         }
 
@@ -640,7 +711,8 @@ public class GeneInfoViewerDialog extends JDialog {
             : null;
 
         viewInGenomeButton.setEnabled(false);
-        statusLabel.setText("Locating " + geneId + " in the annotation of " + species.getDisplayName() + "...");
+        statusLabel.setText(I18n.t("dialog.geneInfo.status.locating", "gene", geneId,
+            "species", species.getDisplayName()));
         statusLabel.setForeground(Color.BLUE);
 
         SwingWorker<GeneSetSupport.Entry, Void> worker = new SwingWorker<GeneSetSupport.Entry, Void>() {
@@ -661,21 +733,23 @@ public class GeneInfoViewerDialog extends JDialog {
                 }
 
                 if (entry == null || !entry.hasCoordinate()) {
-                    statusLabel.setText("No position is stored for: " + geneId);
+                    statusLabel.setText(I18n.t("dialog.geneInfo.status.noPosition", "gene", geneId));
                     statusLabel.setForeground(SimpleGenomeHubStyle.STATUS_WARNING_TEXT);
-                    showWarning("The annotation of " + species.getDisplayName()
-                        + " does not hold a chromosome and position for:\n" + geneId);
+                    showWarning(I18n.t("dialog.geneInfo.message.noPosition", "species", species.getDisplayName(),
+                        "gene", geneId));
                     return;
                 }
 
-                String title = species.getSpeciesName() + " " + species.getVersion() + " - Genome Browser";
+                String title = I18n.t("dialog.geneInfo.title.genomeBrowser",
+                    "name", species.getSpeciesName(), "version", species.getVersion());
                 GenomeBrowserFrame.openAt(SwingUtilities.getWindowAncestor(GeneInfoViewerDialog.this),
                     genomeFile, annotationFile, title,
                     entry.getChromosomeName(), (int) entry.getStartPos(), (int) entry.getEndPos(),
                     species, speciesManager);
 
-                statusLabel.setText("Genome browser opened at " + entry.getChromosomeName() + ":"
-                    + entry.getStartPos() + "-" + entry.getEndPos() + " for " + geneId);
+                statusLabel.setText(I18n.t("dialog.geneInfo.status.browserOpened",
+                    "chrom", entry.getChromosomeName(), "start", entry.getStartPos(),
+                    "end", entry.getEndPos(), "gene", geneId));
                 statusLabel.setForeground(new Color(0, 128, 0));
             }
         };
@@ -685,20 +759,20 @@ public class GeneInfoViewerDialog extends JDialog {
 
     private void openGeneStructureAdvancedView() {
         if (currentGeneId == null || currentSpecies == null) {
-            showWarning("Please search for a gene first.");
+            showWarning(I18n.t("dialog.geneInfo.message.searchGeneFirst"));
             return;
         }
 
         File annotationFile = currentSpecies.getAnnotationFile();
         if (annotationFile == null || !annotationFile.isFile()) {
-            showWarning("No annotation file is available for the current species.");
+            showWarning(I18n.t("dialog.geneInfo.message.noAnnotationFile"));
             return;
         }
 
         try {
             String geneGffContent = extractGeneGffContent(currentGeneId, annotationFile);
             if (geneGffContent.trim().isEmpty()) {
-                showWarning("No GFF3 records were found for gene: " + currentGeneId);
+                showWarning(I18n.t("dialog.geneInfo.message.noGffRecords", "gene", currentGeneId));
                 return;
             }
 
@@ -715,7 +789,8 @@ public class GeneInfoViewerDialog extends JDialog {
             showGeneStructureAdvancedGraph(tempGff);
         } catch (Exception e) {
             logger.severe("Failed to open Gene Structure View (Advanced): " + e.getMessage());
-            showError("Open Failed", "Failed to open Gene Structure View (Advanced):\n" + e.getMessage());
+            showError(I18n.t("dialog.geneInfo.title.openFailed"),
+                I18n.t("dialog.geneInfo.error.openFailed", "error", e.getMessage()));
         }
     }
 
@@ -729,7 +804,7 @@ public class GeneInfoViewerDialog extends JDialog {
         JIGBasePanel basePanel = new JIGBasePanel(graphWidth, graphHeight);
         JIGSubPanel subPanel = drawer.postGraph("", basePanel);
         if (subPanel == null) {
-            throw new Exception("TBtools failed to create the gene structure graph.");
+            throw new Exception(I18n.t("dialog.geneInfo.error.geneStructureGraph"));
         }
 
         subPanel.setDrawColor(null);
@@ -748,7 +823,7 @@ public class GeneInfoViewerDialog extends JDialog {
         basePanel.setPreferredSize(new Dimension(graphWidth, graphHeight));
 
         JDialog dialog = new JDialog(this,
-            "TBtools - Gene Structure View (Advanced) - " + currentGeneId,
+            I18n.t("dialog.geneInfo.title.geneStructure", "gene", currentGeneId),
             Dialog.ModalityType.MODELESS);
         dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         dialog.setLayout(new BorderLayout());
@@ -988,11 +1063,12 @@ public class GeneInfoViewerDialog extends JDialog {
      */
     private void updateSearchStatus() {
         if (currentSpecies == null) {
-            statusLabel.setText("No species available. Please import species data first.");
+            statusLabel.setText(I18n.t("dialog.geneInfo.status.noSpeciesAvailable"));
             statusLabel.setForeground(Color.RED);
             setSearchEnabled(false);
         } else {
-            statusLabel.setText("Enter a gene ID and click Search (Species: " + currentSpecies.getDisplayName() + ")");
+            statusLabel.setText(I18n.t("dialog.geneInfo.status.enterGeneId",
+                "species", currentSpecies.getDisplayName()));
             statusLabel.setForeground(Color.BLUE);
             setSearchEnabled(true);
         }
@@ -1037,7 +1113,8 @@ public class GeneInfoViewerDialog extends JDialog {
         java.util.List<String> dynamicExamples = extractExampleGenesFromSpecies(speciesKey);
         if (!dynamicExamples.isEmpty()) {
             examples.addAll(dynamicExamples.subList(0, Math.min(5, dynamicExamples.size())));
-            speciesExamplePlaceholders.put(speciesKey, "e.g., " + String.join(", ", examples.subList(0, Math.min(3, examples.size()))));
+            speciesExamplePlaceholders.put(speciesKey, I18n.t("dialog.geneInfo.placeholder.examples", "examples",
+                    String.join(", ", examples.subList(0, Math.min(3, examples.size())))));
         } else {
             // Fallback to predefined examples only if no real data available
             if (speciesKey.contains("Arabidopsis") || speciesKey.contains("thaliana")) {
@@ -1046,14 +1123,16 @@ public class GeneInfoViewerDialog extends JDialog {
                 examples.add("AT1G01030");
                 examples.add("AT1G01040");
                 examples.add("AT2G01010");
-                speciesExamplePlaceholders.put(speciesKey, "e.g., AT1G01010, AT1G01020");
+                speciesExamplePlaceholders.put(speciesKey,
+                    I18n.t("dialog.geneInfo.placeholder.examples", "examples", "AT1G01010, AT1G01020"));
             } else if (speciesKey.contains("Ananas") || speciesKey.contains("comosus")) {
                 examples.add("lcfv2_00788");
                 examples.add("lcfv2_18097");
                 examples.add("lcfv2_26534");
                 examples.add("lcfv2_01236");
                 examples.add("lcfv2_25203");
-                speciesExamplePlaceholders.put(speciesKey, "e.g., lcfv2_00788, lcfv2_18097");
+                speciesExamplePlaceholders.put(speciesKey,
+                    I18n.t("dialog.geneInfo.placeholder.examples", "examples", "lcfv2_00788, lcfv2_18097"));
             } else {
                 // Last resort generic examples
                 examples.add("Gene001");
@@ -1061,7 +1140,8 @@ public class GeneInfoViewerDialog extends JDialog {
                 examples.add("Gene003");
                 examples.add("Gene004");
                 examples.add("Gene005");
-                speciesExamplePlaceholders.put(speciesKey, "e.g., Gene001, Gene002");
+                speciesExamplePlaceholders.put(speciesKey,
+                    I18n.t("dialog.geneInfo.placeholder.examples", "examples", "Gene001, Gene002"));
             }
         }
 
@@ -1338,7 +1418,7 @@ public class GeneInfoViewerDialog extends JDialog {
      */
     private void updatePlaceholderForSpecies() {
         if (currentSpecies == null) {
-            geneIdField.setPlaceholder("Select species to see examples");
+            geneIdField.setPlaceholder(I18n.t("dialog.geneInfo.placeholder.selectSpecies"));
             exampleButton.setEnabled(false);
         } else {
             // Use species directory name as key for precise version matching
@@ -1349,7 +1429,8 @@ public class GeneInfoViewerDialog extends JDialog {
             if (placeholder != null) {
                 geneIdField.setPlaceholder(placeholder);
             } else {
-                geneIdField.setPlaceholder("Enter gene ID (e.g., " + currentSpecies.getSpeciesName() + "_gene001)");
+                geneIdField.setPlaceholder(I18n.t("dialog.geneInfo.placeholder.geneId",
+                    "name", currentSpecies.getSpeciesName()));
             }
             exampleButton.setEnabled(true);
         }
@@ -1360,7 +1441,7 @@ public class GeneInfoViewerDialog extends JDialog {
      */
     private void showExampleGenesPopup() {
         if (currentSpecies == null) {
-            showWarning("Please select a species first to see example gene IDs.");
+            showWarning(I18n.t("dialog.geneInfo.message.selectSpeciesForExamples"));
             return;
         }
 
@@ -1369,15 +1450,16 @@ public class GeneInfoViewerDialog extends JDialog {
 
         java.util.List<String> examples = speciesExampleGenes.get(speciesKey);
         if (examples == null || examples.isEmpty()) {
-            showWarning("No example gene IDs available for this species.");
+            showWarning(I18n.t("dialog.geneInfo.message.noExampleGenes"));
             return;
         }
 
         // Create popup menu
-        javax.swing.JPopupMenu popupMenu = new javax.swing.JPopupMenu("Example Gene IDs");
+        javax.swing.JPopupMenu popupMenu = new javax.swing.JPopupMenu(I18n.t("dialog.geneInfo.menu.exampleGeneIds"));
 
         // Add header
-        javax.swing.JLabel headerLabel = new javax.swing.JLabel("Example Gene IDs for " + currentSpecies.getDisplayName());
+        javax.swing.JLabel headerLabel = new javax.swing.JLabel(I18n.t("dialog.geneInfo.label.exampleGeneIdsFor",
+            "species", currentSpecies.getDisplayName()));
         headerLabel.setFont(SimpleGenomeHubStyle.bold(headerLabel.getFont(), 12f));
         headerLabel.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
         popupMenu.add(headerLabel);
@@ -1455,7 +1537,7 @@ public class GeneInfoViewerDialog extends JDialog {
     }
     
     private void showWarning(String message) {
-        JOptionPane.showMessageDialog(this, message, "Warning", JOptionPane.WARNING_MESSAGE);
+        JOptionPane.showMessageDialog(this, message, I18n.t("common.warning"), JOptionPane.WARNING_MESSAGE);
     }
     
     private void showError(String title, String message) {
@@ -1465,12 +1547,12 @@ public class GeneInfoViewerDialog extends JDialog {
     private void openBlastAnalysisForSequence(SpeciesInfo species, BlastConfig.SequenceType sequenceType,
                                               String fastaSequence) {
         if (species == null) {
-            showWarning("Please select a database/species before running BLAST.");
+            showWarning(I18n.t("dialog.geneInfo.message.selectDbBeforeBlast"));
             return;
         }
 
         if (fastaSequence == null || fastaSequence.trim().isEmpty()) {
-            showWarning("No sequence is available to send to BLAST.");
+            showWarning(I18n.t("dialog.geneInfo.message.noSequenceForBlast"));
             return;
         }
 
@@ -1479,7 +1561,8 @@ public class GeneInfoViewerDialog extends JDialog {
             dialog.setVisible(true);
         } catch (Exception e) {
             logger.severe("Failed to open BLAST Analysis dialog: " + e.getMessage());
-            showError("BLAST Analysis Error", "Failed to open BLAST Analysis:\n" + e.getMessage());
+            showError(I18n.t("dialog.geneInfo.title.blastError"),
+                I18n.t("dialog.geneInfo.error.blastOpenFailed", "error", e.getMessage()));
         }
     }
     
@@ -1495,7 +1578,6 @@ public class GeneInfoViewerDialog extends JDialog {
         private JTextArea cdsArea;
         private JTextArea proteinArea;
         private JLabel statsLabel;
-        private JButton exportButton;
         private JButton runBlastButton;
         private GeneSearchResult currentResult;
         
@@ -1528,15 +1610,13 @@ public class GeneInfoViewerDialog extends JDialog {
             proteinArea.setWrapStyleWord(false);
             
             // Add scroll panes
-            sequenceTabs.addTab("Transcript", new JScrollPane(transcriptArea));
-            sequenceTabs.addTab("CDS", new JScrollPane(cdsArea));
-            sequenceTabs.addTab("Protein", new JScrollPane(proteinArea));
+            sequenceTabs.addTab(I18n.t("dialog.geneInfo.tab.transcript"), new JScrollPane(transcriptArea));
+            sequenceTabs.addTab(I18n.t("dialog.geneInfo.tab.cds"), new JScrollPane(cdsArea));
+            sequenceTabs.addTab(I18n.t("dialog.geneInfo.tab.protein"), new JScrollPane(proteinArea));
             
             // Stats and controls
-            statsLabel = new JLabel("No sequence data loaded");
-            exportButton = new JButton("Export Sequences");
-            exportButton.setEnabled(false);
-            runBlastButton = new JButton("Run BLAST Analysis");
+            statsLabel = new JLabel(I18n.t("dialog.geneInfo.status.noSequenceData"));
+            runBlastButton = new JButton(I18n.t("dialog.geneInfo.button.runBlast"));
             runBlastButton.setEnabled(false);
         }
         
@@ -1552,14 +1632,12 @@ public class GeneInfoViewerDialog extends JDialog {
 
             JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
             buttonPanel.add(runBlastButton);
-            buttonPanel.add(exportButton);
             bottomPanel.add(buttonPanel, BorderLayout.EAST);
 
             add(bottomPanel, BorderLayout.SOUTH);
         }
 
         private void setupEventHandlers() {
-            exportButton.addActionListener(e -> exportSequences());
             runBlastButton.addActionListener(e -> runBlastAnalysis());
             sequenceTabs.addChangeListener(e -> updateBlastButtonState());
         }
@@ -1569,8 +1647,9 @@ public class GeneInfoViewerDialog extends JDialog {
             
             if (result == null || !result.hasSequenceData()) {
                 clearData();
-                statsLabel.setText("No sequence data available for gene: " + 
-                    (result != null ? result.getGeneId() : "unknown"));
+                statsLabel.setText(I18n.t("dialog.geneInfo.status.noSequenceForGene",
+                    "gene", result != null ? result.getGeneId()
+                        : I18n.t("dialog.geneInfo.value.unknown")));
                 return;
             }
             
@@ -1583,7 +1662,7 @@ public class GeneInfoViewerDialog extends JDialog {
                 transcriptArea.setText((transcriptHeader != null ? transcriptHeader + "\n" : "") + 
                                      formatSequence(transcript));
             } else {
-                transcriptArea.setText("No transcript sequence available");
+                transcriptArea.setText(I18n.t("dialog.geneInfo.message.noTranscript"));
             }
             
             // Load CDS sequence
@@ -1593,7 +1672,7 @@ public class GeneInfoViewerDialog extends JDialog {
                 cdsArea.setText((cdsHeader != null ? cdsHeader + "\n" : "") + 
                                formatSequence(cds));
             } else {
-                cdsArea.setText("No CDS sequence available");
+                cdsArea.setText(I18n.t("dialog.geneInfo.message.noCds"));
             }
             
             // Load protein sequence
@@ -1603,12 +1682,11 @@ public class GeneInfoViewerDialog extends JDialog {
                 proteinArea.setText((proteinHeader != null ? proteinHeader + "\n" : "") + 
                                    formatSequence(protein));
             } else {
-                proteinArea.setText("No protein sequence available");
+                proteinArea.setText(I18n.t("dialog.geneInfo.message.noProtein"));
             }
             
             // Update stats
             updateStats(sequences);
-            exportButton.setEnabled(true);
             updateBlastButtonState();
         }
         
@@ -1631,8 +1709,8 @@ public class GeneInfoViewerDialog extends JDialog {
             int cdsLen = getSequenceLength(sequences.get("cds"));
             int proteinLen = getSequenceLength(sequences.get("protein"));
             
-            String stats = String.format("Sequences loaded - Transcript: %d bp, CDS: %d bp, Protein: %d aa",
-                transcriptLen, cdsLen, proteinLen);
+            String stats = I18n.t("dialog.geneInfo.status.sequencesLoaded",
+                "transcript", transcriptLen, "cds", cdsLen, "protein", proteinLen);
             statsLabel.setText(stats);
         }
         
@@ -1717,7 +1795,7 @@ public class GeneInfoViewerDialog extends JDialog {
             if (currentResult == null) return;
             
             JFileChooser fileChooser = new JFileChooser();
-            fileChooser.setDialogTitle("Export Sequences");
+            fileChooser.setDialogTitle(I18n.t("dialog.geneInfo.button.exportSequences"));
             fileChooser.setSelectedFile(new File(currentResult.getGeneId() + "_sequences.fasta"));
             
             if (fileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
@@ -1725,12 +1803,12 @@ public class GeneInfoViewerDialog extends JDialog {
                     File outputFile = fileChooser.getSelectedFile();
                     exportSequencesToFile(outputFile);
                     JOptionPane.showMessageDialog(this, 
-                        "Sequences exported successfully to:\n" + outputFile.getAbsolutePath(),
-                        "Export Successful", JOptionPane.INFORMATION_MESSAGE);
+                        I18n.t("dialog.geneInfo.message.sequencesExported", "path", outputFile.getAbsolutePath()),
+                        I18n.t("dialog.geneInfo.title.exportSuccess"), JOptionPane.INFORMATION_MESSAGE);
                 } catch (Exception e) {
                     JOptionPane.showMessageDialog(this,
-                        "Failed to export sequences:\n" + e.getMessage(),
-                        "Export Failed", JOptionPane.ERROR_MESSAGE);
+                        I18n.t("dialog.geneInfo.error.sequencesExportFailed", "error", e.getMessage()),
+                        I18n.t("dialog.geneInfo.title.exportFailed"), JOptionPane.ERROR_MESSAGE);
                 }
             }
         }
@@ -1775,10 +1853,13 @@ public class GeneInfoViewerDialog extends JDialog {
             transcriptArea.setText("");
             cdsArea.setText("");
             proteinArea.setText("");
-            statsLabel.setText("No sequence data loaded");
-            exportButton.setEnabled(false);
+            statsLabel.setText(I18n.t("dialog.geneInfo.status.noSequenceData"));
             runBlastButton.setEnabled(false);
             currentResult = null;
+        }
+
+        boolean hasExportableData() {
+            return currentResult != null && currentResult.hasSequenceData();
         }
         
         public void exportData(File exportDir, String prefix) throws Exception {
@@ -1814,13 +1895,11 @@ public class GeneInfoViewerDialog extends JDialog {
         private DefaultTableModel keggTableModel;
         private DefaultTableModel allTableModel;
         private JLabel statsLabel;
-        private JButton exportButton;
         private GeneSearchResult currentResult;
         
         public AnnotationInfoPanel() {
             initializeComponents();
             setupLayout();
-            setupEventHandlers();
         }
         
         private void initializeComponents() {
@@ -1828,30 +1907,10 @@ public class GeneInfoViewerDialog extends JDialog {
             
             // Create table models
             String[] columnNames = {"Type", "ID", "Term", "Description"};
-            otherTableModel = new DefaultTableModel(columnNames, 0) {
-                @Override
-                public boolean isCellEditable(int row, int column) {
-                    return false;
-                }
-            };
-            goTableModel = new DefaultTableModel(columnNames, 0) {
-                @Override
-                public boolean isCellEditable(int row, int column) {
-                    return false;
-                }
-            };
-            keggTableModel = new DefaultTableModel(columnNames, 0) {
-                @Override
-                public boolean isCellEditable(int row, int column) {
-                    return false;
-                }
-            };
-            allTableModel = new DefaultTableModel(columnNames, 0) {
-                @Override
-                public boolean isCellEditable(int row, int column) {
-                    return false;
-                }
-            };
+            otherTableModel = createAnnotationTableModel(columnNames);
+            goTableModel = createAnnotationTableModel(columnNames);
+            keggTableModel = createAnnotationTableModel(columnNames);
+            allTableModel = createAnnotationTableModel(columnNames);
             
             // Create tables
             otherTable = new JTable(otherTableModel);
@@ -1866,20 +1925,21 @@ public class GeneInfoViewerDialog extends JDialog {
             configureTable(allTable);
             
             // Add to tabs - OTHER ANNOTATIONS FIRST as requested
-            annotationTabs.addTab("Other Annotations", new JScrollPane(otherTable));
-            annotationTabs.addTab("GO Annotations", new JScrollPane(goTable));
-            annotationTabs.addTab("KEGG Pathways", new JScrollPane(keggTable));
-            annotationTabs.addTab("All Annotations", new JScrollPane(allTable));
+            annotationTabs.addTab(I18n.t("dialog.geneInfo.tab.otherAnnotations"), new JScrollPane(otherTable));
+            annotationTabs.addTab(I18n.t("dialog.geneInfo.tab.goAnnotations"), new JScrollPane(goTable));
+            annotationTabs.addTab(I18n.t("dialog.geneInfo.tab.keggPathways"), new JScrollPane(keggTable));
+            annotationTabs.addTab(I18n.t("dialog.geneInfo.tab.allAnnotations"), new JScrollPane(allTable));
             
             // Stats and controls
-            statsLabel = new JLabel("No annotation data loaded");
-            exportButton = new JButton("Export Annotations");
-            exportButton.setEnabled(false);
+            statsLabel = new JLabel(I18n.t("dialog.geneInfo.status.noAnnotationData"));
         }
         
         private void configureTable(JTable table) {
             table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-            table.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+            table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+            table.setDefaultEditor(Object.class, createReadOnlyCellEditor());
+            table.setRowHeight(26);
+            installCellTooltips(table);
             table.getTableHeader().setReorderingAllowed(false);
             
             // Set column widths
@@ -1887,8 +1947,56 @@ public class GeneInfoViewerDialog extends JDialog {
                 table.getColumnModel().getColumn(0).setPreferredWidth(80);  // Type
                 table.getColumnModel().getColumn(1).setPreferredWidth(120); // ID
                 table.getColumnModel().getColumn(2).setPreferredWidth(150); // Term
-                table.getColumnModel().getColumn(3).setPreferredWidth(300); // Description
+                table.getColumnModel().getColumn(3).setPreferredWidth(420); // Description
             }
+        }
+
+        private static void installCellTooltips(JTable table) {
+            DefaultTableCellRenderer renderer = new DefaultTableCellRenderer() {
+                @Override
+                public Component getTableCellRendererComponent(JTable source, Object value, boolean isSelected,
+                                                               boolean hasFocus, int row, int column) {
+                    super.getTableCellRendererComponent(source, value, isSelected, hasFocus, row, column);
+                    setToolTipText(value == null ? null : value.toString());
+                    return this;
+                }
+            };
+            for (int i = 0; i < table.getColumnCount(); i++) {
+                table.getColumnModel().getColumn(i).setCellRenderer(renderer);
+            }
+        }
+
+        private static void applyContentColumnWidths(JTable table) {
+            int[] minimums = {70, 110, 150, 260};
+            int[] maximums = {170, 260, 340, 620};
+            int columns = Math.min(table.getColumnCount(), 4);
+            for (int col = 0; col < columns; col++) {
+                int width = minimums[col];
+                for (int row = 0; row < table.getRowCount(); row++) {
+                    Component component = table.prepareRenderer(table.getCellRenderer(row, col), row, col);
+                    width = Math.max(width, component.getPreferredSize().width + 18);
+                }
+                width = Math.min(width, maximums[col]);
+                table.getColumnModel().getColumn(col).setPreferredWidth(width);
+            }
+        }
+
+        private static DefaultTableModel createAnnotationTableModel(String[] columnNames) {
+            return new DefaultTableModel(columnNames, 0) {
+                @Override
+                public boolean isCellEditable(int row, int column) {
+                    return true;
+                }
+            };
+        }
+
+        private static DefaultCellEditor createReadOnlyCellEditor() {
+            JTextField field = new JTextField();
+            field.setEditable(false);
+            field.setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 4));
+            DefaultCellEditor editor = new DefaultCellEditor(field);
+            editor.setClickCountToStart(2);
+            return editor;
         }
         
         private void setupLayout() {
@@ -1896,17 +2004,12 @@ public class GeneInfoViewerDialog extends JDialog {
             
             add(annotationTabs, BorderLayout.CENTER);
             
-            // Bottom panel for stats and controls
+            // Bottom panel for stats
             JPanel bottomPanel = new JPanel(new BorderLayout());
             bottomPanel.setBorder(BorderFactory.createEtchedBorder());
             bottomPanel.add(statsLabel, BorderLayout.WEST);
-            bottomPanel.add(exportButton, BorderLayout.EAST);
             
             add(bottomPanel, BorderLayout.SOUTH);
-        }
-        
-        private void setupEventHandlers() {
-            exportButton.addActionListener(e -> exportAnnotations());
         }
         
         public void loadGeneData(GeneSearchResult result) {
@@ -1914,8 +2017,9 @@ public class GeneInfoViewerDialog extends JDialog {
             
             if (result == null || !result.hasAnnotationData()) {
                 clearData();
-                statsLabel.setText("No annotation data available for gene: " + 
-                    (result != null ? result.getGeneId() : "unknown"));
+                statsLabel.setText(I18n.t("dialog.geneInfo.status.noAnnotationForGene",
+                    "gene", result != null ? result.getGeneId()
+                        : I18n.t("dialog.geneInfo.value.unknown")));
                 return;
             }
             
@@ -1956,23 +2060,27 @@ public class GeneInfoViewerDialog extends JDialog {
             }
             
             // Update stats
-            String stats = String.format("Annotations loaded - Total: %d, Other: %d, GO: %d, KEGG: %d",
-                annotations.size(), otherCount, goCount, keggCount);
+            String stats = I18n.t("dialog.geneInfo.status.annotationsLoaded",
+                "total", annotations.size(), "other", otherCount,
+                "go", goCount, "kegg", keggCount);
             statsLabel.setText(stats);
             
-            exportButton.setEnabled(true);
+            applyContentColumnWidths(otherTable);
+            applyContentColumnWidths(goTable);
+            applyContentColumnWidths(keggTable);
+            applyContentColumnWidths(allTable);
         }
 
         public void showLoadingState(String geneId) {
             clearData();
-            statsLabel.setText("Loading annotations for gene: " + geneId + "...");
+            statsLabel.setText(I18n.t("dialog.geneInfo.status.loadingAnnotations", "gene", geneId));
         }
         
         private void exportAnnotations() {
             if (currentResult == null) return;
             
             JFileChooser fileChooser = new JFileChooser();
-            fileChooser.setDialogTitle("Export Annotations");
+            fileChooser.setDialogTitle(I18n.t("dialog.geneInfo.button.exportAnnotations"));
             fileChooser.setSelectedFile(new File(currentResult.getGeneId() + "_annotations.tsv"));
             
             if (fileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
@@ -1980,12 +2088,12 @@ public class GeneInfoViewerDialog extends JDialog {
                     File outputFile = fileChooser.getSelectedFile();
                     exportAnnotationsToFile(outputFile);
                     JOptionPane.showMessageDialog(this, 
-                        "Annotations exported successfully to:\n" + outputFile.getAbsolutePath(),
-                        "Export Successful", JOptionPane.INFORMATION_MESSAGE);
+                        I18n.t("dialog.geneInfo.message.annotationsExported", "path", outputFile.getAbsolutePath()),
+                        I18n.t("dialog.geneInfo.title.exportSuccess"), JOptionPane.INFORMATION_MESSAGE);
                 } catch (Exception e) {
                     JOptionPane.showMessageDialog(this,
-                        "Failed to export annotations:\n" + e.getMessage(),
-                        "Export Failed", JOptionPane.ERROR_MESSAGE);
+                        I18n.t("dialog.geneInfo.error.annotationsExportFailed", "error", e.getMessage()),
+                        I18n.t("dialog.geneInfo.title.exportFailed"), JOptionPane.ERROR_MESSAGE);
                 }
             }
         }
@@ -2013,9 +2121,12 @@ public class GeneInfoViewerDialog extends JDialog {
             goTableModel.setRowCount(0);
             keggTableModel.setRowCount(0);
             allTableModel.setRowCount(0);
-            statsLabel.setText("No annotation data loaded");
-            exportButton.setEnabled(false);
+            statsLabel.setText(I18n.t("dialog.geneInfo.status.noAnnotationData"));
             currentResult = null;
+        }
+
+        boolean hasExportableData() {
+            return currentResult != null && currentResult.hasAnnotationData();
         }
         
         public void exportData(File exportDir, String prefix) throws Exception {
@@ -2033,7 +2144,6 @@ public class GeneInfoViewerDialog extends JDialog {
         
         private JTabbedPane experimentTabs;
         private JLabel statsLabel;
-        private JButton exportButton;
         private JButton heatmapButton;
         private GeneSearchResult currentResult;
         private Map<String, ExpressionExperimentPanel> experimentPanels;
@@ -2050,10 +2160,8 @@ public class GeneInfoViewerDialog extends JDialog {
             experimentTabs = new JTabbedPane();
             
             // Stats and controls
-            statsLabel = new JLabel("No expression data loaded");
-            exportButton = new JButton("Export All Expression Data");
-            exportButton.setEnabled(false);
-            heatmapButton = new JButton("Generate Multi-Experiment Heatmap");
+            statsLabel = new JLabel(I18n.t("dialog.geneInfo.status.noExpressionData"));
+            heatmapButton = new JButton(I18n.t("dialog.geneInfo.button.heatmap"));
             heatmapButton.setEnabled(false);
         }
         
@@ -2069,29 +2177,28 @@ public class GeneInfoViewerDialog extends JDialog {
             
             JPanel buttonPanel = new JPanel(new FlowLayout());
             buttonPanel.add(heatmapButton);
-            buttonPanel.add(exportButton);
             bottomPanel.add(buttonPanel, BorderLayout.EAST);
             
             add(bottomPanel, BorderLayout.SOUTH);
         }
         
         private void setupEventHandlers() {
-            exportButton.addActionListener(e -> exportAllExpressionData());
-            heatmapButton.addActionListener(e -> generateMultiExperimentHeatmap());
+            heatmapButton.addActionListener(e -> openMultiExperimentHeatmap());
         }
         
         public void loadGeneData(GeneSearchResult result) {
-            this.currentResult = result;
+            // clearData() resets currentResult, so it must run before the new result is kept;
+            // otherwise the expression exports lose their data source.
+            clearData();
             
             if (result == null || !result.hasExpressionData()) {
-                clearData();
-                statsLabel.setText("No expression data available for gene: " + 
-                    (result != null ? result.getGeneId() : "unknown"));
+                statsLabel.setText(I18n.t("dialog.geneInfo.status.noExpressionForGene",
+                    "gene", result != null ? result.getGeneId()
+                        : I18n.t("dialog.geneInfo.value.unknown")));
                 return;
             }
             
-            // Clear existing tabs and panels
-            clearData();
+            this.currentResult = result;
             
             Map<String, ExpressionData> expressionData = result.getExpressionData();
             int totalSamples = 0;
@@ -2113,22 +2220,24 @@ public class GeneInfoViewerDialog extends JDialog {
             }
             
             // Update stats
-            String stats = String.format("Expression data loaded - %d experiments, %d samples total",
-                expressionData.size(), totalSamples);
+            String stats = I18n.t("dialog.geneInfo.status.expressionLoaded",
+                "experiments", expressionData.size(), "samples", totalSamples);
             statsLabel.setText(stats);
             
-            exportButton.setEnabled(true);
             heatmapButton.setEnabled(totalSamples > 0);
         }
         
         private String getExperimentDisplayName(String experimentId) {
             // Try to get a more user-friendly name based on experiment ID
             if (experimentId.contains("1758030625546")) {
-                return "Pineapple Peel Color (" + experimentId.substring(experimentId.length() - 6) + ")";
+                return I18n.t("dialog.geneInfo.tab.experiment.pineapplePeel",
+                    "id", experimentId.substring(experimentId.length() - 6));
             } else if (experimentId.contains("1758032734365")) {
-                return "Ethylene Flowering (" + experimentId.substring(experimentId.length() - 6) + ")";
+                return I18n.t("dialog.geneInfo.tab.experiment.ethyleneFlowering",
+                    "id", experimentId.substring(experimentId.length() - 6));
             } else if (experimentId.contains("1758079627381")) {
-                return "Fruit Development (" + experimentId.substring(experimentId.length() - 6) + ")";
+                return I18n.t("dialog.geneInfo.tab.experiment.fruitDevelopment",
+                    "id", experimentId.substring(experimentId.length() - 6));
             } else {
                 return experimentId.length() > 12 ? experimentId.substring(0, 12) + "..." : experimentId;
             }
@@ -2138,7 +2247,7 @@ public class GeneInfoViewerDialog extends JDialog {
             if (currentResult == null) return;
             
             JFileChooser fileChooser = new JFileChooser();
-            fileChooser.setDialogTitle("Export All Expression Data");
+            fileChooser.setDialogTitle(I18n.t("dialog.geneInfo.button.exportAllExpression"));
             fileChooser.setSelectedFile(new File(currentResult.getGeneId() + "_all_expression.tsv"));
             
             if (fileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
@@ -2146,12 +2255,12 @@ public class GeneInfoViewerDialog extends JDialog {
                     File outputFile = fileChooser.getSelectedFile();
                     exportExpressionToFile(outputFile);
                     JOptionPane.showMessageDialog(this, 
-                        "Expression data exported successfully to:\n" + outputFile.getAbsolutePath(),
-                        "Export Successful", JOptionPane.INFORMATION_MESSAGE);
+                        I18n.t("dialog.geneInfo.message.expressionExported", "path", outputFile.getAbsolutePath()),
+                        I18n.t("dialog.geneInfo.title.exportSuccess"), JOptionPane.INFORMATION_MESSAGE);
                 } catch (Exception e) {
                     JOptionPane.showMessageDialog(this,
-                        "Failed to export expression data:\n" + e.getMessage(),
-                        "Export Failed", JOptionPane.ERROR_MESSAGE);
+                        I18n.t("dialog.geneInfo.error.expressionExportFailed", "error", e.getMessage()),
+                        I18n.t("dialog.geneInfo.title.exportFailed"), JOptionPane.ERROR_MESSAGE);
                 }
             }
         }
@@ -2178,18 +2287,52 @@ public class GeneInfoViewerDialog extends JDialog {
             }
         }
         
-        private void generateMultiExperimentHeatmap() {
-            JOptionPane.showMessageDialog(this,
-                "Multi-experiment heatmap generation will be available in future versions.\n" +
-                "For now, you can use individual experiment charts in each tab.",
-                "Feature Coming Soon", JOptionPane.INFORMATION_MESSAGE);
+        /**
+         * Exports the values of the experiment the user is currently looking at.
+         */
+        void exportCurrentExperimentData() {
+            Component selected = experimentTabs.getSelectedComponent();
+            if (selected instanceof ExpressionExperimentPanel) {
+                ((ExpressionExperimentPanel) selected).exportExperimentData();
+            }
+        }
+
+        boolean hasExportableData() {
+            return currentResult != null && currentResult.hasExpressionData();
+        }
+
+        private void openMultiExperimentHeatmap() {
+            if (currentResult == null || !currentResult.hasExpressionData()) {
+                return;
+            }
+            Map<String, ExpressionData> expressionData = currentResult.getExpressionData();
+            Map<String, String> labels = new LinkedHashMap<>();
+            for (String experimentId : expressionData.keySet()) {
+                labels.put(experimentId, getHeatmapExperimentLabel(experimentId));
+            }
+            MultiExperimentHeatmapDialog dialog = new MultiExperimentHeatmapDialog(
+                SwingUtilities.getWindowAncestor(this), currentResult.getGeneId(),
+                expressionData, labels);
+            dialog.setVisible(true);
+        }
+
+        /** Full experiment title for the heatmap's group band; the ID stays as the fallback. */
+        private String getHeatmapExperimentLabel(String experimentId) {
+            SpeciesInfo species = currentResult != null ? currentResult.getSpecies() : null;
+            if (species != null) {
+                ExpressionExperiment experiment = species.getExpressionExperiment(experimentId);
+                if (experiment != null && experiment.getTitle() != null
+                        && !experiment.getTitle().trim().isEmpty()) {
+                    return experiment.getTitle().trim();
+                }
+            }
+            return experimentId;
         }
         
         public void clearData() {
             experimentTabs.removeAll();
             experimentPanels.clear();
-            statsLabel.setText("No expression data loaded");
-            exportButton.setEnabled(false);
+            statsLabel.setText(I18n.t("dialog.geneInfo.status.noExpressionData"));
             heatmapButton.setEnabled(false);
             currentResult = null;
         }
@@ -2214,9 +2357,8 @@ public class GeneInfoViewerDialog extends JDialog {
         private JTable dataTable;
         private DefaultTableModel tableModel;
         private JPanel chartPanel;
+        private BarChartPanel chartView;
         private JLabel statsLabel;
-        private JButton exportButton;
-        private JButton chartButton;
         
         public ExpressionExperimentPanel(String experimentId, ExpressionData expressionData, String geneId) {
             this.experimentId = experimentId;
@@ -2265,19 +2407,19 @@ public class GeneInfoViewerDialog extends JDialog {
                 dataTable.getColumnModel().getColumn(2).setPreferredWidth(80);  // Rank
             }
             
-            // Chart panel - placeholder for now, will add JIGplot integration
-            chartPanel = new JPanel();
+            // Chart panel: one persistent view that paints from the table's current order. Rebuilding
+            // the view on every selection/sort was what left the right side blank.
+            chartPanel = new JPanel(new BorderLayout());
             chartPanel.setPreferredSize(new Dimension(600, 300));
-            chartPanel.setBorder(BorderFactory.createTitledBorder("Expression Bar Chart"));
+            chartPanel.setBorder(BorderFactory.createTitledBorder(
+                I18n.t("dialog.geneInfo.section.expressionChart")));
             chartPanel.setBackground(Color.WHITE);
-            
-            // Create a simple bar chart using Java2D for now
-            createSimpleBarChart();
+            chartView = new BarChartPanel();
+            chartView.setBackground(Color.WHITE);
+            chartPanel.add(chartView, BorderLayout.CENTER);
             
             // Controls
-            statsLabel = new JLabel("Loading expression data...");
-            exportButton = new JButton("Export This Experiment");
-            chartButton = new JButton("Refresh Chart");
+            statsLabel = new JLabel(I18n.t("dialog.geneInfo.status.loadingExpression"));
         }
         
         private void setupLayout() {
@@ -2293,34 +2435,25 @@ public class GeneInfoViewerDialog extends JDialog {
             
             add(splitPane, BorderLayout.CENTER);
             
-            // Bottom panel for stats and controls
+            // Bottom panel for stats
             JPanel bottomPanel = new JPanel(new BorderLayout());
             bottomPanel.setBorder(BorderFactory.createEtchedBorder());
             bottomPanel.add(statsLabel, BorderLayout.WEST);
-            
-            JPanel buttonPanel = new JPanel(new FlowLayout());
-            buttonPanel.add(chartButton);
-            buttonPanel.add(exportButton);
-            bottomPanel.add(buttonPanel, BorderLayout.EAST);
             
             add(bottomPanel, BorderLayout.SOUTH);
         }
         
         private void setupEventHandlers() {
-            exportButton.addActionListener(e -> exportExperimentData());
-            chartButton.addActionListener(e -> refreshChart());
-            
-            // Add table selection listener to sync chart with table order (like BLAST Panel)
+            // The chart paints from the table in view order, so it only needs a repaint:
+            // selecting a row highlights its bar, sorting redraws the bars in the new order.
             dataTable.getSelectionModel().addListSelectionListener(e -> {
                 if (!e.getValueIsAdjusting()) {
-                    refreshChart(); // Refresh chart when selection changes
+                    chartView.repaint();
                 }
             });
-            
-            // Add table model listener to sync chart when sorting changes
             dataTable.getRowSorter().addRowSorterListener(e -> {
                 if (e.getType() == javax.swing.event.RowSorterEvent.Type.SORTED) {
-                    refreshChart(); // Refresh chart when table is sorted
+                    chartView.repaint();
                 }
             });
         }
@@ -2349,8 +2482,10 @@ public class GeneInfoViewerDialog extends JDialog {
             double minValue = sortedEntries.isEmpty() ? 0.0 : sortedEntries.get(sortedEntries.size() - 1).getValue();
             double avgValue = sortedEntries.stream().mapToDouble(Map.Entry::getValue).average().orElse(0.0);
             
-            String stats = String.format("Experiment: %s | Samples: %d | Max: %.3f | Min: %.3f | Avg: %.3f",
-                getShortExperimentName(), sortedEntries.size(), maxValue, minValue, avgValue);
+            String stats = I18n.t("dialog.geneInfo.status.experimentStats",
+                "experiment", getShortExperimentName(), "samples", sortedEntries.size(),
+                "max", String.format("%.3f", maxValue), "min", String.format("%.3f", minValue),
+                "avg", String.format("%.3f", avgValue));
             statsLabel.setText(stats);
             
             // Refresh the chart
@@ -2364,24 +2499,24 @@ public class GeneInfoViewerDialog extends JDialog {
             return experimentId;
         }
         
-        private void createSimpleBarChart() {
-            chartPanel.removeAll();
-            
-            // Create a custom panel for drawing the bar chart
-            JPanel barChartPanel = new JPanel() {
-                @Override
-                protected void paintComponent(Graphics g) {
-                    super.paintComponent(g);
-                    drawBarChart(g);
-                }
-            };
-            
-            barChartPanel.setBackground(Color.WHITE);
-            chartPanel.setLayout(new BorderLayout());
-            chartPanel.add(barChartPanel, BorderLayout.CENTER);
+        /**
+         * One persistent chart view. It paints from the table in view order, so a repaint is
+         * enough after sorting or selection; nothing is rebuilt and no layout is lost.
+         */
+        private class BarChartPanel extends JPanel {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                drawBarChart(g);
+            }
         }
         
         private void drawBarChart(Graphics g) {
+            int panelWidth = chartView.getWidth();
+            int panelHeight = chartView.getHeight();
+            if (panelWidth <= 0 || panelHeight <= 0) {
+                return;
+            }
             if (expressionData == null || expressionData.getExpressionValues().isEmpty()) {
                 g.setColor(Color.GRAY);
                 g.drawString("No expression data to display", 50, 150);
@@ -2391,7 +2526,7 @@ public class GeneInfoViewerDialog extends JDialog {
             Graphics2D g2d = (Graphics2D) g;
             g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
             
-            // Get data in the same order as the current table sorting (like BLAST Panel)
+            // Get data in the same order as the current table sorting
             List<Map.Entry<String, Double>> chartData = new ArrayList<>();
             
             // Extract data from table in its current sorted order
@@ -2404,9 +2539,14 @@ public class GeneInfoViewerDialog extends JDialog {
             
             if (chartData.isEmpty()) return;
             
+            int selectedRow = dataTable.getSelectedRow();
+            
             // Chart dimensions - leave more space for sample labels
-            int width = chartPanel.getWidth() - 40;
-            int height = chartPanel.getHeight() - 120; // More space for labels
+            int width = panelWidth - 40;
+            int height = panelHeight - 120; // More space for labels
+            if (width <= 0 || height <= 0) {
+                return;
+            }
             int x = 20;
             int y = 40;
             
@@ -2424,16 +2564,27 @@ public class GeneInfoViewerDialog extends JDialog {
                 int barX = x + i * (barWidth + 2);
                 int barY = y + height - barHeight;
                 
-                // Color gradient based on expression value (not position)
+                // Color gradient based on expression value (not position); the selected row
+                // is highlighted so the table selection has a visible meaning.
                 float valueRatio = (float) (value / maxValue);
                 Color barColor = new Color(
                     (int) (70 + valueRatio * 100),   // Red component
                     (int) (130 + valueRatio * 70),   // Green component  
                     (int) (180 + valueRatio * 75)    // Blue component
                 );
+                if (i == selectedRow) {
+                    barColor = new Color(224, 122, 30);
+                }
                 
                 g2d.setColor(barColor);
                 g2d.fillRect(barX, barY, barWidth, barHeight);
+                
+                if (i == selectedRow) {
+                    g2d.setColor(new Color(120, 55, 10));
+                    g2d.setStroke(new BasicStroke(2f));
+                    g2d.drawRect(barX - 1, barY - 1, barWidth + 1, Math.max(1, barHeight) + 1);
+                    g2d.setStroke(new BasicStroke(1f));
+                }
                 
                 // Draw value on top of bar
                 g2d.setColor(Color.BLACK);
@@ -2460,23 +2611,22 @@ public class GeneInfoViewerDialog extends JDialog {
             g2d.setFont(SimpleGenomeHubStyle.FONT_ARIAL_BOLD_12);
             String title = "Expression for " + geneId + " (Showing " + chartData.size() + " samples - Table Order)";
             int titleWidth = g2d.getFontMetrics().stringWidth(title);
-            g2d.drawString(title, (chartPanel.getWidth() - titleWidth) / 2, 20);
+            g2d.drawString(title, (panelWidth - titleWidth) / 2, 20);
             
             // Draw sort indicator
             g2d.setFont(SimpleGenomeHubStyle.FONT_ARIAL_ITALIC_10);
-            String sortInfo = "Tip: Click column headers to sort table and chart";
+            String sortInfo = "Tip: Click column headers to sort table and chart; select a row to highlight its bar";
             g2d.setColor(Color.BLUE);
-            g2d.drawString(sortInfo, 10, chartPanel.getHeight() - 5);
+            g2d.drawString(sortInfo, 10, panelHeight - 5);
         }
         
         private void refreshChart() {
-            createSimpleBarChart();
-            chartPanel.repaint();
+            chartView.repaint();
         }
         
         private void exportExperimentData() {
             JFileChooser fileChooser = new JFileChooser();
-            fileChooser.setDialogTitle("Export Experiment Data");
+            fileChooser.setDialogTitle(I18n.t("dialog.geneInfo.fileChooser.exportExperiment"));
             fileChooser.setSelectedFile(new File(geneId + "_" + experimentId + "_expression.tsv"));
             
             if (fileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
@@ -2484,12 +2634,12 @@ public class GeneInfoViewerDialog extends JDialog {
                     File outputFile = fileChooser.getSelectedFile();
                     exportToFile(outputFile);
                     JOptionPane.showMessageDialog(this, 
-                        "Experiment data exported successfully to:\n" + outputFile.getAbsolutePath(),
-                        "Export Successful", JOptionPane.INFORMATION_MESSAGE);
+                        I18n.t("dialog.geneInfo.message.experimentExported", "path", outputFile.getAbsolutePath()),
+                        I18n.t("dialog.geneInfo.title.exportSuccess"), JOptionPane.INFORMATION_MESSAGE);
                 } catch (Exception e) {
                     JOptionPane.showMessageDialog(this,
-                        "Failed to export experiment data:\n" + e.getMessage(),
-                        "Export Failed", JOptionPane.ERROR_MESSAGE);
+                        I18n.t("dialog.geneInfo.error.experimentExportFailed", "error", e.getMessage()),
+                        I18n.t("dialog.geneInfo.title.exportFailed"), JOptionPane.ERROR_MESSAGE);
                 }
             }
         }

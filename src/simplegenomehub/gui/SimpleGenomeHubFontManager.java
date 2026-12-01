@@ -116,7 +116,7 @@ public final class SimpleGenomeHubFontManager {
         scaleSlider.setMinorTickSpacing(5);
         scaleSlider.setSnapToTicks(true);
         scaleSlider.setPaintTicks(false);
-        scaleSlider.setToolTipText("Adjust application font size");
+        scaleSlider.setToolTipText(simplegenomehub.i18n.I18n.t("main.statusBar.fontTip"));
 
         final JLabel valueLabel = new JLabel(getScalePercent() + "%");
         valueLabel.setPreferredSize(new Dimension(42, valueLabel.getPreferredSize().height));
@@ -148,7 +148,7 @@ public final class SimpleGenomeHubFontManager {
         };
         panel.setOpaque(false);
 
-        JLabel compactLabel = new JLabel("Font");
+        JLabel compactLabel = new JLabel(simplegenomehub.i18n.I18n.t("main.statusBar.font"));
         compactLabel.setFont(SimpleGenomeHubStyle.plain(compactLabel.getFont(), 11f));
         JLabel smallA = new JLabel("A");
         smallA.setFont(SimpleGenomeHubStyle.plain(smallA.getFont(), 11f));

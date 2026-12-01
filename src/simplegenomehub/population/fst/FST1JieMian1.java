@@ -1,5 +1,7 @@
 package simplegenomehub.population.fst;
 
+import simplegenomehub.util.SpeciesDataEvents;
+
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
 import javax.swing.event.DocumentEvent;
@@ -16,6 +18,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import simplegenomehub.i18n.I18n;
 
 /**
  * FST1JieMian1 - 主界面窗口
@@ -61,13 +65,14 @@ public class FST1JieMian1 extends JDialog {
 
     /** Reports a finished run folder, falling back to a message when no handler is installed. */
     private void notifyResultsReady(File parameterDirectory) {
+        SpeciesDataEvents.fireChanged();
         if (resultHandler != null) {
             resultHandler.onResultsReady(parameterDirectory);
             return;
         }
         JOptionPane.showMessageDialog(this,
-            "FST results were written to:\n" + parameterDirectory.getAbsolutePath(),
-            "Calculation Finished", JOptionPane.INFORMATION_MESSAGE);
+            I18n.t("dialog.fstGrouping.message.resultsWritten", "path", parameterDirectory.getAbsolutePath()),
+            I18n.t("dialog.fstGrouping.dialogTitle.calculationFinished"), JOptionPane.INFORMATION_MESSAGE);
     }
 
     private JList<String> sampleList;
@@ -76,6 +81,7 @@ public class FST1JieMian1 extends JDialog {
     private JTextArea pop2Area;
     private JButton startButton;
     private JButton runNewComparisonsButton;  // 加载模式：运行新增的比较策略
+    private JButton addGroupButton;           // "Add a group"按钮（按组件身份查找，避免用显示文案做逻辑比较）
     private JTextField windowSizeField;
     private JTextField windowStepField;
     private JCheckBox sortChromosomesCheckBox;  // 展示时按染色体编号排序
@@ -109,7 +115,7 @@ public class FST1JieMian1 extends JDialog {
     
     public FST1JieMian1(Window parent, List<String> samples, String vcfFilePath, String genomeFilePath, String gff3FilePath, int windowSize, int stepSize) {
         // Modeless: the SimpleGenomeHub main window stays usable while groups are configured.
-        super(parent, "Sample Grouping", ModalityType.MODELESS);
+        super(parent, I18n.t("dialog.fstGrouping.title.sampleGrouping"), ModalityType.MODELESS);
         this.allSamples = samples;
         this.vcfFilePath = vcfFilePath;
         this.genomeFilePath = genomeFilePath;
@@ -129,7 +135,7 @@ public class FST1JieMian1 extends JDialog {
      * @param outputFolder 结果写回的目标文件夹（即加载进来的那个文件夹）
      */
     public FST1JieMian1(Window parent, FSTRunInfo.Info runInfo, File outputFolder) {
-        super(parent, "Groups & Comparison Strategy", ModalityType.MODELESS);
+        super(parent, I18n.t("dialog.fstGrouping.title.groupsAndStrategy"), ModalityType.MODELESS);
         this.loadMode = true;
         this.loadOutputFolder = outputFolder;
         this.loadGroups = (runInfo != null && runInfo.groups != null) ? runInfo.groups : new ArrayList<>();
@@ -161,19 +167,19 @@ public class FST1JieMian1 extends JDialog {
         JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
         topPanel.setBorder(BorderFactory.createTitledBorder(
             BorderFactory.createEtchedBorder(),
-            "Settings",
+            I18n.t("dialog.fstGrouping.section.settings"),
             TitledBorder.LEFT,
             TitledBorder.TOP
         ));
         
-        topPanel.add(new JLabel("Window Size:"));
+        topPanel.add(new JLabel(I18n.t("dialog.fstGrouping.label.windowSize")));
         windowSizeField = new JTextField(String.valueOf(windowSize), 12);
         windowSizeField.setPreferredSize(new Dimension(120, 25));
         final int[] windowSizeRef = {windowSize};
         windowSizeField.getDocument().addDocumentListener(createWindowSizeListener(windowSizeRef));
         topPanel.add(windowSizeField);
         
-        topPanel.add(new JLabel("Window Step:"));
+        topPanel.add(new JLabel(I18n.t("dialog.fstGrouping.label.windowStep")));
         windowStepField = new JTextField(String.valueOf(stepSize), 12);
         windowStepField.setPreferredSize(new Dimension(120, 25));
         final int[] stepSizeRef = {stepSize};
@@ -181,8 +187,8 @@ public class FST1JieMian1 extends JDialog {
         topPanel.add(windowStepField);
 
         // 染色体按编号排序选项（默认不勾选：展示时按数据文件内的出场顺序）
-        sortChromosomesCheckBox = new JCheckBox("Sort chromosomes by number");
-        sortChromosomesCheckBox.setToolTipText("<html>When checked, results are displayed ordered by the number at the end of each chromosome name (Chr1, Chr2, ..., Chr10; Chr01 equals Chr1).<br>Unchecked: the order of the data file (VCF) is kept.</html>");
+        sortChromosomesCheckBox = new JCheckBox(I18n.t("dialog.fstGrouping.checkbox.sortChromosomes"));
+        sortChromosomesCheckBox.setToolTipText(I18n.t("dialog.fstGrouping.tip.sortChromosomes"));
         sortChromosomesCheckBox.setSelected(false);
         topPanel.add(sortChromosomesCheckBox);
         
@@ -200,7 +206,7 @@ public class FST1JieMian1 extends JDialog {
         JPanel leftPanel = new JPanel(new BorderLayout());
         leftPanel.setBorder(BorderFactory.createTitledBorder(
             BorderFactory.createEtchedBorder(),
-            "All Samples",
+            I18n.t("dialog.fstGrouping.section.allSamples"),
             TitledBorder.LEFT,
             TitledBorder.TOP
         ));
@@ -211,9 +217,9 @@ public class FST1JieMian1 extends JDialog {
         if (!loadMode) {
             // 搜索框面板
             JPanel searchPanel = new JPanel(new BorderLayout(5, 5));
-            JLabel searchLabel = new JLabel("Search:");
+            JLabel searchLabel = new JLabel(I18n.t("dialog.fstGrouping.label.search"));
             JTextField searchField = new JTextField();
-            searchField.setToolTipText("Type a sample name to filter the list");
+            searchField.setToolTipText(I18n.t("dialog.fstGrouping.tip.searchFilter"));
             searchPanel.add(searchLabel, BorderLayout.WEST);
             searchPanel.add(searchField, BorderLayout.CENTER);
             searchPanel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
@@ -269,7 +275,7 @@ public class FST1JieMian1 extends JDialog {
             pop2Area = allPopAreas.get(1);
             rightPanel.add(pop2Panel);
             // 添加"Add a group"按钮（铺满整栏宽度）
-            JButton addGroupButton = new JButton("Add a group");
+            addGroupButton = new JButton(I18n.t("dialog.fstGrouping.button.addGroup"));
             addGroupButton.setAlignmentX(Component.LEFT_ALIGNMENT);
             makeFullWidth(addGroupButton);
             addGroupButton.addActionListener(e -> addDynamicPopulationPanel());
@@ -311,7 +317,7 @@ public class FST1JieMian1 extends JDialog {
         
         // 底部：Compare名称（两组时显示，双击改名）+ Start/确定按钮
         JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        JLabel compareCaption = new JLabel("Compare:");
+        JLabel compareCaption = new JLabel(I18n.t("dialog.fstGrouping.label.compare"));
         compareCaption.setFont(simplegenomehub.population.fst.FstUiStyle.font(0, Font.PLAIN));
         compareCaptionLabel = compareCaption;
         bottomPanel.add(compareCaption);
@@ -328,11 +334,11 @@ public class FST1JieMian1 extends JDialog {
         if (!loadMode) {
             installTwoGroupCompareRename();
         } else {
-            twoGroupCompareLabel.setToolTipText("Existing comparison (read-only)");
+            twoGroupCompareLabel.setToolTipText(I18n.t("dialog.fstGrouping.tip.existingComparisonReadOnly"));
         }
         bottomPanel.add(twoGroupCompareLabel);
         bottomPanel.add(Box.createHorizontalStrut(30));
-        startButton = new JButton(loadMode ? "OK" : "Start");
+        startButton = new JButton(loadMode ? I18n.t("common.ok") : I18n.t("common.start"));
         startButton.setPreferredSize(new Dimension(100, 30));
         startButton.addActionListener(e -> handleStart());
         bottomPanel.add(startButton);
@@ -359,7 +365,7 @@ public class FST1JieMian1 extends JDialog {
         // ---- 顶部：Group Info ----
         JPanel groupInfoPanel = new JPanel(new GridLayout(1, Math.max(1, loadGroups.size()), 8, 0));
         groupInfoPanel.setBorder(BorderFactory.createTitledBorder(
-            BorderFactory.createEtchedBorder(), "Group Info", TitledBorder.LEFT, TitledBorder.TOP));
+            BorderFactory.createEtchedBorder(), I18n.t("dialog.fstGrouping.section.groupInfo"), TitledBorder.LEFT, TitledBorder.TOP));
         groupInfoPanel.setBackground(Color.WHITE);
 
         // rightPanel 仍作为“群体名称 -> 成员文本框”的查找容器
@@ -387,10 +393,10 @@ public class FST1JieMian1 extends JDialog {
 
         JPanel windowSettingsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
         windowSettingsPanel.setBorder(BorderFactory.createTitledBorder(
-            BorderFactory.createEtchedBorder(), "Window Settings", TitledBorder.LEFT, TitledBorder.TOP));
-        windowSettingsPanel.add(new JLabel("Window Size:"));
+            BorderFactory.createEtchedBorder(), I18n.t("dialog.fstGrouping.section.windowSettings"), TitledBorder.LEFT, TitledBorder.TOP));
+        windowSettingsPanel.add(new JLabel(I18n.t("dialog.fstGrouping.label.windowSize")));
         windowSettingsPanel.add(windowSizeField);
-        windowSettingsPanel.add(new JLabel("Window Step:"));
+        windowSettingsPanel.add(new JLabel(I18n.t("dialog.fstGrouping.label.windowStep")));
         windowSettingsPanel.add(windowStepField);
 
         vsPanelManager = new FST1JieMian3(this::getAllGroupNames);
@@ -412,13 +418,13 @@ public class FST1JieMian1 extends JDialog {
         centerPanel.add(editorColumn, BorderLayout.CENTER);
 
         // ---- 底部：Run New Comparisons + Close ----
-        runNewComparisonsButton = new JButton("Run New Comparisons");
+        runNewComparisonsButton = new JButton(I18n.t("dialog.fstGrouping.button.runNewComparisons"));
         runNewComparisonsButton.setPreferredSize(new Dimension(190, 30));
         runNewComparisonsButton.setEnabled(false);
         runNewComparisonsButton.addActionListener(e -> handleLoadModeConfirm());
         startButton = runNewComparisonsButton;
 
-        JButton closeButton = new JButton("Close");
+        JButton closeButton = new JButton(I18n.t("common.close"));
         closeButton.setPreferredSize(new Dimension(100, 30));
         closeButton.addActionListener(e -> dispose());
 
@@ -441,7 +447,7 @@ public class FST1JieMian1 extends JDialog {
         panel.setBorder(BorderFactory.createLineBorder(FstUiStyle.CARD_BORDER, 1, true));
 
         JLabel header = createGroupNameHeader(groupName);
-        header.setToolTipText("Existing group (read-only)");
+        header.setToolTipText(I18n.t("dialog.fstGrouping.tip.existingGroupReadOnly"));
         header.setCursor(Cursor.getDefaultCursor());
         panel.add(header, BorderLayout.NORTH);
 
@@ -470,7 +476,7 @@ public class FST1JieMian1 extends JDialog {
         cards.setBackground(Color.WHITE);
 
         if (loadComparisons == null || loadComparisons.isEmpty()) {
-            JLabel empty = new JLabel("No existing strategy");
+            JLabel empty = new JLabel(I18n.t("dialog.fstGrouping.label.noExistingStrategy"));
             empty.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
             cards.add(empty);
         } else {
@@ -486,7 +492,7 @@ public class FST1JieMian1 extends JDialog {
         scroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
         scroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         scroll.setBorder(BorderFactory.createTitledBorder(
-            BorderFactory.createEtchedBorder(), "Existing strategy", TitledBorder.LEFT, TitledBorder.TOP));
+            BorderFactory.createEtchedBorder(), I18n.t("dialog.fstGrouping.section.existingStrategy"), TitledBorder.LEFT, TitledBorder.TOP));
         scroll.setPreferredSize(new Dimension(280, 560));
         scroll.getViewport().setBackground(Color.WHITE);
 
@@ -506,7 +512,7 @@ public class FST1JieMian1 extends JDialog {
         card.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         String name = (comparison.name == null || comparison.name.trim().isEmpty())
-                ? "Comparison" : comparison.name;
+                ? I18n.t("dialog.fstGrouping.label.defaultComparison") : comparison.name;
         JLabel nameLabel = new JLabel(name);
         nameLabel.setFont(FstUiStyle.font(0, Font.BOLD));
         nameLabel.setForeground(new Color(60, 110, 160));
@@ -517,8 +523,8 @@ public class FST1JieMian1 extends JDialog {
             + escapeHtml(joinGroupNamesForCard(comparison.rightGroups)) + "</html>");
         groupsLabel.setFont(FstUiStyle.font(0, Font.PLAIN));
 
-        JLabel sizeLabel = new JLabel("<html>Window Size: " + windowSize
-            + "<br>Window Step: " + stepSize + "</html>");
+        JLabel sizeLabel = new JLabel(I18n.t("dialog.fstGrouping.label.cardWindow",
+            "window", windowSize, "step", stepSize));
         sizeLabel.setFont(FstUiStyle.font(0, Font.PLAIN));
         sizeLabel.setForeground(new Color(110, 118, 130));
 
@@ -536,7 +542,7 @@ public class FST1JieMian1 extends JDialog {
     }
 
     private static String joinGroupNamesForCard(List<String> groups) {
-        if (groups == null || groups.isEmpty()) return "(none)";
+        if (groups == null || groups.isEmpty()) return I18n.t("dialog.fstGrouping.label.noGroups");
         return String.join(" + ", groups);
     }
 
@@ -587,7 +593,7 @@ public class FST1JieMian1 extends JDialog {
         
         JLabel header = createGroupNameHeader(groupName);
         if (readOnly) {
-            header.setToolTipText("Existing group (read-only)");
+            header.setToolTipText(I18n.t("dialog.fstGrouping.tip.existingGroupReadOnly"));
             header.setCursor(Cursor.getDefaultCursor());
         } else {
             installGroupNameRename(header);
@@ -627,8 +633,8 @@ public class FST1JieMian1 extends JDialog {
         
         if (totalGroups < 2) {
             JOptionPane.showMessageDialog(this,
-                "Please specify at least two groups.",
-                "Error",
+                I18n.t("dialog.fstGrouping.message.atLeastTwoGroups"),
+                I18n.t("common.error"),
                 JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -651,8 +657,8 @@ public class FST1JieMian1 extends JDialog {
             FSTOutputDirectory.getOrCreateParamDirectory(wRef[0], sRef[0]);
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this,
-                "Cannot create output folder: " + e.getMessage(),
-                "Error",
+                I18n.t("dialog.fstGrouping.message.createOutputFolderFailed", "error", e.getMessage()),
+                I18n.t("common.error"),
                 JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -698,7 +704,8 @@ public class FST1JieMian1 extends JDialog {
             targetDir = FSTOutputDirectory.getOrCreateParamDirectory(reqWindow, reqStep);
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this,
-                "Cannot create result folder: " + e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                I18n.t("dialog.fstGrouping.message.createResultFolderFailed", "error", e.getMessage()),
+                I18n.t("common.error"), JOptionPane.ERROR_MESSAGE);
             return;
         }
         
@@ -751,11 +758,11 @@ public class FST1JieMian1 extends JDialog {
         }
         
         if (vcfFilePath == null || !new File(vcfFilePath).isFile()) {
+            String vcfDisplay = (vcfFilePath == null || vcfFilePath.isEmpty())
+                    ? I18n.t("dialog.fstGrouping.message.vcfNotRecorded") : vcfFilePath;
             JOptionPane.showMessageDialog(this,
-                "The original VCF file was not found, so the strategy cannot be re-run with the current window/step:\n"
-                + (vcfFilePath == null || vcfFilePath.isEmpty() ? "(not recorded in run.info.txt)" : vcfFilePath)
-                + "\n\nOnly the results already stored in this folder will be shown.",
-                "Cannot run the strategy", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.fstGrouping.message.vcfMissing", "path", vcfDisplay),
+                I18n.t("dialog.fstGrouping.dialogTitle.cannotRunStrategy"), JOptionPane.WARNING_MESSAGE);
             openVisualizationAt(loadOutputFolder);
             dispose();
             return;
@@ -963,7 +970,7 @@ public class FST1JieMian1 extends JDialog {
         }
         
         StringBuilder message = new StringBuilder();
-        message.append("These samples are not in the VCF and cannot take part:\n\n");
+        message.append(I18n.t("dialog.fstGrouping.message.unavailableHeader"));
         for (Map.Entry<String, List<String>> entry : unavailableByGroup.entrySet()) {
             message.append("[").append(entry.getKey()).append("]\n");
             for (String sample : entry.getValue()) {
@@ -987,12 +994,12 @@ public class FST1JieMian1 extends JDialog {
             }
         }
         if (!emptiedGroups.isEmpty()) {
-            message.append("Note: after ignoring, [").append(String.join("], [", emptiedGroups))
-                   .append("] will have no usable samples; comparisons involving them are skipped.\n\n");
+            message.append(I18n.t("dialog.fstGrouping.message.unavailableEmptiedGroups",
+                    "groups", String.join("], [", emptiedGroups)));
         }
         
-        message.append("OK: ignore these samples and continue.\n");
-        message.append("Cancel: stop and check the samples.");
+        message.append(I18n.t("dialog.fstGrouping.message.unavailableOk"));
+        message.append(I18n.t("dialog.fstGrouping.message.unavailableCancel"));
         
         if (!showUnavailableSamplesDialog(message.toString())) {
             return false;
@@ -1026,11 +1033,11 @@ public class FST1JieMian1 extends JDialog {
         scrollPane.setPreferredSize(new Dimension(460, 320));
         scrollPane.setBorder(BorderFactory.createEtchedBorder());
         
-        Object[] options = {"OK", "Cancel"};
+        Object[] options = {I18n.t("common.ok"), I18n.t("common.cancel")};
         int choice = JOptionPane.showOptionDialog(
                 this,
                 scrollPane,
-                "Samples unavailable",
+                I18n.t("dialog.fstGrouping.dialogTitle.samplesUnavailable"),
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE,
                 null,
@@ -1049,8 +1056,8 @@ public class FST1JieMian1 extends JDialog {
         
         if (pop1Text.isEmpty() || pop2Text.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "Please specify samples for both populations.",
-                "Error",
+                I18n.t("dialog.fstGrouping.message.samplesForBothPopulations"),
+                I18n.t("common.error"),
                 JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -1061,8 +1068,8 @@ public class FST1JieMian1 extends JDialog {
         
         if (pop1Samples.isEmpty() || pop2Samples.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "Each population must have at least one sample.",
-                "Error",
+                I18n.t("dialog.fstGrouping.message.eachPopulationNeedsSample"),
+                I18n.t("common.error"),
                 JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -1071,8 +1078,8 @@ public class FST1JieMian1 extends JDialog {
         List<String> currentGroupNames = getAllGroupNames();
         if (currentGroupNames.size() < 2) {
             JOptionPane.showMessageDialog(this,
-                "Please specify at least two groups.",
-                "Error",
+                I18n.t("dialog.fstGrouping.message.atLeastTwoGroups"),
+                I18n.t("common.error"),
                 JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -1095,9 +1102,8 @@ public class FST1JieMian1 extends JDialog {
         
         if (tasks.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "Please configure at least one valid comparison in the VS panel.\n" +
-                "Each comparison must have at least one group in both left and right boxes.",
-                "Error",
+                I18n.t("dialog.fstGrouping.message.noValidComparison"),
+                I18n.t("common.error"),
                 JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -1153,7 +1159,7 @@ public class FST1JieMian1 extends JDialog {
     private void executeMultipleFSTCalculations(List<FST1JieMian3.ComparisonTask> tasks) {
         // 禁用按钮，显示进度
         startButton.setEnabled(false);
-        startButton.setText("Calculating...");
+        startButton.setText(I18n.t("dialog.fstGrouping.button.calculating"));
         
         // 在后台线程中执行所有计算
         Thread calcThread = new Thread(() -> {
@@ -1210,7 +1216,8 @@ public class FST1JieMian1 extends JDialog {
                     appendNewComparisonsToRunInfo(completedTasks);
                 }
                 
-                final String startText = loadMode ? "Run New Comparisons" : "Start";
+                final String startText = loadMode
+                        ? I18n.t("dialog.fstGrouping.button.runNewComparisons") : I18n.t("common.start");
                 if (!resultFiles.isEmpty()) {
                     // 使用新的简化方法，只传递工作目录路径
                     final File workDirectory = FSTOutputDirectory.getOutputDirectory();
@@ -1226,8 +1233,8 @@ public class FST1JieMian1 extends JDialog {
                 } else {
                     SwingUtilities.invokeLater(() -> {
                         JOptionPane.showMessageDialog(this,
-                            "No valid FST calculations completed.",
-                            "Warning",
+                            I18n.t("dialog.fstGrouping.message.noValidResults"),
+                            I18n.t("common.warning"),
                             JOptionPane.WARNING_MESSAGE);
                         startButton.setText(startText);
                         if (loadMode) {
@@ -1240,10 +1247,11 @@ public class FST1JieMian1 extends JDialog {
             } catch (Exception e) {
                 SwingUtilities.invokeLater(() -> {
                     JOptionPane.showMessageDialog(this,
-                        "Error calculating FST: " + e.getMessage(),
-                        "Error",
+                        I18n.t("dialog.fstGrouping.message.calculationFailed", "error", e.getMessage()),
+                        I18n.t("common.error"),
                         JOptionPane.ERROR_MESSAGE);
-                    startButton.setText(loadMode ? "Run New Comparisons" : "Start");
+                    startButton.setText(loadMode
+                            ? I18n.t("dialog.fstGrouping.button.runNewComparisons") : I18n.t("common.start"));
                     if (loadMode) {
                         updateRunNewComparisonsEnabled();
                     } else {
@@ -1376,7 +1384,7 @@ public class FST1JieMian1 extends JDialog {
                                        String fileNameSuffix, List<String> leftGroupNames, List<String> rightGroupNames, int taskIndex) {
         // 禁用按钮，显示进度
         startButton.setEnabled(false);
-        startButton.setText("Calculating...");
+        startButton.setText(I18n.t("dialog.fstGrouping.button.calculating"));
         final String compareDisplayName = currentTwoGroupCompareDisplay();
         
         // 在后台线程中执行FST计算
@@ -1405,26 +1413,26 @@ public class FST1JieMian1 extends JDialog {
                     SwingUtilities.invokeLater(() -> {
                         notifyResultsReady(workDirectory);
                         startButton.setEnabled(true);
-                        startButton.setText("Start");
+                        startButton.setText(I18n.t("common.start"));
                     });
                 } else {
                     SwingUtilities.invokeLater(() -> {
                         JOptionPane.showMessageDialog(this,
-                            "No valid FST calculations completed.",
-                            "Warning",
+                            I18n.t("dialog.fstGrouping.message.noValidResults"),
+                            I18n.t("common.warning"),
                             JOptionPane.WARNING_MESSAGE);
                         startButton.setEnabled(true);
-                        startButton.setText("Start");
+                        startButton.setText(I18n.t("common.start"));
                     });
                 }
             } catch (Exception e) {
                 SwingUtilities.invokeLater(() -> {
                     JOptionPane.showMessageDialog(this,
-                        "Error calculating FST: " + e.getMessage(),
-                        "Error",
+                        I18n.t("dialog.fstGrouping.message.calculationFailed", "error", e.getMessage()),
+                        I18n.t("common.error"),
                         JOptionPane.ERROR_MESSAGE);
                     startButton.setEnabled(true);
-                    startButton.setText("Start");
+                    startButton.setText(I18n.t("common.start"));
                 });
             }
         });
@@ -1497,38 +1505,38 @@ public class FST1JieMian1 extends JDialog {
         String rightNames = String.join(" + ", rightGroups);
         String pop1 = generateGroupNameString(leftGroups);
         String pop2 = generateGroupNameString(rightGroups);
-        String compareNote = "Comparison: " + compareDisplayName;
+        String compareNote = I18n.t("dialog.fstGrouping.manifest.comparisonNote", "name", compareDisplayName);
 
         // FST窗口化文件：显示Compare名称
         String suffix = generateFileNameFromGroups(leftGroups, rightGroups);
         addManifestEntryIfExists(entries, outputDir,
             baseName + "." + suffix + ".windowed.weir.fst",
             compareDisplayName,
-            "Group (left): " + leftNames + "  vs  Group (right): " + rightNames);
+            I18n.t("dialog.fstGrouping.manifest.fstEntry", "left", leftNames, "right", rightNames));
 
         // PI窗口化文件：左侧群体、右侧群体、合并群体
         addManifestEntryIfExists(entries, outputDir,
             baseName + "." + pop1 + ".windowed.pi",
             leftNames,
-            "Group: " + leftNames + " (left)\n" + compareNote);
+            I18n.t("dialog.fstGrouping.manifest.groupLeft", "group", leftNames, "note", compareNote));
         addManifestEntryIfExists(entries, outputDir,
             baseName + "." + pop2 + ".windowed.pi",
             rightNames,
-            "Group: " + rightNames + " (right)\n" + compareNote);
+            I18n.t("dialog.fstGrouping.manifest.groupRight", "group", rightNames, "note", compareNote));
         addManifestEntryIfExists(entries, outputDir,
             baseName + "." + pop1 + "_" + pop2 + ".windowed.pi",
             leftNames + " + " + rightNames,
-            "Combined: " + leftNames + " + " + rightNames + "\n" + compareNote);
+            I18n.t("dialog.fstGrouping.manifest.combined", "left", leftNames, "right", rightNames, "note", compareNote));
 
         // TajimaD窗口化文件：每个群体一个
         addManifestEntryIfExists(entries, outputDir,
             baseName + "." + pop1 + ".Tajima.D",
             leftNames,
-            "Group: " + leftNames + " (left)\n" + compareNote);
+            I18n.t("dialog.fstGrouping.manifest.groupLeft", "group", leftNames, "note", compareNote));
         addManifestEntryIfExists(entries, outputDir,
             baseName + "." + pop2 + ".Tajima.D",
             rightNames,
-            "Group: " + rightNames + " (right)\n" + compareNote);
+            I18n.t("dialog.fstGrouping.manifest.groupRight", "group", rightNames, "note", compareNote));
     }
 
     /**
@@ -1686,7 +1694,7 @@ public class FST1JieMian1 extends JDialog {
         label.setFont(simplegenomehub.population.fst.FstUiStyle.font(0, Font.BOLD));
         label.setForeground(new Color(60, 110, 160));
         label.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
-        label.setToolTipText("Group name: double-click to rename");
+        label.setToolTipText(I18n.t("dialog.fstGrouping.tip.groupNameRename"));
         return label;
     }
     
@@ -1722,7 +1730,7 @@ public class FST1JieMian1 extends JDialog {
                 for (String other : getAllGroupNames()) {
                     if (other == null) continue;
                     if (!other.equals(label.getText()) && other.equals(newName)) {
-                        return "Group names must be unique.";
+                        return I18n.t("dialog.fstGrouping.message.groupNamesUnique");
                     }
                 }
                 return null;
@@ -1901,7 +1909,7 @@ public class FST1JieMian1 extends JDialog {
         // 创建减号按钮
         JButton removeButton = new JButton("-");
         removeButton.setPreferredSize(new Dimension(40, 30));
-        removeButton.setToolTipText("Remove this group");
+        removeButton.setToolTipText(I18n.t("dialog.fstGrouping.tip.removeGroup"));
         removeButton.addActionListener(e -> removeDynamicPopulationPanel(containerPanel));
         
         // 将群体面板和删除按钮组合
@@ -1913,7 +1921,7 @@ public class FST1JieMian1 extends JDialog {
         dynamicPopPanels.add(containerPanel);
         
         // 找到"Add a group"按钮的位置，在其前面插入新面板
-        int addButtonIndex = findButtonIndex(rightPanel, "Add a group");
+        int addButtonIndex = findButtonIndex(rightPanel, addGroupButton);
         if (addButtonIndex >= 0) {
             rightPanel.add(groupColumnStrut(), addButtonIndex);
             rightPanel.add(containerPanel, addButtonIndex + 1);
@@ -1985,7 +1993,7 @@ public class FST1JieMian1 extends JDialog {
             String groupName = groupNames.get(i);
             JTextArea targetArea = allPopAreas.get(i);
             
-            JButton button = new JButton("Add to " + groupName);
+            JButton button = new JButton(I18n.t("dialog.fstGrouping.button.addTo", "group", groupName));
             button.addActionListener(e -> addSamplesToTextArea(targetArea));
             button.setAlignmentX(Component.LEFT_ALIGNMENT);
             makeFullWidth(button);
@@ -2002,16 +2010,13 @@ public class FST1JieMian1 extends JDialog {
     }
     
     /**
-     * 查找按钮索引
+     * 查找按钮索引（按组件身份匹配，不用显示文案做逻辑比较）
      */
-    private int findButtonIndex(Container container, String buttonText) {
+    private int findButtonIndex(Container container, JButton button) {
         Component[] components = container.getComponents();
         for (int i = 0; i < components.length; i++) {
-            if (components[i] instanceof JButton) {
-                JButton btn = (JButton) components[i];
-                if (buttonText.equals(btn.getText())) {
-                    return i;
-                }
+            if (components[i] == button) {
+                return i;
             }
         }
         return -1;

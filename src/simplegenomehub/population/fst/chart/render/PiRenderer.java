@@ -87,7 +87,11 @@ public class PiRenderer implements DataRenderer {
                 lastChrom = chrom;
                 
                 double piValue = w.getAvgFst();  // PI值存储在avgFst字段中
-                if (!Double.isFinite(piValue)) continue;
+                if (!Double.isFinite(piValue)) {
+                    // 缺口处断开折线。
+                    prevX = prevY = -1;
+                    continue;
+                }
                 
                 int x = ctx.xForIndex(di, scale);
                 // 使用piMaxValue作为上限计算y坐标

@@ -165,6 +165,11 @@
             <compilerarg value="-Xlint:unchecked"/>
             <compilerarg value="-Xlint:deprecation"/>
         </javac>
+        <!-- Language files are classpath resources, not Java sources: copy them next to the
+             compiled classes so both "ant run" and the packaged jar can find them. -->
+        <copy todir="${build.classes.dir}/simplegenomehub/i18n" failonerror="false">
+            <fileset dir="${src.dir}/simplegenomehub/i18n" includes="**/*.json"/>
+        </copy>
     </target>
     
     <!-- Compile test source code -->

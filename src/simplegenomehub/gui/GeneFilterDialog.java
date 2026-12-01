@@ -4,6 +4,7 @@
  */
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.ExpressionMatrix;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.gui.components.ExpressionDataTable;
@@ -30,9 +31,6 @@ import java.util.logging.Logger;
 public class GeneFilterDialog extends JDialog {
     
     private static final Logger logger = Logger.getLogger(GeneFilterDialog.class.getName());
-    private static final String GENE_INPUT_HINT_TEXT =
-        "## Enter gene IDs, one per line\n" +
-        "## Or separate IDs with spaces/commas\n";
     private static final Color FILTER_OPTION_CELL_BACKGROUND = new Color(236, 241, 249);
     
     private SpeciesInfo species;
@@ -58,12 +56,16 @@ public class GeneFilterDialog extends JDialog {
     private Map<String, Map<String, Double>> filteredData;
     private List<File> availableGeneSetFiles;
     private final List<JPanel> filterOptionCells = new ArrayList<>();
+    /** Cached gene/mRNA annotation mapping; loaded once, on the first search. */
+    private GeneSetImportSupport.AnnotationIndex annotationIndex;
+    private boolean annotationIndexAttempted;
+    private boolean annotationIndexLoading;
     
     /**
      * Constructor
      */
     public GeneFilterDialog(Window parent, SpeciesInfo species, ExpressionMatrix matrix) {
-        super(parent, "Gene Filter - " + matrix.getName(), ModalityType.MODELESS);
+        super(parent, I18n.t("dialog.geneFilter.title", "name", matrix.getName()), ModalityType.MODELESS);
         this.species = species;
         this.matrix = matrix;
         this.filteredGenes = new LinkedHashSet<>();
@@ -92,36 +94,37 @@ public class GeneFilterDialog extends JDialog {
         geneListArea.setLineWrap(true);
         geneListArea.setWrapStyleWord(true);
         geneListArea.setFont(SimpleGenomeHubStyle.FONT_MONOSPACED_PLAIN_12);
-        geneListArea.setToolTipText("Enter gene IDs, one per line or separated by spaces/commas");
-        geneListArea.setText(GENE_INPUT_HINT_TEXT);
+        geneListArea.setToolTipText(I18n.t("dialog.geneFilter.tip.geneInput"));
+        geneListArea.setText(I18n.t("dialog.geneFilter.placeholder.geneInput"));
         
         // Filter options
-        includeRadio = new JRadioButton("Include matching genes", true);
-        excludeRadio = new JRadioButton("Exclude matching genes");
+        includeRadio = new JRadioButton(I18n.t("dialog.geneFilter.radio.include"), true);
+        excludeRadio = new JRadioButton(I18n.t("dialog.geneFilter.radio.exclude"));
         ButtonGroup filterGroup = new ButtonGroup();
         filterGroup.add(includeRadio);
         filterGroup.add(excludeRadio);
         
-        caseInsensitiveCheckBox = new JCheckBox("Case insensitive matching", true);
-        partialMatchCheckBox = new JCheckBox("Allow partial matching", false);
-        preserveOrderCheckBox = new JCheckBox("Preserve input order", true);
-        preserveOrderCheckBox.setToolTipText("Keep filtered genes in the same order as input gene list (similar to TBtools Table Manipulator)");
+        caseInsensitiveCheckBox = new JCheckBox(I18n.t("dialog.geneFilter.check.caseInsensitive"), true);
+        partialMatchCheckBox = new JCheckBox(I18n.t("dialog.geneFilter.check.partialMatch"), false);
+        preserveOrderCheckBox = new JCheckBox(I18n.t("dialog.geneFilter.check.preserveOrder"), true);
+        preserveOrderCheckBox.setToolTipText(I18n.t("dialog.geneFilter.tip.preserveOrder"));
         
         // Results table
         resultTable = new ExpressionDataTable();
         resultTable.setHeatmapColors(true); // Enable heatmap colors by default
         
         // Action buttons
-        applyFilterButton = new JButton("Search");
+        applyFilterButton = new JButton(I18n.t("common.search"));
         importGeneSetComboBox = new JComboBox<>();
-        importGeneSetComboBox.setToolTipText("Import a Gene Set or resolve genes from a Region Set");
+        importGeneSetComboBox.setToolTipText(
+            I18n.t("dialog.geneFilter.tip.importGeneSet"));
         refreshImportGeneSetOptions();
-        heatmapButton = new JButton("Heatmap");
-        exportFilteredButton = new JButton("Export Filtered Data");
-        clearButton = new JButton("Clear");
+        heatmapButton = new JButton(I18n.t("dialog.geneFilter.button.heatmap"));
+        exportFilteredButton = new JButton(I18n.t("dialog.geneFilter.button.exportFiltered"));
+        clearButton = new JButton(I18n.t("common.clear"));
         
         // Status label
-        statusLabel = new JLabel("Ready");
+        statusLabel = new JLabel(I18n.t("common.ready"));
         
         // Initially disable some buttons
         heatmapButton.setEnabled(false);
@@ -135,9 +138,7 @@ public class GeneFilterDialog extends JDialog {
         setLayout(new BorderLayout(10, 4));
         
         // Top: Instructions
-        JLabel instructionLabel = new JLabel(
-            "<html><b>Gene Filter</b> - Filter expression matrix by gene IDs<br>" + 
-            "Enter gene IDs and configure filter options below.</html>");
+        JLabel instructionLabel = new JLabel(I18n.t("dialog.geneFilter.instructions"));
         instructionLabel.setBorder(BorderFactory.createEmptyBorder(8, 10, 2, 10));
         add(instructionLabel, BorderLayout.NORTH);
         
@@ -186,7 +187,7 @@ public class GeneFilterDialog extends JDialog {
      */
     private JPanel createGeneInputPanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(new TitledBorder("Gene Input"));
+        panel.setBorder(new TitledBorder(I18n.t("dialog.geneFilter.section.geneInput")));
 
         int controlHeight = Math.max(
             Math.max(importGeneSetComboBox.getPreferredSize().height, applyFilterButton.getPreferredSize().height),
@@ -228,7 +229,7 @@ public class GeneFilterDialog extends JDialog {
      */
     private JPanel createResultsPanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(new TitledBorder("Filter Results"));
+        panel.setBorder(new TitledBorder(I18n.t("dialog.geneFilter.section.results")));
         panel.setPreferredSize(new Dimension(0, 350));
         
         // Add the enhanced table directly
@@ -242,7 +243,7 @@ public class GeneFilterDialog extends JDialog {
      */
     private JPanel createFilterOptionsPanel() {
         JPanel panel = new JPanel();
-        panel.setBorder(new TitledBorder("Filter Options"));
+        panel.setBorder(new TitledBorder(I18n.t("dialog.geneFilter.section.options")));
         panel.setLayout(new GridLayout(2, 1, 0, 6));
         
         JPanel radioPanel = new JPanel(new GridLayout(1, 2, 6, 0));
@@ -309,7 +310,8 @@ public class GeneFilterDialog extends JDialog {
         String geneListText = geneListArea.getText().trim();
         if (geneListText.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "Please enter gene IDs to filter.", "No Gene IDs", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.geneFilter.message.noGeneIds"), I18n.t("dialog.geneFilter.dialogTitle.noGeneIds"),
+                JOptionPane.WARNING_MESSAGE);
             return;
         }
         
@@ -318,69 +320,235 @@ public class GeneFilterDialog extends JDialog {
         List<String> filterGenesList = new ArrayList<>(parseGeneListPreserveOrder(geneListText));
         if (filterGenes.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "No valid gene IDs found.", "No Valid Genes", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.geneFilter.message.noValidGenes"), I18n.t("dialog.geneFilter.dialogTitle.noValidGenes"),
+                JOptionPane.WARNING_MESSAGE);
             return;
         }
-        
-        // Apply filter logic
-        Set<String> allMatrixGenes = new HashSet<>(Arrays.asList(matrix.getGeneIds()));
-        filteredGenes.clear();
-        
+
+        // The gene/mRNA mapping comes from the annotation file. Load it once in the background;
+        // the first search finishes after the reply, later searches use the cache.
+        if (!annotationIndexAttempted) {
+            loadAnnotationIndexThenFilter();
+            return;
+        }
+
+        applyFilterWithIds(filterGenesList);
+    }
+
+    private void loadAnnotationIndexThenFilter() {
+        if (annotationIndexLoading) {
+            return;
+        }
+        annotationIndexLoading = true;
+        applyFilterButton.setEnabled(false);
+        statusLabel.setText(I18n.t("dialog.geneFilter.status.loadingIdMapping"));
+
+        SwingWorker<GeneSetImportSupport.AnnotationIndex, Void> worker =
+            new SwingWorker<GeneSetImportSupport.AnnotationIndex, Void>() {
+                @Override
+                protected GeneSetImportSupport.AnnotationIndex doInBackground() {
+                    try {
+                        return GeneSetImportSupport.loadAnnotationIndex(species);
+                    } catch (Exception e) {
+                        logger.warning("Gene/mRNA ID mapping unavailable: " + e.getMessage());
+                        return null;
+                    }
+                }
+
+                @Override
+                protected void done() {
+                    try {
+                        annotationIndex = get();
+                    } catch (Exception ignored) {
+                        annotationIndex = null;
+                    }
+                    annotationIndexAttempted = true;
+                    annotationIndexLoading = false;
+                    applyFilterButton.setEnabled(true);
+                    statusLabel.setText(I18n.t("common.ready"));
+                    applyFilter();
+                }
+            };
+        worker.execute();
+    }
+
+    /**
+     * Filters the matrix after the IDs have been expanded to their gene and mRNA counterparts.
+     * Each input ID contributes itself, its gene and the gene's transcripts, so a matrix that
+     * stores mRNA IDs can be filtered with gene IDs and vice versa.
+     */
+    private void applyFilterWithIds(List<String> inputIds) {
         boolean includeMode = includeRadio.isSelected();
         boolean caseInsensitive = caseInsensitiveCheckBox.isSelected();
         boolean partialMatch = partialMatchCheckBox.isSelected();
         boolean preserveOrder = preserveOrderCheckBox.isSelected();
-        
+
+        Map<String, Set<String>> expansions = new LinkedHashMap<>();
+        for (String inputId : inputIds) {
+            expansions.put(inputId, expandInputId(inputId));
+        }
+
+        List<String> matrixGenes = Arrays.asList(matrix.getGeneIds());
+        filteredGenes.clear();
+
         if (preserveOrder && includeMode) {
-            // Preserve input order for include mode
-            for (String inputGene : filterGenesList) {
-                for (String matrixGene : allMatrixGenes) {
-                    Set<String> singleGeneSet = new HashSet<>();
-                    singleGeneSet.add(inputGene);
-                    if (matchesFilter(matrixGene, singleGeneSet, caseInsensitive, partialMatch)) {
+            // Preserve input order: all rows matching one input stay together, in matrix order.
+            for (String inputGene : inputIds) {
+                Set<String> expandedIds = expansions.get(inputGene);
+                for (String matrixGene : matrixGenes) {
+                    if (matchesExpanded(matrixGene, expandedIds, inputGene,
+                            caseInsensitive, partialMatch)) {
                         filteredGenes.add(matrixGene);
-                        break; // Only add the first match for each input gene
                     }
                 }
             }
         } else if (includeMode) {
-            // Include matching genes (original behavior)
-            for (String matrixGene : allMatrixGenes) {
-                if (matchesFilter(matrixGene, filterGenes, caseInsensitive, partialMatch)) {
+            for (String matrixGene : matrixGenes) {
+                if (matchesAnyExpansion(matrixGene, expansions, caseInsensitive, partialMatch)) {
                     filteredGenes.add(matrixGene);
                 }
             }
         } else {
-            // Exclude matching genes (preserve order not applicable for exclude mode)
-            for (String matrixGene : allMatrixGenes) {
-                if (!matchesFilter(matrixGene, filterGenes, caseInsensitive, partialMatch)) {
+            for (String matrixGene : matrixGenes) {
+                if (!matchesAnyExpansion(matrixGene, expansions, caseInsensitive, partialMatch)) {
                     filteredGenes.add(matrixGene);
                 }
             }
         }
-        
+
         if (filteredGenes.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "No genes match the filter criteria.", "No Results", JOptionPane.INFORMATION_MESSAGE);
-            statusLabel.setText("No genes match filter criteria");
+                I18n.t("dialog.geneFilter.message.noMatches"), I18n.t("dialog.geneFilter.dialogTitle.noResults"),
+                JOptionPane.INFORMATION_MESSAGE);
+            statusLabel.setText(I18n.t("dialog.geneFilter.status.noMatch"));
             return;
         }
-        
+
+        boolean usedCounterpart = includeMode && !partialMatch
+            && matchedOtherIdForm(inputIds, caseInsensitive);
+
         // Prepare filtered data (maintain order using LinkedHashMap)
         filteredData.clear();
         Map<String, Map<String, Double>> orderedFilteredData = new LinkedHashMap<>();
         for (String geneId : filteredGenes) {
             Map<String, Double> geneExpression = matrix.getGeneExpression(geneId);
-            orderedFilteredData.put(geneId, new HashMap<>(geneExpression));
+            orderedFilteredData.put(geneId, new LinkedHashMap<>(geneExpression));
         }
         filteredData.putAll(orderedFilteredData);
-        
+
         // Update the table with filtered data
         resultTable.setFilteredData(filteredGenes, filteredData, matrix.getSampleNames());
-        
-        statusLabel.setText("Filter applied: " + filteredGenes.size() + " genes ready for export");
+
+        statusLabel.setText(I18n.t(usedCounterpart
+            ? "dialog.geneFilter.status.filterAppliedWithAliases"
+            : "dialog.geneFilter.status.filterApplied", "count", filteredGenes.size()));
         heatmapButton.setEnabled(true);
         exportFilteredButton.setEnabled(true);
+    }
+
+    /** True when at least one kept matrix row is not literally one of the entered IDs. */
+    private boolean matchedOtherIdForm(List<String> inputIds, boolean caseInsensitive) {
+        for (String matrixGene : filteredGenes) {
+            boolean direct = false;
+            for (String inputId : inputIds) {
+                boolean same = caseInsensitive
+                    ? matrixGene.equalsIgnoreCase(inputId)
+                    : matrixGene.equals(inputId);
+                if (same) {
+                    direct = true;
+                    break;
+                }
+            }
+            if (!direct) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Input ID plus its gene and all of that gene's mRNA/transcript IDs. */
+    private Set<String> expandInputId(String inputId) {
+        Set<String> expandedIds = new LinkedHashSet<>();
+        expandedIds.add(inputId);
+
+        GeneSetImportSupport.AnnotationIndex index = annotationIndex;
+        if (index == null) {
+            return expandedIds;
+        }
+
+        String geneId = index.findCanonicalGeneId(inputId);
+        if (hasText(geneId)) {
+            expandedIds.add(geneId);
+            expandedIds.addAll(index.getTranscriptsForGene(geneId));
+        }
+
+        String transcriptId = index.findCanonicalTranscriptId(inputId);
+        if (hasText(transcriptId)) {
+            expandedIds.add(transcriptId);
+            String parentGeneId = index.getGeneIdForTranscript(transcriptId);
+            if (hasText(parentGeneId)) {
+                expandedIds.add(parentGeneId);
+                expandedIds.addAll(index.getTranscriptsForGene(parentGeneId));
+            }
+        }
+
+        return expandedIds;
+    }
+
+    private boolean matchesAnyExpansion(String matrixGene, Map<String, Set<String>> expansions,
+                                        boolean caseInsensitive, boolean partialMatch) {
+        for (Map.Entry<String, Set<String>> entry : expansions.entrySet()) {
+            if (matchesExpanded(matrixGene, entry.getValue(), entry.getKey(),
+                    caseInsensitive, partialMatch)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Exact/partial match against the expanded IDs, plus a normalized match that ignores
+     * transcript/version suffixes for IDs the annotation does not list.
+     */
+    private boolean matchesExpanded(String matrixGene, Set<String> expandedIds, String inputGene,
+                                    boolean caseInsensitive, boolean partialMatch) {
+        if (matchesFilter(matrixGene, expandedIds, caseInsensitive, partialMatch)) {
+            return true;
+        }
+        if (partialMatch) {
+            return false;
+        }
+        String matrixBase = normalizeId(matrixGene, caseInsensitive);
+        if (matrixBase.isEmpty()) {
+            return false;
+        }
+        if (matrixBase.equals(normalizeId(inputGene, caseInsensitive))) {
+            return true;
+        }
+        for (String expandedId : expandedIds) {
+            if (matrixBase.equals(normalizeId(expandedId, caseInsensitive))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.trim().isEmpty();
+    }
+
+    /** Base ID with transcript/version suffixes removed, for gene/mRNA counterpart matching. */
+    private static String normalizeId(String id, boolean caseInsensitive) {
+        if (id == null) {
+            return "";
+        }
+        String normalized = id.trim();
+        normalized = normalized.replaceAll("(?i)\\.\\d+$", "");
+        normalized = normalized.replaceAll("(?i)\\.t\\d+$", "");
+        normalized = normalized.replaceAll("(?i)_t\\d+$", "");
+        normalized = normalized.replaceAll("(?i)_transcript_\\d+$", "");
+        normalized = normalized.replaceAll("(?i)-mrna-\\d+$", "");
+        return caseInsensitive ? normalized.toUpperCase(Locale.ROOT) : normalized;
     }
     
     /**
@@ -463,8 +631,8 @@ public class GeneFilterDialog extends JDialog {
     private void generateHeatmapFromFilter() {
         if (filteredData.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "No filtered data available. Please apply filter first.",
-                "No Data", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.geneFilter.message.noData"),
+                I18n.t("dialog.geneFilter.dialogTitle.noData"), JOptionPane.WARNING_MESSAGE);
             return;
         }
         
@@ -491,8 +659,8 @@ public class GeneFilterDialog extends JDialog {
         } catch (Exception e) {
             logger.severe("Error generating heatmap: " + e.getMessage());
             JOptionPane.showMessageDialog(this,
-                "Error generating heatmap: " + e.getMessage(),
-                "Heatmap Error", JOptionPane.ERROR_MESSAGE);
+                I18n.t("dialog.geneFilter.message.heatmapError", "error", e.getMessage()),
+                I18n.t("dialog.geneFilter.dialogTitle.heatmapError"), JOptionPane.ERROR_MESSAGE);
         }
     }
     
@@ -534,14 +702,14 @@ public class GeneFilterDialog extends JDialog {
     private void exportFilteredData() {
         if (filteredData.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "No filtered data available. Please apply filter first.",
-                "No Data", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.geneFilter.message.noData"),
+                I18n.t("dialog.geneFilter.dialogTitle.noData"), JOptionPane.WARNING_MESSAGE);
             return;
         }
         
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter(
-            "Tab-separated values (*.tsv)", "tsv"));
+            I18n.t("dialog.geneFilter.filter.tsv"), "tsv"));
         fileChooser.setSelectedFile(new File(matrix.getName().replaceAll("\\s+", "_") + "_filtered.tsv"));
         
         if (fileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
@@ -553,13 +721,13 @@ public class GeneFilterDialog extends JDialog {
             try {
                 exportFilteredToFile(file);
                 JOptionPane.showMessageDialog(this,
-                    "Filtered data exported successfully to:\\n" + file.getAbsolutePath(),
-                    "Export Complete", JOptionPane.INFORMATION_MESSAGE);
+                    I18n.t("dialog.geneFilter.message.exported", "path", file.getAbsolutePath()),
+                    I18n.t("dialog.geneFilter.dialogTitle.exportComplete"), JOptionPane.INFORMATION_MESSAGE);
             } catch (Exception e) {
                 logger.warning("Export error: " + e.getMessage());
                 JOptionPane.showMessageDialog(this,
-                    "Export error: " + e.getMessage(),
-                    "Export Error", JOptionPane.ERROR_MESSAGE);
+                    I18n.t("dialog.geneFilter.message.exportError", "error", e.getMessage()),
+                    I18n.t("dialog.geneFilter.dialogTitle.exportError"), JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -596,7 +764,9 @@ public class GeneFilterDialog extends JDialog {
         availableGeneSetFiles = GeneSetImportSupport.loadAvailableSetFiles(species);
 
         DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
-        model.addElement(availableGeneSetFiles.isEmpty() ? "Import Gene Set (No Sets)" : "Import Gene Set");
+        model.addElement(availableGeneSetFiles.isEmpty()
+            ? I18n.t("dialog.geneFilter.placeholder.importGeneSetNoSets")
+            : I18n.t("dialog.geneFilter.placeholder.importGeneSet"));
         for (File geneSetFile : availableGeneSetFiles) {
             model.addElement(GeneSetImportSupport.buildImportLabel(geneSetFile));
         }
@@ -620,13 +790,14 @@ public class GeneFilterDialog extends JDialog {
 
         File selectedFile = availableGeneSetFiles.get(fileIndex);
         importGeneSetComboBox.setEnabled(false);
-        statusLabel.setText("Importing " + GeneSetFileSupport.extractDisplayName(selectedFile) + "...");
+        statusLabel.setText(I18n.t("dialog.geneFilter.status.importing",
+            "name", GeneSetFileSupport.extractDisplayName(selectedFile)));
 
         SwingWorker<GeneSetImportSupport.ImportedGeneSet, Void> worker =
             new SwingWorker<GeneSetImportSupport.ImportedGeneSet, Void>() {
                 @Override
                 protected GeneSetImportSupport.ImportedGeneSet doInBackground() throws Exception {
-                    return GeneSetImportSupport.importIds(species, selectedFile, GeneSetImportSupport.OutputIdType.TRANSCRIPT);
+                    return GeneSetImportSupport.importIds(species, selectedFile, GeneSetImportSupport.OutputIdType.GENE);
                 }
 
                 @Override
@@ -641,18 +812,20 @@ public class GeneFilterDialog extends JDialog {
                         geneListArea.setCaretPosition(0);
 
                         String sourceType = importedGeneSet.getSetKind() == GeneSetFileSupport.SetKind.REGION
-                            ? "Region Set"
-                            : "Gene Set";
-                        statusLabel.setText("Imported " + importedIds.size() + " "
-                            + importedGeneSet.getOutputIdType().getDisplayName().toLowerCase()
-                            + "s from " + sourceType);
+                            ? I18n.t("dialog.geneFilter.label.regionSet")
+                            : I18n.t("dialog.geneFilter.label.geneSet");
+                        statusLabel.setText(I18n.t("dialog.geneFilter.status.imported",
+                            "count", importedIds.size(),
+                            "type", importedGeneSet.getOutputIdType().getDisplayName().toLowerCase(),
+                            "source", sourceType));
                     } catch (Exception ex) {
                         Throwable cause = ex instanceof java.util.concurrent.ExecutionException && ex.getCause() != null
                             ? ex.getCause()
                             : ex;
 
-                        String message = cause.getMessage() != null ? cause.getMessage() : "Unknown error";
-                        statusLabel.setText("Import failed");
+                        String message = cause.getMessage() != null ? cause.getMessage()
+                            : I18n.t("dialog.geneFilter.message.unknownError");
+                        statusLabel.setText(I18n.t("dialog.geneFilter.status.importFailed"));
 
                         int messageType = cause instanceof GeneSetImportSupport.NoGeneFoundException
                             ? JOptionPane.INFORMATION_MESSAGE
@@ -660,8 +833,8 @@ public class GeneFilterDialog extends JDialog {
 
                         JOptionPane.showMessageDialog(
                             GeneFilterDialog.this,
-                            "Failed to import selected set:\n" + message,
-                            "Import Gene Set Failed",
+                            I18n.t("dialog.geneFilter.message.importFailed", "error", message),
+                            I18n.t("dialog.geneFilter.dialogTitle.importFailed"),
                             messageType
                         );
                     }
@@ -675,13 +848,13 @@ public class GeneFilterDialog extends JDialog {
      * Clear all inputs and results
      */
     private void clearAll() {
-        geneListArea.setText(GENE_INPUT_HINT_TEXT);
+        geneListArea.setText(I18n.t("dialog.geneFilter.placeholder.geneInput"));
         resultTable.setData(new ArrayList<>()); // Clear table data
         filteredGenes.clear();
         filteredData.clear();
         
         heatmapButton.setEnabled(false);
         exportFilteredButton.setEnabled(false);
-        statusLabel.setText("Ready");
+        statusLabel.setText(I18n.t("common.ready"));
     }
 }

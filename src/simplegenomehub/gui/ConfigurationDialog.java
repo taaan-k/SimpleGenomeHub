@@ -4,6 +4,7 @@
 package simplegenomehub.gui;
 
 import simplegenomehub.config.SimpleGenomeHubConfig;
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.SpeciesManager;
 import javax.swing.*;
 import javax.swing.border.TitledBorder;
@@ -39,7 +40,7 @@ public class ConfigurationDialog extends JDialog {
      * Constructor
      */
     public ConfigurationDialog(Window parent, SimpleGenomeHubConfig config, SpeciesManager speciesManager) {
-        super(parent, "SimpleGenomeHub Configuration", ModalityType.APPLICATION_MODAL);
+        super(parent, I18n.t("dialog.configuration.title"), ModalityType.APPLICATION_MODAL);
         
         this.config = config;
         this.speciesManager = speciesManager;
@@ -60,13 +61,13 @@ public class ConfigurationDialog extends JDialog {
      */
     private void initializeComponents() {
         dataDirectoryField = new JTextField(40);
-        browseButton = new JButton("Browse...");
-        testButton = new JButton("Test Directory");
-        statusLabel = new JLabel("Ready");
+        browseButton = new JButton(I18n.t("common.browse"));
+        testButton = new JButton(I18n.t("dialog.configuration.button.testDirectory"));
+        statusLabel = new JLabel(I18n.t("common.ready"));
         
-        okButton = new JButton("OK");
-        cancelButton = new JButton("Cancel");
-        applyButton = new JButton("Apply");
+        okButton = new JButton(I18n.t("common.ok"));
+        cancelButton = new JButton(I18n.t("common.cancel"));
+        applyButton = new JButton(I18n.t("common.apply"));
         
         // Set preferred sizes
         browseButton.setPreferredSize(new Dimension(100, 25));
@@ -110,16 +111,12 @@ public class ConfigurationDialog extends JDialog {
      */
     private JPanel createDataDirectoryPanel() {
         JPanel panel = new JPanel();
-        panel.setBorder(new TitledBorder("Data Directory Configuration"));
+        panel.setBorder(new TitledBorder(I18n.t("dialog.configuration.section.dataDirectory")));
         panel.setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         
         // Description
-        JTextArea descArea = new JTextArea(
-            "Select a directory to store genome data. The directory path must:\n" +
-            "• Not contain spaces\n" +
-            "• Use only English characters (A-Z, a-z, 0-9, -, _)\n" +
-            "• Be writable by the application");
+        JTextArea descArea = new JTextArea(I18n.t("dialog.configuration.description"));
         descArea.setEditable(false);
         descArea.setOpaque(false);
         descArea.setFont(SimpleGenomeHubStyle.plain(descArea.getFont(), 11f));
@@ -133,7 +130,7 @@ public class ConfigurationDialog extends JDialog {
         gbc.gridx = 0; gbc.gridy = 1; gbc.gridwidth = 1;
         gbc.fill = GridBagConstraints.NONE; gbc.weightx = 0;
         gbc.anchor = GridBagConstraints.WEST;
-        panel.add(new JLabel("Data Directory:"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.configuration.label.dataDirectory")), gbc);
         
         gbc.gridx = 1; gbc.gridy = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL; gbc.weightx = 1.0;
@@ -160,7 +157,7 @@ public class ConfigurationDialog extends JDialog {
      */
     private JPanel createInformationPanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(new TitledBorder("Current Configuration"));
+        panel.setBorder(new TitledBorder(I18n.t("dialog.configuration.section.current")));
         
         JTextArea infoArea = new JTextArea();
         infoArea.setEditable(false);
@@ -182,7 +179,7 @@ public class ConfigurationDialog extends JDialog {
     private JPanel createStatusPanel() {
         JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         panel.setBorder(BorderFactory.createEtchedBorder());
-        panel.add(new JLabel("Status:"));
+        panel.add(new JLabel(I18n.t("dialog.configuration.label.status")));
         panel.add(statusLabel);
         return panel;
     }
@@ -255,7 +252,7 @@ public class ConfigurationDialog extends JDialog {
             dataDirectoryField.setText("");
         }
         
-        updateStatus("Configuration loaded");
+        updateStatus(I18n.t("dialog.configuration.status.loaded"));
     }
     
     /**
@@ -264,7 +261,7 @@ public class ConfigurationDialog extends JDialog {
     private void browseForDirectory() {
         JFileChooser fileChooser = new JFileChooser();
         fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-        fileChooser.setDialogTitle("Select Data Directory");
+        fileChooser.setDialogTitle(I18n.t("dialog.configuration.dialogTitle.selectDataDirectory"));
         
         // Set initial directory
         String currentPath = dataDirectoryField.getText();
@@ -278,7 +275,7 @@ public class ConfigurationDialog extends JDialog {
         if (fileChooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             File selectedDir = fileChooser.getSelectedFile();
             dataDirectoryField.setText(selectedDir.getAbsolutePath());
-            updateStatus("Directory selected: " + selectedDir.getName());
+            updateStatus(I18n.t("dialog.configuration.status.directorySelected", "name", selectedDir.getName()));
         }
     }
     
@@ -288,59 +285,59 @@ public class ConfigurationDialog extends JDialog {
     private void testDirectory() {
         String dirPath = dataDirectoryField.getText().trim();
         if (dirPath.isEmpty()) {
-            updateStatus("Please specify a directory path");
+            updateStatus(I18n.t("dialog.configuration.status.noDirectory"));
             return;
         }
         
         File dir = new File(dirPath);
         
         // Test directory requirements
-        StringBuilder results = new StringBuilder("Directory Test Results:\n\n");
+        StringBuilder results = new StringBuilder(I18n.t("dialog.configuration.test.header"));
         boolean allTestsPassed = true;
         
         // Test 1: Directory exists or can be created
         if (dir.exists()) {
             if (dir.isDirectory()) {
-                results.append("✓ Directory exists\n");
+                results.append(I18n.t("dialog.configuration.test.exists"));
             } else {
-                results.append("✗ Path exists but is not a directory\n");
+                results.append(I18n.t("dialog.configuration.test.notDirectory"));
                 allTestsPassed = false;
             }
         } else {
             try {
                 if (dir.mkdirs()) {
-                    results.append("✓ Directory created successfully\n");
+                    results.append(I18n.t("dialog.configuration.test.created"));
                 } else {
-                    results.append("✗ Cannot create directory\n");
+                    results.append(I18n.t("dialog.configuration.test.cannotCreate"));
                     allTestsPassed = false;
                 }
             } catch (SecurityException e) {
-                results.append("✗ Permission denied creating directory\n");
+                results.append(I18n.t("dialog.configuration.test.permissionDenied"));
                 allTestsPassed = false;
             }
         }
         
         // Test 2: No spaces in path
         if (dirPath.contains(" ")) {
-            results.append("✗ Path contains spaces (not allowed)\n");
+            results.append(I18n.t("dialog.configuration.test.containsSpaces"));
             allTestsPassed = false;
         } else {
-            results.append("✓ Path contains no spaces\n");
+            results.append(I18n.t("dialog.configuration.test.noSpaces"));
         }
         
         // Test 3: English characters only
         if (dirPath.matches("^[\\x00-\\x7F]*$")) {
-            results.append("✓ Path uses only English characters\n");
+            results.append(I18n.t("dialog.configuration.test.englishOnly"));
         } else {
-            results.append("✗ Path contains non-English characters\n");
+            results.append(I18n.t("dialog.configuration.test.nonEnglish"));
             allTestsPassed = false;
         }
         
         // Test 4: Directory is writable
         if (dir.exists() && dir.canWrite()) {
-            results.append("✓ Directory is writable\n");
+            results.append(I18n.t("dialog.configuration.test.writable"));
         } else {
-            results.append("✗ Directory is not writable\n");
+            results.append(I18n.t("dialog.configuration.test.notWritable"));
             allTestsPassed = false;
         }
         
@@ -349,23 +346,23 @@ public class ConfigurationDialog extends JDialog {
             File testFile = new File(dir, "test_write_permissions.tmp");
             if (testFile.createNewFile()) {
                 testFile.delete();
-                results.append("✓ Write permissions confirmed\n");
+                results.append(I18n.t("dialog.configuration.test.writeConfirmed"));
             } else {
-                results.append("✗ Cannot create test file\n");
+                results.append(I18n.t("dialog.configuration.test.cannotCreateTestFile"));
                 allTestsPassed = false;
             }
         } catch (Exception e) {
-            results.append("✗ Write test failed: " + e.getMessage() + "\n");
+            results.append(I18n.t("dialog.configuration.test.writeFailed", "error", e.getMessage()));
             allTestsPassed = false;
         }
         
         results.append("\n");
         if (allTestsPassed) {
-            results.append("✓ Directory passes all tests and can be used.");
-            updateStatus("Directory test passed");
+            results.append(I18n.t("dialog.configuration.test.passed"));
+            updateStatus(I18n.t("dialog.configuration.status.testPassed"));
         } else {
-            results.append("✗ Directory failed one or more tests.");
-            updateStatus("Directory test failed");
+            results.append(I18n.t("dialog.configuration.test.failed"));
+            updateStatus(I18n.t("dialog.configuration.status.testFailed"));
         }
         
         // Show results
@@ -376,7 +373,7 @@ public class ConfigurationDialog extends JDialog {
         JScrollPane scrollPane = new JScrollPane(resultArea);
         scrollPane.setPreferredSize(new Dimension(400, 250));
         
-        JOptionPane.showMessageDialog(this, scrollPane, "Directory Test Results",
+        JOptionPane.showMessageDialog(this, scrollPane, I18n.t("dialog.configuration.dialogTitle.testResults"),
             allTestsPassed ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.WARNING_MESSAGE);
     }
     
@@ -388,8 +385,8 @@ public class ConfigurationDialog extends JDialog {
         
         if (dirPath.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "Please specify a data directory path.",
-                "Configuration Error", JOptionPane.ERROR_MESSAGE);
+                I18n.t("dialog.configuration.message.noDirectory"),
+                I18n.t("dialog.configuration.dialogTitle.configurationError"), JOptionPane.ERROR_MESSAGE);
             return false;
         }
         
@@ -397,7 +394,7 @@ public class ConfigurationDialog extends JDialog {
         
         // Validate and set new directory
         if (speciesManager.setDataRootDirectory(newDataDir)) {
-            updateStatus("Configuration applied successfully");
+            updateStatus(I18n.t("dialog.configuration.status.applied"));
             
             // Update info area
             Component[] components = getContentPane().getComponents();
@@ -409,7 +406,7 @@ public class ConfigurationDialog extends JDialog {
             
             return true;
         } else {
-            updateStatus("Failed to set data directory");
+            updateStatus(I18n.t("dialog.configuration.status.applyFailed"));
             return false;
         }
     }
@@ -424,7 +421,7 @@ public class ConfigurationDialog extends JDialog {
             dataDirectoryField.setText("");
         }
         
-        updateStatus("Changes cancelled");
+        updateStatus(I18n.t("dialog.configuration.status.cancelled"));
         dispose();
     }
     
@@ -441,29 +438,32 @@ public class ConfigurationDialog extends JDialog {
     private void updateInfoArea(JTextArea infoArea) {
         StringBuilder info = new StringBuilder();
         
-        info.append("Configuration Information:\n");
+        info.append(I18n.t("dialog.configuration.info.header"));
         info.append("========================\n\n");
         
         // Data directory info
         File dataDir = config.getDataRootDir();
         if (dataDir != null) {
-            info.append("Data Directory: ").append(dataDir.getAbsolutePath()).append("\n");
-            info.append("Directory Exists: ").append(dataDir.exists() ? "Yes" : "No").append("\n");
-            info.append("Directory Writable: ").append(dataDir.canWrite() ? "Yes" : "No").append("\n");
+            info.append(I18n.t("dialog.configuration.info.dataDirectory", "path", dataDir.getAbsolutePath())).append("\n");
+            info.append(I18n.t("dialog.configuration.info.directoryExists",
+                "value", dataDir.exists() ? I18n.t("common.yes") : I18n.t("common.no"))).append("\n");
+            info.append(I18n.t("dialog.configuration.info.directoryWritable",
+                "value", dataDir.canWrite() ? I18n.t("common.yes") : I18n.t("common.no"))).append("\n");
         } else {
-            info.append("Data Directory: Not configured\n");
+            info.append(I18n.t("dialog.configuration.info.dataDirectory", "path", I18n.t("common.notConfigured")));
         }
         
         info.append("\n");
         
         // Species count
         int speciesCount = speciesManager.getSpeciesCount();
-        info.append("Current Species Count: ").append(speciesCount).append("\n");
+        info.append(I18n.t("dialog.configuration.info.speciesCount", "count", speciesCount)).append("\n");
         
         // Configuration file info
         File configFile = config.getConfigFile();
-        info.append("Configuration File: ").append(configFile.getAbsolutePath()).append("\n");
-        info.append("Config File Exists: ").append(configFile.exists() ? "Yes" : "No").append("\n");
+        info.append(I18n.t("dialog.configuration.info.configurationFile", "path", configFile.getAbsolutePath())).append("\n");
+        info.append(I18n.t("dialog.configuration.info.configFileExists",
+                "value", configFile.exists() ? I18n.t("common.yes") : I18n.t("common.no"))).append("\n");
         
         infoArea.setText(info.toString());
     }

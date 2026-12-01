@@ -131,7 +131,7 @@ public class TrackReorderController {
                     int dy = e.getY() - resizeStartY;
                     int newHeight = (resizeEdge == EDGE_BOTTOM) ? resizeStartHeight + dy
                                                                      : resizeStartHeight - dy;
-                    resizingTrack.getTrackModel().setHeight(newHeight);
+                    mainPanel.setTrackDisplayHeight(resizingTrack.getTrackModel(), newHeight);
                     resizingTrack.refreshHeight();
                     trackBoardPanel.revalidate();
                     mainPanel.repaint();

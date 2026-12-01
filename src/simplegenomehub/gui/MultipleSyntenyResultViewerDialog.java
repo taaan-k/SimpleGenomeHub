@@ -4,6 +4,7 @@ import jigplot.engine.JIGBasePanel;
 import jigplot.engine.JIGConstants;
 import jigplot.engine.JIGSubPanel;
 import jigplot.OtherTools.ColorPalette;
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.util.fileio.MultipleSyntenyResultLoader;
 import simplegenomehub.util.fileio.MultipleSyntenyResultLoader.ChromosomeInfo;
 import simplegenomehub.util.fileio.MultipleSyntenyResultLoader.GenomeInfo;
@@ -82,7 +83,7 @@ public class MultipleSyntenyResultViewerDialog extends JDialog {
     private JLabel zoomLabel;
 
     public MultipleSyntenyResultViewerDialog(Window parent, File resultDir) throws IOException {
-        super(parent, "Multiple Synteny Result Viewer", ModalityType.MODELESS);
+        super(parent, I18n.t("dialog.syntenyViewer.title"), ModalityType.MODELESS);
 
         this.resultDir = resultDir;
         this.scene = MultipleSyntenyResultLoader.load(resultDir);
@@ -105,10 +106,12 @@ public class MultipleSyntenyResultViewerDialog extends JDialog {
 
     static File exportPreviewImage(File resultDir, BufferedImage previewImage) throws IOException {
         if (resultDir == null || !resultDir.isDirectory()) {
-            throw new IllegalArgumentException("Multiple Synteny result directory is invalid.");
+            throw new IllegalArgumentException(
+                I18n.t("dialog.syntenyViewer.message.invalidResultDir"));
         }
         if (previewImage == null) {
-            throw new IllegalArgumentException("Multiple Synteny preview image is required.");
+            throw new IllegalArgumentException(
+                I18n.t("dialog.syntenyViewer.message.missingPreviewImage"));
         }
 
         File previewFile = getPreviewFile(resultDir);
@@ -162,18 +165,18 @@ public class MultipleSyntenyResultViewerDialog extends JDialog {
         headerPanel.setBorder(new EmptyBorder(12, 12, 0, 12));
         headerPanel.setOpaque(false);
 
-        JLabel titleLabel = new JLabel("Rendered From: " + resultDir.getAbsolutePath());
+        JLabel titleLabel = new JLabel(I18n.t("dialog.syntenyViewer.header.renderedFrom",
+            "path", resultDir.getAbsolutePath()));
         titleLabel.setFont(SimpleGenomeHubStyle.FONT_SANS_BOLD_12);
         headerPanel.add(titleLabel);
         headerPanel.add(Box.createVerticalStrut(6));
 
-        String summary = String.format(Locale.US,
-            "Genomes: %d | Links: %d | Highlight Genes: %d | Canvas: %d x %d",
-            scene.getGenomes().size(),
-            scene.getLinks().size(),
-            scene.getHighlightGenes().size(),
-            scene.getRenderSettings().getCanvasWidth(),
-            scene.getRenderSettings().getCanvasHeight()
+        String summary = I18n.t("dialog.syntenyViewer.summary.scene",
+            "genomes", scene.getGenomes().size(),
+            "links", scene.getLinks().size(),
+            "highlightGenes", scene.getHighlightGenes().size(),
+            "width", scene.getRenderSettings().getCanvasWidth(),
+            "height", scene.getRenderSettings().getCanvasHeight()
         );
         JLabel summaryLabel = new JLabel(summary);
         summaryLabel.setForeground(new Color(97, 111, 133));
@@ -188,7 +191,8 @@ public class MultipleSyntenyResultViewerDialog extends JDialog {
             warningArea.setLineWrap(true);
             warningArea.setWrapStyleWord(true);
             warningArea.setBackground(new Color(255, 248, 230));
-            warningArea.setBorder(BorderFactory.createTitledBorder("Parse Notes"));
+            warningArea.setBorder(BorderFactory.createTitledBorder(
+                I18n.t("dialog.syntenyViewer.border.parseNotes")));
             warningArea.setText(String.join(System.lineSeparator(), scene.getWarnings()));
             headerPanel.add(warningArea);
         }
@@ -203,7 +207,7 @@ public class MultipleSyntenyResultViewerDialog extends JDialog {
 
         JPanel infoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
         infoPanel.setOpaque(false);
-        JLabel noteLabel = new JLabel("Export uses TBtools/JIGplot save routines.");
+        JLabel noteLabel = new JLabel(I18n.t("dialog.syntenyViewer.label.exportNote"));
         noteLabel.setForeground(new Color(104, 119, 142));
         infoPanel.add(noteLabel);
         bottomPanel.add(infoPanel, BorderLayout.WEST);
@@ -213,7 +217,7 @@ public class MultipleSyntenyResultViewerDialog extends JDialog {
         buttonPanel.add(createZoomControlPanel());
         buttonPanel.add(graphPanel.getSaveGraphButton());
 
-        JButton closeButton = new JButton("Close");
+        JButton closeButton = new JButton(I18n.t("common.close"));
         closeButton.addActionListener(e -> dispose());
         buttonPanel.add(closeButton);
 

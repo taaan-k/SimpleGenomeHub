@@ -1,5 +1,6 @@
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.util.fileio.GeneSetSupport;
 import simplegenomehub.util.fileio.SetNoteSupport;
@@ -30,14 +31,14 @@ final class EditGeneSetDialog extends JDialog {
     private Map<String, SetNoteSupport.Note> pendingNotes = new LinkedHashMap<>();
 
     EditGeneSetDialog(Window parent, SpeciesInfo species, File geneSetFile, Runnable onUpdateSuccess) {
-        super(parent, "Edit Gene Set", ModalityType.MODELESS);
+        super(parent, I18n.t("dialog.editGeneSet.title"), ModalityType.MODELESS);
         this.species = species;
         this.originalFile = geneSetFile;
         this.onUpdateSuccess = onUpdateSuccess;
         this.geneSetNameField = new JTextField();
         this.geneIdsArea = new JTextArea(14, 48);
-        this.saveButton = new JButton("Save");
-        this.noteButton = new JButton("Note");
+        this.saveButton = new JButton(I18n.t("common.save"));
+        this.noteButton = new JButton(I18n.t("dialog.editGeneSet.button.note"));
 
         initializeComponents();
         setupLayout();
@@ -74,7 +75,7 @@ final class EditGeneSetDialog extends JDialog {
         noteButton.setForeground(SimpleGenomeHubStyle.DIALOG_SECONDARY_BUTTON_TEXT);
         noteButton.setFocusPainted(false);
         noteButton.setPreferredSize(new Dimension(120, 38));
-        noteButton.setToolTipText("Edit the note and the card colour of each ID");
+        noteButton.setToolTipText(I18n.t("dialog.editGeneSet.tip.note"));
     }
 
     private void setupLayout() {
@@ -87,7 +88,7 @@ final class EditGeneSetDialog extends JDialog {
 
         JPanel namePanel = new JPanel(new BorderLayout(0, 6));
         namePanel.setOpaque(false);
-        JLabel nameLabel = new JLabel("Gene Set Name");
+        JLabel nameLabel = new JLabel(I18n.t("dialog.editGeneSet.label.name"));
         nameLabel.setFont(SimpleGenomeHubStyle.FONT_SANS_BOLD_12);
         namePanel.add(nameLabel, BorderLayout.NORTH);
         namePanel.add(geneSetNameField, BorderLayout.CENTER);
@@ -95,7 +96,7 @@ final class EditGeneSetDialog extends JDialog {
 
         JPanel geneIdPanel = new JPanel(new BorderLayout(0, 6));
         geneIdPanel.setOpaque(false);
-        JLabel geneIdLabel = new JLabel("Gene / mRNA / Transcript ID");
+        JLabel geneIdLabel = new JLabel(I18n.t("dialog.editGeneSet.label.geneIds"));
         geneIdLabel.setFont(SimpleGenomeHubStyle.FONT_SANS_BOLD_12);
         geneIdPanel.add(geneIdLabel, BorderLayout.NORTH);
         geneIdPanel.add(new JScrollPane(geneIdsArea), BorderLayout.CENTER);
@@ -151,8 +152,8 @@ final class EditGeneSetDialog extends JDialog {
         } catch (Exception ex) {
             logger.warning("Failed to read gene set file: " + ex.getMessage());
             JOptionPane.showMessageDialog(this,
-                "Failed to load gene set file:\n" + ex.getMessage(),
-                "Load Failed",
+                I18n.t("dialog.editGeneSet.message.loadFailed", "error", ex.getMessage()),
+                I18n.t("dialog.editGeneSet.dialogTitle.loadFailed"),
                 JOptionPane.ERROR_MESSAGE);
         }
 
@@ -171,8 +172,8 @@ final class EditGeneSetDialog extends JDialog {
         List<String> geneIds = GeneSetFileSupport.parseGeneIds(geneIdsArea.getText());
         if (geneIds.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "Enter at least one ID first.",
-                "No IDs",
+                I18n.t("dialog.editGeneSet.message.noIds"),
+                I18n.t("dialog.editGeneSet.dialogTitle.noIds"),
                 JOptionPane.INFORMATION_MESSAGE);
             return;
         }
@@ -180,7 +181,10 @@ final class EditGeneSetDialog extends JDialog {
         String geneSetName = geneSetNameField.getText().trim();
         Map<String, SetNoteSupport.Note> editedNotes = SetNoteUiSupport.editNotes(
             this,
-            "Notes - " + (geneSetName.isEmpty() ? "Gene Set" : geneSetName),
+            I18n.t("dialog.editGeneSet.notesTitle", "name",
+                geneSetName.isEmpty()
+                    ? I18n.t("dialog.editGeneSet.name.defaultGeneSet")
+                    : geneSetName),
             geneIds,
             pendingNotes
         );
@@ -199,8 +203,8 @@ final class EditGeneSetDialog extends JDialog {
 
         if (GeneSetFileSupport.containsInvalidFileNameChars(geneSetName)) {
             JOptionPane.showMessageDialog(this,
-                "Gene Set Name contains invalid filename characters.",
-                "Invalid Gene Set Name",
+                I18n.t("dialog.editGeneSet.message.invalidName"),
+                I18n.t("dialog.editGeneSet.dialogTitle.invalidName"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -208,8 +212,8 @@ final class EditGeneSetDialog extends JDialog {
         File geneSetDir = species.getGeneSetDir();
         if (geneSetDir == null || !geneSetDir.exists()) {
             JOptionPane.showMessageDialog(this,
-                "GeneSet directory is not available.",
-                "Directory Error",
+                I18n.t("dialog.editGeneSet.message.directoryUnavailable"),
+                I18n.t("dialog.editGeneSet.dialogTitle.directoryError"),
                 JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -218,8 +222,8 @@ final class EditGeneSetDialog extends JDialog {
             GeneSetFileSupport.buildStandardFileName(geneSetName, GeneSetFileSupport.SetKind.GENE));
         if (!targetFile.equals(originalFile) && targetFile.exists()) {
             JOptionPane.showMessageDialog(this,
-                "Gene Set Name conflict.",
-                "Gene Set Name Conflict",
+                I18n.t("dialog.editGeneSet.message.nameConflict"),
+                I18n.t("dialog.editGeneSet.dialogTitle.nameConflict"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -252,7 +256,8 @@ final class EditGeneSetDialog extends JDialog {
 
                     GeneSetFileSupport.writeGeneSetEntries(targetFile, validationResult.getResolvedEntries());
                     if (!targetFile.equals(originalFile) && originalFile.exists() && !originalFile.delete()) {
-                        throw new IllegalStateException("Failed to remove the original gene set file.");
+                        throw new IllegalStateException(
+                            I18n.t("dialog.editGeneSet.message.removeOriginalFailed"));
                     }
 
                     List<String> savedIds = new ArrayList<>();
@@ -267,8 +272,8 @@ final class EditGeneSetDialog extends JDialog {
 
                     geneSetUpdated = true;
                     JOptionPane.showMessageDialog(EditGeneSetDialog.this,
-                        "Gene set updated successfully:\n" + targetFile.getName(),
-                        "Save Complete",
+                        I18n.t("dialog.editGeneSet.message.updated", "file", targetFile.getName()),
+                        I18n.t("dialog.editGeneSet.dialogTitle.saveComplete"),
                         JOptionPane.INFORMATION_MESSAGE);
                     dispose();
                     if (onUpdateSuccess != null) {
@@ -277,8 +282,8 @@ final class EditGeneSetDialog extends JDialog {
                 } catch (Exception ex) {
                     logger.warning("Failed to update gene set: " + ex.getMessage());
                     JOptionPane.showMessageDialog(EditGeneSetDialog.this,
-                        "Failed to update gene set:\n" + ex.getMessage(),
-                        "Save Failed",
+                        I18n.t("dialog.editGeneSet.message.updateFailed", "error", ex.getMessage()),
+                        I18n.t("dialog.editGeneSet.dialogTitle.saveFailed"),
                         JOptionPane.ERROR_MESSAGE);
                 } finally {
                     setControlsEnabled(true);

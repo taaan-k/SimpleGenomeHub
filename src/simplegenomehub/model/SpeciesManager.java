@@ -3,6 +3,8 @@
  */
 package simplegenomehub.model;
 
+import simplegenomehub.i18n.I18n;
+
 import simplegenomehub.config.SimpleGenomeHubConfig;
 import simplegenomehub.util.PopulationImportGuard;
 import simplegenomehub.util.fileio.SpeciesDataVersionManager;
@@ -186,16 +188,16 @@ public class SpeciesManager {
         // Check if species already exists
         if (speciesMap.containsKey(key)) {
             JOptionPane.showMessageDialog(null, 
-                "Species already exists: " + species.getSpeciesDirectoryName(),
-                "Species Exists", JOptionPane.WARNING_MESSAGE);
+                I18n.t("model.species.message.exists", "name", species.getSpeciesDirectoryName()),
+                I18n.t("model.species.dialogTitle.exists"), JOptionPane.WARNING_MESSAGE);
             return false;
         }
         
         // Check if data directory is configured
         if (!config.isDataRootConfigured()) {
             JOptionPane.showMessageDialog(null, 
-                "Data root directory not configured. Please set data directory first.",
-                "Configuration Required", JOptionPane.ERROR_MESSAGE);
+                I18n.t("model.species.message.configurationRequired"),
+                I18n.t("model.species.dialogTitle.configurationRequired"), JOptionPane.ERROR_MESSAGE);
             return false;
         }
         
@@ -205,8 +207,8 @@ public class SpeciesManager {
         // Create directory structure
         if (!species.createDirectoryStructure()) {
             JOptionPane.showMessageDialog(null, 
-                "Failed to create directory structure for: " + species.getSpeciesDirectoryName(),
-                "Directory Creation Failed", JOptionPane.ERROR_MESSAGE);
+                I18n.t("model.species.message.directoryCreateFailed", "name", species.getSpeciesDirectoryName()),
+                I18n.t("model.species.dialogTitle.directoryCreateFailed"), JOptionPane.ERROR_MESSAGE);
             return false;
         }
         
@@ -237,9 +239,8 @@ public class SpeciesManager {
         
         // Confirm deletion
         int result = JOptionPane.showConfirmDialog(null, 
-            "Are you sure you want to delete species: " + species.getSpeciesDirectoryName() + 
-            "\nThis will permanently delete all associated files.",
-            "Confirm Deletion", 
+            I18n.t("model.species.message.confirmDelete", "name", species.getSpeciesDirectoryName()),
+            I18n.t("model.species.dialogTitle.confirmDeletion"), 
             JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
         
         if (result != JOptionPane.YES_OPTION) {
@@ -264,9 +265,9 @@ public class SpeciesManager {
         // A running population-data import stages a large file inside this directory.
         if (PopulationImportGuard.isBusy(species.getSpeciesDir())) {
             JOptionPane.showMessageDialog(null,
-                PopulationImportGuard.describeBusyFor(species.getSpeciesDir())
-                    + "\nPlease wait for it to finish or cancel it before deleting this genome.",
-                "Import In Progress", JOptionPane.WARNING_MESSAGE);
+                I18n.t("model.species.message.busyDelete",
+                    "reason", PopulationImportGuard.describeBusyFor(species.getSpeciesDir())),
+                I18n.t("model.species.dialogTitle.importInProgress"), JOptionPane.WARNING_MESSAGE);
             return false;
         }
 
@@ -274,8 +275,8 @@ public class SpeciesManager {
         boolean deleted = deleteDirectory(species.getSpeciesDir());
         if (!deleted) {
             JOptionPane.showMessageDialog(null,
-                "Failed to delete some files for: " + species.getSpeciesDirectoryName(),
-                "Deletion Warning", JOptionPane.WARNING_MESSAGE);
+                I18n.t("model.species.message.deletePartial", "name", species.getSpeciesDirectoryName()),
+                I18n.t("model.species.dialogTitle.deletionWarning"), JOptionPane.WARNING_MESSAGE);
         }
 
         // Remove from collection
@@ -345,40 +346,40 @@ public class SpeciesManager {
         // Renaming moves the genome directory, which would strand a running import's staged file.
         if (PopulationImportGuard.isBusy(species.getSpeciesDir())) {
             JOptionPane.showMessageDialog(null,
-                PopulationImportGuard.describeBusyFor(species.getSpeciesDir())
-                    + "\nPlease wait for it to finish or cancel it before renaming this genome.",
-                "Import In Progress", JOptionPane.WARNING_MESSAGE);
+                I18n.t("model.species.message.busyRename",
+                    "reason", PopulationImportGuard.describeBusyFor(species.getSpeciesDir())),
+                I18n.t("model.species.dialogTitle.importInProgress"), JOptionPane.WARNING_MESSAGE);
             return false;
         }
 
         if (!config.isDataRootConfigured()) {
             JOptionPane.showMessageDialog(null,
-                "Data root directory not configured. Please set data directory first.",
-                "Configuration Required", JOptionPane.ERROR_MESSAGE);
+                I18n.t("model.species.message.configurationRequired"),
+                I18n.t("model.species.dialogTitle.configurationRequired"), JOptionPane.ERROR_MESSAGE);
             return false;
         }
 
         String oldKey = getSpeciesKey(oldName, oldVersion);
         if (!speciesMap.containsKey(oldKey)) {
             JOptionPane.showMessageDialog(null,
-                "Species entry no longer exists: " + oldName + "." + oldVersion,
-                "Species Not Found", JOptionPane.ERROR_MESSAGE);
+                I18n.t("model.species.message.notFound", "name", oldName + "." + oldVersion),
+                I18n.t("model.species.dialogTitle.notFound"), JOptionPane.ERROR_MESSAGE);
             return false;
         }
 
         String newKey = getSpeciesKey(newName, newVersion);
         if (!oldKey.equals(newKey) && speciesMap.containsKey(newKey)) {
             JOptionPane.showMessageDialog(null,
-                "Species already exists: " + newName + "." + newVersion,
-                "Species Exists", JOptionPane.WARNING_MESSAGE);
+                I18n.t("model.species.message.exists", "name", newName + "." + newVersion),
+                I18n.t("model.species.dialogTitle.exists"), JOptionPane.WARNING_MESSAGE);
             return false;
         }
 
         File dataRoot = config.getDataRootDir();
         if (dataRoot == null || !dataRoot.exists()) {
             JOptionPane.showMessageDialog(null,
-                "Data root directory is unavailable.",
-                "Directory Not Available", JOptionPane.ERROR_MESSAGE);
+                I18n.t("model.species.message.dataRootUnavailable"),
+                I18n.t("model.species.dialogTitle.directoryNotAvailable"), JOptionPane.ERROR_MESSAGE);
             return false;
         }
 
@@ -390,15 +391,15 @@ public class SpeciesManager {
 
         if (!sourceDir.exists()) {
             JOptionPane.showMessageDialog(null,
-                "Species directory not found: " + sourceDir.getAbsolutePath(),
-                "Directory Not Found", JOptionPane.ERROR_MESSAGE);
+                I18n.t("model.species.message.directoryNotFound", "path", sourceDir.getAbsolutePath()),
+                I18n.t("model.species.dialogTitle.directoryNotFound"), JOptionPane.ERROR_MESSAGE);
             return false;
         }
 
         if (!sameDirectoryTarget && targetDir.exists()) {
             JOptionPane.showMessageDialog(null,
-                "Target species directory already exists:\n" + targetDir.getAbsolutePath(),
-                "Directory Exists", JOptionPane.WARNING_MESSAGE);
+                I18n.t("model.species.message.targetExists", "path", targetDir.getAbsolutePath()),
+                I18n.t("model.species.dialogTitle.directoryExists"), JOptionPane.WARNING_MESSAGE);
             return false;
         }
 
@@ -441,8 +442,8 @@ public class SpeciesManager {
             logger.log(Level.WARNING, "Failed to rename species from " + oldName + "." + oldVersion
                 + " to " + newName + "." + newVersion, e);
             JOptionPane.showMessageDialog(null,
-                "Failed to save species changes:\n" + e.getMessage(),
-                "Save Failed", JOptionPane.ERROR_MESSAGE);
+                I18n.t("model.species.message.saveFailed", "error", e.getMessage()),
+                I18n.t("model.species.dialogTitle.saveFailed"), JOptionPane.ERROR_MESSAGE);
             return false;
         }
     }
@@ -492,9 +493,9 @@ public class SpeciesManager {
         // Switching the root reloads every data unit while an import may still be publishing.
         if (PopulationImportGuard.isAnyBusy()) {
             JOptionPane.showMessageDialog(null,
-                PopulationImportGuard.describeAnyBusy()
-                    + "\nPlease wait for it to finish or cancel it before changing the data directory.",
-                "Import In Progress", JOptionPane.WARNING_MESSAGE);
+                I18n.t("model.species.message.busyDataDirectory",
+                    "reason", PopulationImportGuard.describeAnyBusy()),
+                I18n.t("model.species.dialogTitle.importInProgress"), JOptionPane.WARNING_MESSAGE);
             return false;
         }
         if (config.setDataRootDir(newDir)) {

@@ -88,7 +88,11 @@ public class LogisticRenderer implements DataRenderer {
                 lastChrom = chrom;
                 
                 double negLog10P = w.getAvgFst();  // -log10(P值)存储在avgFst字段中
-                if (!Double.isFinite(negLog10P)) continue;
+                if (!Double.isFinite(negLog10P)) {
+                    // 缺口处断开折线。
+                    prevX = prevY = -1;
+                    continue;
+                }
                 
                 int x = ctx.xForIndex(di, scale);
                 // 使用logisticMaxValue作为上限计算y坐标

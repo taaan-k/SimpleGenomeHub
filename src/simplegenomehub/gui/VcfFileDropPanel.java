@@ -1,5 +1,6 @@
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.util.fileio.VcfImportService;
 import simplegenomehub.util.fileio.VcfImportService.FileInfo;
@@ -55,7 +56,7 @@ final class VcfFileDropPanel extends JPanel {
     private final String recognizedHint;
     private final String placeholderText;
     private final JTextField filePathField = new JTextField();
-    private final JButton browseButton = new JButton("Browse...");
+    private final JButton browseButton = new JButton(I18n.t("common.browse"));
     private final JTextArea infoArea = new JTextArea();
     private final Timer recognitionTimer;
     private final AtomicBoolean interactionEnabled = new AtomicBoolean(true);
@@ -77,7 +78,7 @@ final class VcfFileDropPanel extends JPanel {
         setLayout(new BorderLayout(8, 10));
         setBorder(BorderFactory.createTitledBorder(title));
 
-        filePathField.setToolTipText("Drop a .vcf or .vcf.gz file here, or browse to select it.");
+        filePathField.setToolTipText(I18n.t("dialog.vcfDrop.tip.dropFile"));
         JPanel pathPanel = new JPanel(new BorderLayout(8, 0));
         pathPanel.add(filePathField, BorderLayout.CENTER);
         pathPanel.add(browseButton, BorderLayout.EAST);
@@ -123,7 +124,7 @@ final class VcfFileDropPanel extends JPanel {
                     if (files.size() != 1 || !(files.get(0) instanceof File)) {
                         selectionChanged();
                         recognitionTimer.stop();
-                        setStatusMessage("Please drop one VCF file at a time.");
+                        setStatusMessage(I18n.t("dialog.vcfDrop.message.dropOne"));
                         return false;
                     }
                     File file = (File) files.get(0);
@@ -132,7 +133,7 @@ final class VcfFileDropPanel extends JPanel {
                 } catch (Exception ex) {
                     selectionChanged();
                     recognitionTimer.stop();
-                    setStatusMessage("Unable to read the dropped file: " + ex.getMessage());
+                    setStatusMessage(I18n.t("dialog.vcfDrop.message.readFailed", "error", ex.getMessage()));
                     return false;
                 }
             }
@@ -144,7 +145,7 @@ final class VcfFileDropPanel extends JPanel {
 
     private void browseForFile() {
         JFileChooser chooser = new JFileChooser();
-        chooser.setDialogTitle("Select VCF File");
+        chooser.setDialogTitle(I18n.t("dialog.vcfDrop.dialogTitle.selectFile"));
         chooser.setAcceptAllFileFilterUsed(false);
         chooser.setFileFilter(new FileFilter() {
             @Override public boolean accept(File file) {
@@ -178,7 +179,7 @@ final class VcfFileDropPanel extends JPanel {
             recognitionWorker.cancel(true);
             recognitionWorker = null;
         }
-        infoArea.setText("Waiting for a .vcf or .vcf.gz file...");
+        infoArea.setText(I18n.t("dialog.vcfDrop.status.waiting"));
         recognitionTimer.restart();
         notifyChange();
     }
@@ -199,7 +200,7 @@ final class VcfFileDropPanel extends JPanel {
             text = text.substring(1, text.length() - 1);
         }
         final File file = new File(text);
-        infoArea.setText("Recognizing VCF header...");
+        infoArea.setText(I18n.t("dialog.vcfDrop.status.recognizing"));
         recognitionWorker = new SwingWorker<Recognized, Void>() {
             @Override protected Recognized doInBackground() throws Exception {
                 FileInfo info = VcfImportService.inspect(file);
@@ -222,7 +223,7 @@ final class VcfFileDropPanel extends JPanel {
                     // Selection changed or the owning window closed.
                 } catch (Exception ex) {
                     recognized = null;
-                    infoArea.setText("Cannot use this file:\n" + errorCause(ex).getMessage());
+                    infoArea.setText(I18n.t("dialog.vcfDrop.message.cannotUse", "error", errorCause(ex).getMessage()));
                     notifyChange();
                 }
             }
@@ -242,25 +243,33 @@ final class VcfFileDropPanel extends JPanel {
     private String buildRecognitionText(File file, Recognized result) {
         FileInfo info = result.info;
         StringBuilder text = new StringBuilder();
-        text.append("File: ").append(file.getName()).append('\n');
-        text.append("Format: ").append(info.getVersion())
-            .append(info.isCompressed() ? " (gzip compressed)" : " (plain text)").append('\n');
-        text.append("Size: ").append(PopulationVcfSummarySupport.formatFileSize(info.getSize())).append('\n');
-        text.append("Samples: ").append(info.getSampleCount());
+        text.append(I18n.t("dialog.vcfDrop.summary.file", "name", file.getName())).append('\n');
+        text.append(I18n.t("dialog.vcfDrop.summary.format",
+            "version", info.getVersion(),
+            "compression", I18n.t(info.isCompressed()
+                ? "dialog.vcfDrop.summary.compressed" : "dialog.vcfDrop.summary.plain"))).append('\n');
+        text.append(I18n.t("dialog.vcfDrop.summary.size",
+            "size", PopulationVcfSummarySupport.formatFileSize(info.getSize()))).append('\n');
+        text.append(I18n.t("dialog.vcfDrop.summary.samples", "count", info.getSampleCount()));
         if (info.getSampleCount() > 0) {
             List<String> names = info.getSampleNames();
             int shown = Math.min(5, names.size());
-            text.append(" (first ").append(shown).append(": ")
-                .append(String.join(", ", names.subList(0, shown)))
-                .append(names.size() > shown ? ", ..." : "").append(')');
+            text.append(I18n.t("dialog.vcfDrop.summary.firstSamples",
+                "count", shown, "names", String.join(", ", names.subList(0, shown))))
+                .append(names.size() > shown ? ", ..." : "");
         }
-        text.append("\n\nReference check (").append(result.reference.isAvailable()
-            ? result.reference.getSource() + ", " + result.reference.getSequenceCount() + " sequences"
-            : "unavailable").append("):\n");
-        text.append(result.preflight.getStatus()).append(" - ").append(result.preflight.getMessage()).append('\n');
+        String reference = result.reference.isAvailable()
+            ? I18n.t("dialog.vcfDrop.summary.referenceAvailable",
+                "source", result.reference.getSource(),
+                "count", result.reference.getSequenceCount())
+            : I18n.t("dialog.vcfDrop.summary.referenceUnavailable");
+        text.append(I18n.t("dialog.vcfDrop.summary.referenceCheck", "source", reference)).append('\n');
+        text.append(I18n.t("dialog.vcfDrop.summary.status",
+            "status", result.preflight.getStatus(),
+            "message", result.preflight.getMessage())).append('\n');
         text.append('\n');
         if (result.preflight.isBlocked()) {
-            text.append("This file does not match the selected genome, so it cannot be used.");
+            text.append(I18n.t("dialog.vcfDrop.summary.mismatch"));
         } else {
             text.append(recognizedHint);
         }

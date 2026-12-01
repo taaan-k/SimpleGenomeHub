@@ -1,5 +1,7 @@
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
+
 import simplegenomehub.model.PopulationVcfMetadata;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.population.fst.PopulationFstRunner;
@@ -11,6 +13,7 @@ import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
 import java.awt.*;
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CancellationException;
@@ -37,8 +40,8 @@ public class PopulationVariationDialog extends JDialog {
     private final JTable datasetTable = new JTable(tableModel);
     private final VcfFileDropPanel fileDropPanel;
     private final JTextArea detailsArea = new JTextArea();
-    private final JButton runFstButton = new JButton("Run FST");
-    private final JButton closeButton = new JButton("Close");
+    private final JButton runFstButton = new JButton(I18n.t("dialog.population.button.runFst"));
+    private final JButton closeButton = new JButton(I18n.t("common.close"));
 
     /** One selectable dataset: an imported file or a dragged-in temporary file. */
     private static final class DatasetEntry {
@@ -59,14 +62,15 @@ public class PopulationVariationDialog extends JDialog {
     private boolean syncingSelection;
 
     public PopulationVariationDialog(Window owner, SpeciesInfo species) {
-        super(owner, "Population Variation Analysis - " + species.getSpeciesName(), ModalityType.MODELESS);
+        super(owner, I18n.t("dialog.population.title", "name", species.getSpeciesName()),
+            ModalityType.MODELESS);
         this.targetSpecies = species;
 
         loadImportedDatasets();
 
-        fileDropPanel = new VcfFileDropPanel(species, "VCF File (temporary, not saved)",
-            "Drag one .vcf or .vcf.gz file here to analyze it without importing.",
-            "Temporary file: it is analyzed in place and never copied or saved.");
+        fileDropPanel = new VcfFileDropPanel(species, I18n.t("dialog.population.drop.title"),
+            I18n.t("dialog.population.drop.placeholder"),
+            I18n.t("dialog.population.drop.hint"));
 
         initializeComponents();
         setupLayout();
@@ -88,6 +92,36 @@ public class PopulationVariationDialog extends JDialog {
         }
         LOGGER.info("Loaded " + datasets.size() + " imported VCF dataset(s) for "
             + targetSpecies.getSpeciesDirectoryName());
+    }
+
+    /**
+     * Selects an already imported dataset by file so the workspace opens on the data that was
+     * just imported. A file that is not in the list leaves the current selection untouched.
+     */
+    public void selectDataset(File vcfFile) {
+        if (vcfFile == null) {
+            return;
+        }
+        for (int row = 0; row < datasets.size(); row++) {
+            if (sameFile(datasets.get(row).file, vcfFile)) {
+                datasetTable.setRowSelectionInterval(row, row);
+                datasetTable.scrollRectToVisible(datasetTable.getCellRect(row, 0, true));
+                return;
+            }
+        }
+        LOGGER.warning("Imported VCF " + vcfFile.getName()
+            + " was not found among the datasets of " + targetSpecies.getSpeciesDirectoryName());
+    }
+
+    private static boolean sameFile(File left, File right) {
+        if (left == null || right == null) {
+            return false;
+        }
+        try {
+            return left.getCanonicalFile().equals(right.getCanonicalFile());
+        } catch (IOException e) {
+            return left.getAbsoluteFile().equals(right.getAbsoluteFile());
+        }
     }
 
     private void initializeComponents() {
@@ -115,7 +149,7 @@ public class PopulationVariationDialog extends JDialog {
         setContentPane(content);
 
         JPanel genomePanel = new JPanel(new BorderLayout());
-        genomePanel.setBorder(BorderFactory.createTitledBorder("Selected Genome"));
+        genomePanel.setBorder(BorderFactory.createTitledBorder(I18n.t("dialog.population.border.selectedGenome")));
         JTextField genomeField = new JTextField(
             targetSpecies.getSpeciesName() + " (" + targetSpecies.getVersion() + ")");
         genomeField.setEditable(false);
@@ -125,14 +159,14 @@ public class PopulationVariationDialog extends JDialog {
 
         JPanel listPanel = new JPanel(new BorderLayout());
         listPanel.setBorder(BorderFactory.createTitledBorder(
-            "Imported VCF Datasets (" + datasets.size() + ")"));
+            I18n.t("dialog.population.border.importedDatasets", "count", datasets.size())));
         JScrollPane tableScrollPane = new JScrollPane(datasetTable);
         ModernScrollBarStyle.applyTo(tableScrollPane);
         listPanel.add(tableScrollPane, BorderLayout.CENTER);
         listPanel.setPreferredSize(new Dimension(0, 170));
 
         JPanel detailsPanel = new JPanel(new BorderLayout(0, 8));
-        detailsPanel.setBorder(BorderFactory.createTitledBorder("Dataset Details"));
+        detailsPanel.setBorder(BorderFactory.createTitledBorder(I18n.t("dialog.population.border.datasetDetails")));
         JScrollPane detailsScrollPane = new JScrollPane(detailsArea);
         detailsScrollPane.getViewport().setBackground(Color.WHITE);
         detailsScrollPane.setMinimumSize(new Dimension(0, 140));
@@ -237,8 +271,7 @@ public class PopulationVariationDialog extends JDialog {
         final File file = recognized.getFile();
         scanTarget = file;
         currentEntry = new DatasetEntry(file, true, null);
-        detailsArea.setText("Analyzing " + file.getName() + " ...\n\n"
-            + "The file is read in place; nothing is copied or saved.");
+        detailsArea.setText(I18n.t("dialog.population.status.analyzing", "name", file.getName()));
         detailsArea.setCaretPosition(0);
         updateRunButton();
 
@@ -260,8 +293,8 @@ public class PopulationVariationDialog extends JDialog {
                     return;
                 }
                 int percent = percents.get(percents.size() - 1);
-                detailsArea.setText("Analyzing " + file.getName() + " ... " + percent + "%\n\n"
-                    + "The file is read in place; nothing is copied or saved.");
+                detailsArea.setText(I18n.t("dialog.population.status.analyzingPercent",
+                        "name", file.getName(), "percent", percent));
             }
 
             @Override protected void done() {
@@ -281,15 +314,15 @@ public class PopulationVariationDialog extends JDialog {
                     Throwable cause = ex instanceof ExecutionException && ex.getCause() != null
                         ? ex.getCause() : ex;
                     LOGGER.log(Level.WARNING, "Temporary VCF analysis failed", cause);
-                    detailsArea.setText("Could not analyze this file:\n" + cause.getMessage());
+                    detailsArea.setText(I18n.t("dialog.population.message.analyzeFailed", "error", cause.getMessage()));
                 }
                 updateRunButton();
             }
         };
         scanWorker.addPropertyChangeListener(event -> {
             if ("progress".equals(event.getPropertyName()) && scanTarget != null && scanTarget.equals(file)) {
-                setTitle("Population Variation Analysis - " + targetSpecies.getSpeciesName()
-                    + " (" + event.getNewValue() + "%)");
+                setTitle(I18n.t("dialog.population.titlePercent",
+                    "name", targetSpecies.getSpeciesName(), "percent", event.getNewValue()));
             }
         });
         scanWorker.execute();
@@ -309,31 +342,24 @@ public class PopulationVariationDialog extends JDialog {
         if (currentEntry == null || !currentEntry.file.isFile()) {
             return;
         }
-        final File vcfFile = currentEntry.file;
-        final boolean temporary = currentEntry.temporary;
-        PopulationFstRunner.openStrategyWindow(this, targetSpecies, vcfFile, resultDirectory -> {
-            String message = "FST calculation finished.\n\nResults: "
-                + resultDirectory.getAbsolutePath()
-                + (temporary ? "\n\n(this run used a temporary VCF that is not stored in the database)" : "");
-            JOptionPane.showMessageDialog(this, message,
-                "Calculation Finished", JOptionPane.INFORMATION_MESSAGE);
-        });
+        // The runner opens the result window as soon as the run has written its files.
+        // No completion dialog is shown here: it would cover that freshly opened window.
+        PopulationFstRunner.openStrategyWindow(this, targetSpecies, currentEntry.file, null);
     }
 
     private void showPrompt() {
-        detailsArea.setText("Select an imported dataset above, or drop a VCF file to analyze.\n\n"
+        detailsArea.setText(I18n.t("dialog.population.prompt.main")
             + (datasets.isEmpty()
-                ? "No VCF dataset has been imported for this genome yet.\n"
-                    + "You can still drop a file for a temporary run."
-                : "Imported datasets: " + datasets.size()));
+                ? I18n.t("dialog.population.prompt.noDataset")
+                : I18n.t("dialog.population.prompt.importedDatasets", "count", datasets.size())));
         detailsArea.setCaretPosition(0);
     }
 
     private void updateRunButton() {
         runFstButton.setEnabled(currentEntry != null && currentEntry.file.isFile());
         runFstButton.setToolTipText(currentEntry == null
-            ? "Select or drop a VCF file first."
-            : "Run FST on " + currentEntry.file.getName());
+            ? I18n.t("dialog.population.tip.selectFirst")
+            : I18n.t("dialog.population.tip.runFstOn", "name", currentEntry.file.getName()));
     }
 
     /** File currently selected for analysis; null when nothing is selected. */

@@ -1,5 +1,6 @@
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.util.MultipleSynteny.MultipleSyntenyLinkModel;
 import simplegenomehub.util.MultipleSynteny.MultipleSyntenyLinkRouteMode;
 import simplegenomehub.util.fileio.GenomeCompareExistingResultScanner;
@@ -66,7 +67,8 @@ public class MultipleSyntenyLinkAndSettingsPanel extends JPanel {
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
         panel.setOpaque(false);
-        panel.setBorder(BorderFactory.createTitledBorder("Link Properties"));
+        panel.setBorder(BorderFactory.createTitledBorder(
+            I18n.t("dialog.syntenySettings.border.linkProperties")));
         panel.setAlignmentX(Component.LEFT_ALIGNMENT);
         panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 760));
 
@@ -81,7 +83,8 @@ public class MultipleSyntenyLinkAndSettingsPanel extends JPanel {
     }
 
     private CollapsibleSectionPanel createGlobalSettingsSection() {
-        CollapsibleSectionPanel sectionPanel = new CollapsibleSectionPanel("Global Settings", false);
+        CollapsibleSectionPanel sectionPanel =
+            new CollapsibleSectionPanel(I18n.t("dialog.syntenySettings.section.globalSettings"), false);
         sectionPanel.setContent(createGlobalSettingsContentPanel());
         return sectionPanel;
     }
@@ -100,7 +103,7 @@ public class MultipleSyntenyLinkAndSettingsPanel extends JPanel {
         gbc.weightx = 0.0;
         gbc.insets = new Insets(8, 8, 6, 8);
 
-        panel.add(new JLabel("Box Height"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.syntenySettings.label.boxHeight")), gbc);
         gbc.gridx = 1;
         gbc.weightx = 1.0;
         routingBoxHalfHeightField = new JTextField();
@@ -109,7 +112,7 @@ public class MultipleSyntenyLinkAndSettingsPanel extends JPanel {
         gbc.gridx = 0;
         gbc.gridy = 1;
         gbc.weightx = 0.0;
-        panel.add(new JLabel("Gap Length"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.syntenySettings.label.gapLength")), gbc);
         gbc.gridx = 1;
         gbc.weightx = 1.0;
         gapLengthField = new JTextField();
@@ -118,7 +121,7 @@ public class MultipleSyntenyLinkAndSettingsPanel extends JPanel {
         gbc.gridx = 0;
         gbc.gridy = 2;
         gbc.weightx = 0.0;
-        panel.add(new JLabel("Canvas Width"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.syntenySettings.label.canvasWidth")), gbc);
         gbc.gridx = 1;
         gbc.weightx = 1.0;
         canvasWidthField = new JTextField();
@@ -127,7 +130,7 @@ public class MultipleSyntenyLinkAndSettingsPanel extends JPanel {
         gbc.gridx = 0;
         gbc.gridy = 3;
         gbc.weightx = 0.0;
-        panel.add(new JLabel("Canvas Height"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.syntenySettings.label.canvasHeight")), gbc);
         gbc.gridx = 1;
         gbc.weightx = 1.0;
         canvasHeightField = new JTextField();
@@ -136,7 +139,7 @@ public class MultipleSyntenyLinkAndSettingsPanel extends JPanel {
         gbc.gridx = 0;
         gbc.gridy = 4;
         gbc.gridwidth = 1;
-        equalLengthCheckBox = new JCheckBox("Equal Genome Length");
+        equalLengthCheckBox = new JCheckBox(I18n.t("dialog.syntenySettings.check.equalGenomeLength"));
         equalLengthCheckBox.setOpaque(false);
         equalLengthCheckBox.addActionListener(e -> {
             updateLengthFieldEnabledState(equalLengthCheckBox.isSelected());
@@ -156,7 +159,7 @@ public class MultipleSyntenyLinkAndSettingsPanel extends JPanel {
         gbc.gridy = 5;
         gbc.weightx = 0.0;
         gbc.insets = new Insets(8, 8, 6, 8);
-        panel.add(new JLabel("Minimum Genome Length"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.syntenySettings.label.minimumGenomeLength")), gbc);
 
         gbc.gridx = 1;
         gbc.weightx = 1.0;
@@ -167,7 +170,7 @@ public class MultipleSyntenyLinkAndSettingsPanel extends JPanel {
         gbc.gridy = 6;
         gbc.gridwidth = 2;
         gbc.insets = new Insets(2, 8, 8, 8);
-        JLabel hintLabel = new JLabel("Box Height sets the routing range for link edge detection.");
+        JLabel hintLabel = new JLabel(I18n.t("dialog.syntenySettings.label.boxHeightHint"));
         hintLabel.setFont(SimpleGenomeHubStyle.italic(hintLabel.getFont(), 10f));
         hintLabel.setForeground(new Color(118, 128, 142));
         panel.add(hintLabel, gbc);
@@ -182,7 +185,8 @@ public class MultipleSyntenyLinkAndSettingsPanel extends JPanel {
     }
 
     private CollapsibleSectionPanel createRunSettingsSection(MultipleSyntenyLinkModel linkModel) {
-        CollapsibleSectionPanel sectionPanel = new CollapsibleSectionPanel("Run Settings", false);
+        CollapsibleSectionPanel sectionPanel =
+            new CollapsibleSectionPanel(I18n.t("dialog.syntenySettings.section.runSettings"), false);
         sectionPanel.setContent(createRunSettingsContentPanel(linkModel));
         sectionPanel.setHeaderEnabled(!linkModel.usesExistingResult());
         return sectionPanel;
@@ -199,7 +203,7 @@ public class MultipleSyntenyLinkAndSettingsPanel extends JPanel {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = new Insets(6, 0, 6, 8);
 
-        panel.add(new JLabel("Link Mode"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.syntenySettings.label.linkMode")), gbc);
         gbc.gridx = 1;
         gbc.weightx = 1.0;
         JComboBox<MultipleSyntenyLinkRouteMode> routeModeCombo = new JComboBox<>(MultipleSyntenyLinkRouteMode.values());
@@ -229,7 +233,7 @@ public class MultipleSyntenyLinkAndSettingsPanel extends JPanel {
         gbc.gridx = 0;
         gbc.gridy = 1;
         gbc.weightx = 0.0;
-        panel.add(new JLabel("Bend Height"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.syntenySettings.label.bendHeight")), gbc);
         gbc.gridx = 1;
         gbc.weightx = 1.0;
         JTextField bendHeightField = new JTextField(String.valueOf(linkModel.getBendHeight()));
@@ -238,7 +242,7 @@ public class MultipleSyntenyLinkAndSettingsPanel extends JPanel {
         gbc.gridx = 0;
         gbc.gridy = 2;
         gbc.weightx = 0.0;
-        panel.add(new JLabel("CPU for similarity search"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.syntenySettings.label.cpu")), gbc);
         gbc.gridx = 1;
         gbc.weightx = 1.0;
         JTextField cpuField = new JTextField(String.valueOf(linkModel.getRunCpu()));
@@ -247,7 +251,7 @@ public class MultipleSyntenyLinkAndSettingsPanel extends JPanel {
         gbc.gridx = 0;
         gbc.gridy = 3;
         gbc.weightx = 0.0;
-        panel.add(new JLabel("E-value"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.syntenySettings.label.evalue")), gbc);
         gbc.gridx = 1;
         gbc.weightx = 1.0;
         JTextField evalueField = new JTextField(String.valueOf(linkModel.getRunEvalue()));
@@ -256,7 +260,7 @@ public class MultipleSyntenyLinkAndSettingsPanel extends JPanel {
         gbc.gridx = 0;
         gbc.gridy = 4;
         gbc.weightx = 0.0;
-        panel.add(new JLabel("Num of hits"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.syntenySettings.label.numHits")), gbc);
         gbc.gridx = 1;
         gbc.weightx = 1.0;
         JTextField numHitsField = new JTextField(String.valueOf(linkModel.getRunNumHits()));
@@ -265,7 +269,7 @@ public class MultipleSyntenyLinkAndSettingsPanel extends JPanel {
         gbc.gridx = 0;
         gbc.gridy = 5;
         gbc.gridwidth = 2;
-        JCheckBox directPlotCheckBox = new JCheckBox("Direct Plot");
+        JCheckBox directPlotCheckBox = new JCheckBox(I18n.t("dialog.syntenySettings.check.directPlot"));
         directPlotCheckBox.setOpaque(false);
         directPlotCheckBox.setSelected(linkModel.isRunDirectPlot());
         directPlotCheckBox.addActionListener(e -> {
@@ -289,9 +293,9 @@ public class MultipleSyntenyLinkAndSettingsPanel extends JPanel {
             return "";
         }
         switch (mode) {
-            case FORCE_SINGLE: return "Single Arc";
-            case FORCE_DOUBLE: return "Double Arc";
-            default:           return "Auto";
+            case FORCE_SINGLE: return I18n.t("dialog.syntenySettings.routeMode.singleArc");
+            case FORCE_DOUBLE: return I18n.t("dialog.syntenySettings.routeMode.doubleArc");
+            default:           return I18n.t("dialog.syntenySettings.routeMode.auto");
         }
     }
 
@@ -343,7 +347,7 @@ public class MultipleSyntenyLinkAndSettingsPanel extends JPanel {
             JPanel emptyPanel = new JPanel(new BorderLayout(0, 8));
             emptyPanel.setOpaque(false);
 
-            JLabel emptyLabel = new JLabel("No links yet. Right-click two genomes in the layout workspace to add one.");
+            JLabel emptyLabel = new JLabel(I18n.t("dialog.syntenySettings.label.noLinks"));
             emptyLabel.setFont(SimpleGenomeHubStyle.italic(emptyLabel.getFont(), 11f));
             emptyLabel.setForeground(new Color(118, 128, 142));
             emptyLabel.setBorder(BorderFactory.createEmptyBorder(8, 8, 0, 8));
@@ -393,7 +397,7 @@ public class MultipleSyntenyLinkAndSettingsPanel extends JPanel {
         });
         SimpleGenomeHubUi.setComboBoxMinimumWidth(linkTypeCombo, 170);
 
-        JButton removeButton = new JButton("Remove");
+        JButton removeButton = new JButton(I18n.t("dialog.syntenySettings.button.remove"));
         removeButton.setPreferredSize(new Dimension(88, 28));
         removeButton.addActionListener(e -> {
             if (listener != null) {

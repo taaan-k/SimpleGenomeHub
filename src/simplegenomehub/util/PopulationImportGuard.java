@@ -1,5 +1,7 @@
 package simplegenomehub.util;
 
+import simplegenomehub.i18n.I18n;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.Map;
@@ -56,18 +58,30 @@ public final class PopulationImportGuard {
         String key = keyOf(speciesDirectory);
         String description = key.isEmpty() ? null : ACTIVE_IMPORTS.get(key);
         if (description == null) {
-            return "No import is running for this genome.";
+            return I18n.t("util.populationImport.noneForGenome");
         }
-        return "A " + description + " is currently running for this genome.";
+        return I18n.t("util.populationImport.runningForGenome",
+            "reason", reasonText(description));
     }
 
     /** Message explaining why a global operation was refused. */
     public static String describeAnyBusy() {
         if (ACTIVE_IMPORTS.isEmpty()) {
-            return "No import is running.";
+            return I18n.t("util.populationImport.none");
         }
         String description = ACTIVE_IMPORTS.values().iterator().next();
-        return "A " + description + " is currently running.";
+        return I18n.t("util.populationImport.running", "reason", reasonText(description));
+    }
+
+    /** Turns a stored import code into the label shown in the dialog. */
+    private static String reasonText(String code) {
+        if (code == null) {
+            return "";
+        }
+        if ("vcfImport".equals(code)) {
+            return I18n.t("util.populationImport.vcfImport");
+        }
+        return code;
     }
 
     private static String keyOf(File directory) {

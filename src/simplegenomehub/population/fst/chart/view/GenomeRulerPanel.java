@@ -7,6 +7,7 @@ import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionAdapter;
+import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JComponent;
 
@@ -32,6 +33,11 @@ public class GenomeRulerPanel extends JComponent {
     
     public interface GenomeRulerListener {
         void onChromosomeSelected(String chromosome);
+
+        /**
+         * 染色体顺序发生变化。实现方必须把新顺序同时应用到参考窗口、染色体范围和
+         * 所有卡片数据，不能只重画尺子。
+         */
         void onChromosomeOrderChanged(List<String> newOrder);
     }
     
@@ -56,6 +62,17 @@ public class GenomeRulerPanel extends JComponent {
     /** 本次运行的窗口/步长，显示在染色体矩形左侧（只读文本）。 */
     public void setRunWindowStep(String text) {
         this.runWindowStep = text == null ? "" : text;
+        repaint();
+    }
+
+    /**
+     * 染色体顺序变化后，把“选中矩形”的索引同步到新的顺序上。
+     * 选中状态由 chromosome（字符串）维护，不能用旧索引继续高亮另一个染色体。
+     */
+    public void syncSelectionFromContext() {
+        String selected = genomeContext.getSelectedChromosome();
+        selectedRectIndex = selected == null ? -1 : genomeContext.getChromosomeOrder().indexOf(selected);
+        hoveredRectIndex = -1;
         repaint();
     }
     
@@ -120,14 +137,22 @@ public class GenomeRulerPanel extends JComponent {
                 if (draggingRectIndex >= 0) {
                     int targetIndex = findRectIndexAt(e.getX(), e.getY());
                     if (targetIndex >= 0 && targetIndex != draggingRectIndex) {
-                        // 更新染色体顺序
-                        genomeContext.moveChromosome(draggingRectIndex, targetIndex);
-                        if (listener != null) {
-                            listener.onChromosomeOrderChanged(genomeContext.getChromosomeOrder());
+                        List<String> order = genomeContext.getChromosomeOrder();
+                        if (draggingRectIndex < order.size() && targetIndex < order.size()) {
+                            List<String> newOrder = new ArrayList<>(order);
+                            String moved = newOrder.remove(draggingRectIndex);
+                            newOrder.add(targetIndex, moved);
+                            if (listener != null) {
+                                // 由图表面板同时重排参考窗口、所有卡片数据和染色体范围。
+                                listener.onChromosomeOrderChanged(newOrder);
+                            } else {
+                                genomeContext.reorderChromosomes(newOrder);
+                                syncSelectionFromContext();
+                            }
                         }
-                        repaint();
                     }
                     draggingRectIndex = -1;
+                    repaint();
                 }
             }
         });

@@ -1,5 +1,6 @@
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.util.RuntimeLogManager;
 
 import javax.swing.*;
@@ -20,12 +21,12 @@ public class RuntimeLogDialog extends JDialog {
     private static final int READ_CHUNK_BYTES = 128_000;
 
     private final JTextArea logArea = new JTextArea();
-    private final JCheckBox autoScrollCheckBox = new JCheckBox("Auto-scroll", true);
+    private final JCheckBox autoScrollCheckBox = new JCheckBox(I18n.t("dialog.runtimeLog.autoScroll"), true);
     private final Timer refreshTimer;
     private long fileOffset;
 
     public RuntimeLogDialog(Window owner) {
-        super(owner, "Runtime Log", ModalityType.MODELESS);
+        super(owner, I18n.t("dialog.runtimeLog.title"), ModalityType.MODELESS);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         setSize(920, 600);
         setLocationRelativeTo(owner);
@@ -38,15 +39,15 @@ public class RuntimeLogDialog extends JDialog {
         JScrollPane scrollPane = new JScrollPane(logArea);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
 
-        JButton copyButton = new JButton("Copy");
+        JButton copyButton = new JButton(I18n.t("dialog.runtimeLog.copy"));
         copyButton.addActionListener(event -> copyLog());
-        JButton clearButton = new JButton("Clear View");
+        JButton clearButton = new JButton(I18n.t("dialog.runtimeLog.clearView"));
         clearButton.addActionListener(event -> logArea.setText(""));
-        JButton openFileButton = new JButton("Open Log");
+        JButton openFileButton = new JButton(I18n.t("dialog.runtimeLog.openLog"));
         openFileButton.addActionListener(event -> openPath(RuntimeLogManager.getCurrentLogFile()));
-        JButton openFolderButton = new JButton("Open Log Folder");
+        JButton openFolderButton = new JButton(I18n.t("dialog.runtimeLog.openLogFolder"));
         openFolderButton.addActionListener(event -> openPath(RuntimeLogManager.getLogDirectory()));
-        JButton closeButton = new JButton("Close");
+        JButton closeButton = new JButton(I18n.t("common.close"));
         closeButton.addActionListener(event -> dispose());
 
         JPanel leftButtons = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
@@ -83,13 +84,17 @@ public class RuntimeLogDialog extends JDialog {
 
     public static void showUnexpectedError(Window owner, Throwable error) {
         String detail = error == null || error.getMessage() == null
-            ? "An unexpected error occurred."
+            ? I18n.t("dialog.runtimeLog.unexpectedError")
             : error.getClass().getSimpleName() + ": " + error.getMessage();
-        Object[] options = {"View Log", "Open Log Folder", "Close"};
+        Object[] options = {
+            I18n.t("dialog.runtimeLog.viewLog"),
+            I18n.t("dialog.runtimeLog.openLogFolder"),
+            I18n.t("common.close")
+        };
         int choice = JOptionPane.showOptionDialog(
             owner,
-            detail + "\n\nThe complete error details were written to the runtime log.",
-            "SimpleGenomeHub Error",
+            detail + I18n.t("dialog.runtimeLog.errorDetailSuffix"),
+            I18n.t("dialog.runtimeLog.errorTitle"),
             JOptionPane.DEFAULT_OPTION,
             JOptionPane.ERROR_MESSAGE,
             null,
@@ -106,7 +111,7 @@ public class RuntimeLogDialog extends JDialog {
     private void loadInitialTail() {
         File logFile = RuntimeLogManager.getCurrentLogFile();
         if (logFile == null || !logFile.isFile()) {
-            logArea.setText("Runtime log is not available.\n");
+            logArea.setText(I18n.t("dialog.runtimeLog.notAvailable"));
             fileOffset = 0L;
             return;
         }
@@ -127,7 +132,7 @@ public class RuntimeLogDialog extends JDialog {
             fileOffset = length;
             moveCaretToEnd();
         } catch (IOException ex) {
-            logArea.setText("Unable to read runtime log: " + ex.getMessage() + "\n");
+            logArea.setText(I18n.t("dialog.runtimeLog.readFailed", "error", ex.getMessage()));
             fileOffset = 0L;
         }
     }
@@ -189,19 +194,20 @@ public class RuntimeLogDialog extends JDialog {
 
     private static void openPath(File path) {
         if (path == null || !path.exists()) {
-            JOptionPane.showMessageDialog(null, "The requested log path is not available.",
-                "Runtime Log", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(null, I18n.t("dialog.runtimeLog.pathNotAvailable"),
+                I18n.t("dialog.runtimeLog.title"), JOptionPane.WARNING_MESSAGE);
             return;
         }
         try {
             if (!Desktop.isDesktopSupported()) {
-                throw new IOException("Desktop integration is not supported on this system.");
+                throw new IOException(I18n.t("dialog.runtimeLog.desktopUnsupported"));
             }
             Desktop.getDesktop().open(path);
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(null,
-                "Unable to open:\n" + path.getAbsolutePath() + "\n\n" + ex.getMessage(),
-                "Runtime Log", JOptionPane.ERROR_MESSAGE);
+                I18n.t("dialog.runtimeLog.openFailed",
+                    "path", path.getAbsolutePath(), "error", ex.getMessage()),
+                I18n.t("dialog.runtimeLog.title"), JOptionPane.ERROR_MESSAGE);
         }
     }
 }

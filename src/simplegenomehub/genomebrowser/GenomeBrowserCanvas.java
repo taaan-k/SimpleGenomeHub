@@ -1,5 +1,7 @@
 package simplegenomehub.genomebrowser;
 
+import simplegenomehub.i18n.I18n;
+
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
@@ -148,7 +150,7 @@ public final class GenomeBrowserCanvas extends JPanel {
 
         wrappedLaneBar.setUnitIncrement(1);
         wrappedLaneBar.setBlockIncrement(WRAPPED_VISIBLE_LANES);
-        wrappedLaneBar.setToolTipText("Scroll the gene lanes (only shown when genes need more lanes)");
+        wrappedLaneBar.setToolTipText(I18n.t("browser.tip.scrollLanes"));
         wrappedLaneBar.setVisible(false);
         wrappedLaneBar.addAdjustmentListener(e -> {
             if (e.getValue() == wrappedLaneOffset) return;

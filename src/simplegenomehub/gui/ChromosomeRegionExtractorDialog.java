@@ -1,9 +1,9 @@
 package simplegenomehub.gui;
 
 import biocjava.bioIO.FastX.Fasta;
-import biocjava.bioIO.FastX.FastaIndex.MakeFastaIndex;
-import biocjava.bioIO.FastX.FastaIndex.SeqExtracterAccordingFAindex;
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.SpeciesInfo;
+import simplegenomehub.util.fileio.TbToolsFastaProvider;
 import toolsKit.GUItools.DragDropFileEnterListener;
 
 import javax.swing.*;
@@ -25,9 +25,6 @@ import java.util.ArrayList;
  */
 public class ChromosomeRegionExtractorDialog extends JDialog {
 
-    private static final String REGION_SET_DEFAULT_OPTION = "Load Region Set";
-    private static final String REGION_SET_EMPTY_OPTION = "Load Region Set (No Sets)";
-
     private SpeciesInfo speciesInfo;
     private JTextArea regionListTextArea;
     private JTextArea outputTextArea;
@@ -41,9 +38,10 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
     private JCheckBox includeGeneNameCheckBox;
     private JCheckBox reverseComplementCheckBox;
     private java.util.List<File> availableRegionSetFiles;
+    private JDialog tbToolsProgressDialog;
     
     public ChromosomeRegionExtractorDialog(Frame parent, SpeciesInfo speciesInfo) {
-        super(parent, "Chromosome Region Sequence Extractor", Dialog.ModalityType.MODELESS);
+        super(parent, I18n.t("dialog.regionExtractor.title"), Dialog.ModalityType.MODELESS);
         this.speciesInfo = speciesInfo;
         initializeComponents();
         setupLayout();
@@ -62,16 +60,7 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
         regionListTextArea.setTabSize(8);  // Larger tab size for better column separation
         
         // Use explicit spaces instead of relying on tabs for the example text
-        regionListTextArea.setText("# Enter chromosome regions (one per line)\n" +
-                "# Format 1 (3 columns): ChrID        StartPos    EndPos\n" +
-                "# Example: Chr_1        100000      102000\n" +
-                "# \n" +
-                "# Format 2 (4 columns): GeneID       ChrID       StartPos    EndPos\n" +
-                "# Example: FinalGeneID  Chr_1        100000      120000\n" +
-                "# \n" +
-                "# Lines starting with # are ignored\n" +
-                "# Paste your data below (spaces or tabs as separators):\n" +
-                "\n");
+        regionListTextArea.setText(I18n.t("dialog.regionExtractor.placeholder.regions"));
         
         // File selection components
         outputTextArea = new JTextArea(10, 50);
@@ -80,18 +69,20 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
         outputTextArea.setLineWrap(false);
         outputTextArea.setWrapStyleWord(false);
         outputFileField = new JTextField(30);
-        browseOutputButton = new JButton("Browse...");
-        loadRegionFileButton = new JButton("Load Region File");
+        browseOutputButton = new JButton(I18n.t("common.browse"));
+        loadRegionFileButton = new JButton(I18n.t("dialog.regionExtractor.button.loadRegionFile"));
         regionSetComboBox = new JComboBox<>();
-        regionSetComboBox.setToolTipText("Select a Region Set to load its content into the input box");
+        regionSetComboBox.setToolTipText(I18n.t("dialog.regionExtractor.tip.regionSet"));
         availableRegionSetFiles = new ArrayList<>();
         
         // Options
-        includeGeneNameCheckBox = new JCheckBox("Include custom gene names (4-column format)", false);
-        reverseComplementCheckBox = new JCheckBox("Auto reverse complement for negative strand", true);
+        includeGeneNameCheckBox = new JCheckBox(
+            I18n.t("dialog.regionExtractor.check.includeGeneName"), false);
+        reverseComplementCheckBox = new JCheckBox(
+            I18n.t("dialog.regionExtractor.check.reverseComplement"), true);
         
         // Action buttons
-        extractButton = new JButton("Extract Sequences");
+        extractButton = new JButton(I18n.t("dialog.regionExtractor.button.extract"));
         extractButton.setBackground(SimpleGenomeHubStyle.DIALOG_PRIMARY_BUTTON);
         extractButton.setForeground(SimpleGenomeHubStyle.DIALOG_PRIMARY_BUTTON_TEXT);
         extractButton.setBorder(BorderFactory.createLineBorder(SimpleGenomeHubStyle.DIALOG_PRIMARY_BUTTON_BORDER, 1));
@@ -102,8 +93,8 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
         // Status components
         progressBar = new JProgressBar();
         progressBar.setStringPainted(true);
-        progressBar.setString("Ready");
-        statusLabel = new JLabel("Ready to extract chromosome region sequences");
+        progressBar.setString(I18n.t("common.ready"));
+        statusLabel = new JLabel(I18n.t("dialog.regionExtractor.status.ready"));
         
         // Setup drag and drop for region list
         new DropTarget(regionListTextArea, new DragDropFileEnterListener(regionListTextArea));
@@ -122,10 +113,15 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
         
         // Top panel - species info
         JPanel speciesPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        speciesPanel.setBorder(new TitledBorder("Species Information"));
-        speciesPanel.add(new JLabel("Species: " + speciesInfo.getSpeciesName() + " " + speciesInfo.getVersion()));
-        if (speciesInfo.getGenomeFile() != null) {
-            speciesPanel.add(new JLabel("  |  Genome: " + speciesInfo.getGenomeFile().getName()));
+        speciesPanel.setBorder(new TitledBorder(
+                I18n.t("dialog.regionExtractor.section.species")));
+        speciesPanel.add(new JLabel(I18n.t("dialog.regionExtractor.label.species",
+            "species", speciesInfo.getSpeciesName(),
+            "version", speciesInfo.getVersion())));
+        File primaryGenome = TbToolsFastaProvider.findPrimaryGenome(speciesInfo);
+        if (primaryGenome != null) {
+            speciesPanel.add(new JLabel(I18n.t("dialog.regionExtractor.label.genome",
+                "file", primaryGenome.getName())));
         }
         mainPanel.add(speciesPanel, BorderLayout.NORTH);
         
@@ -134,20 +130,21 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
         
         // Region list panel
         JPanel regionPanel = new JPanel(new BorderLayout());
-        regionPanel.setBorder(new TitledBorder("Chromosome Regions Input"));
+        regionPanel.setBorder(new TitledBorder(
+                I18n.t("dialog.regionExtractor.section.regionInput")));
         
         JPanel regionButtonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         regionButtonPanel.add(loadRegionFileButton);
         
         // Add sample data button
-        JButton sampleDataButton = new JButton("Sample Data");
-        sampleDataButton.setToolTipText("Insert sample chromosome region data");
+        JButton sampleDataButton = new JButton(I18n.t("dialog.regionExtractor.button.sampleData"));
+        sampleDataButton.setToolTipText(I18n.t("dialog.regionExtractor.tip.sampleData"));
         sampleDataButton.addActionListener(e -> insertSampleData());
         regionButtonPanel.add(sampleDataButton);
 
         regionButtonPanel.add(regionSetComboBox);
         
-        regionButtonPanel.add(new JLabel("  |  Drag & drop region files here"));
+        regionButtonPanel.add(new JLabel(I18n.t("dialog.regionExtractor.label.dropHint")));
         regionPanel.add(regionButtonPanel, BorderLayout.NORTH);
         
         JScrollPane regionScrollPane = new JScrollPane(regionListTextArea);
@@ -160,7 +157,8 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
 
         // Options panel
         JPanel optionsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 18, 4));
-        optionsPanel.setBorder(new TitledBorder("Extraction Options"));
+        optionsPanel.setBorder(new TitledBorder(
+                I18n.t("dialog.regionExtractor.section.options")));
         optionsPanel.setOpaque(false);
         optionsPanel.add(includeGeneNameCheckBox);
         optionsPanel.add(reverseComplementCheckBox);
@@ -169,7 +167,8 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
 
         JPanel bottomPanel = new JPanel(new BorderLayout(0, 10));
         JPanel outputPreviewPanel = new JPanel(new BorderLayout());
-        outputPreviewPanel.setBorder(new TitledBorder("Output"));
+        outputPreviewPanel.setBorder(new TitledBorder(
+                I18n.t("dialog.regionExtractor.section.output")));
         JScrollPane outputScrollPane = new JScrollPane(outputTextArea);
         outputScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         outputScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
@@ -182,7 +181,8 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
         mainPanel.add(contentSplitPane, BorderLayout.CENTER);
 
         JPanel outputPanel = new JPanel(new BorderLayout());
-        outputPanel.setBorder(new TitledBorder("Output File"));
+        outputPanel.setBorder(new TitledBorder(
+                I18n.t("dialog.regionExtractor.section.outputFile")));
         JPanel outputFieldPanel = new JPanel(new BorderLayout());
         outputFieldPanel.add(outputFileField, BorderLayout.CENTER);
         JPanel outputActionPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
@@ -233,7 +233,7 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
     
     private void loadRegionFile() {
         JFileChooser fileChooser = new JFileChooser();
-        fileChooser.setDialogTitle("Select Region List File");
+        fileChooser.setDialogTitle(I18n.t("dialog.regionExtractor.chooser.regionList"));
         fileChooser.setFileFilter(new javax.swing.filechooser.FileFilter() {
             @Override
             public boolean accept(File f) {
@@ -245,7 +245,7 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
             
             @Override
             public String getDescription() {
-                return "Text files (*.txt, *.tsv, *.csv)";
+                return I18n.t("dialog.regionExtractor.filter.textFiles");
             }
         });
         
@@ -260,11 +260,12 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
                 }
                 reader.close();
                 regionListTextArea.setText(content.toString());
-                statusLabel.setText("Loaded region file: " + selectedFile.getName());
+                statusLabel.setText(I18n.t("dialog.regionExtractor.status.loadedRegionFile",
+                        "name", selectedFile.getName()));
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(this, 
-                    "Error loading file: " + ex.getMessage(),
-                    "File Load Error", JOptionPane.ERROR_MESSAGE);
+                    I18n.t("dialog.regionExtractor.message.loadFileError", "error", ex.getMessage()),
+                    I18n.t("dialog.regionExtractor.loadError.title"), JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -273,7 +274,9 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
         availableRegionSetFiles = loadRegionSetFiles();
 
         DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
-        model.addElement(availableRegionSetFiles.isEmpty() ? REGION_SET_EMPTY_OPTION : REGION_SET_DEFAULT_OPTION);
+        model.addElement(availableRegionSetFiles.isEmpty()
+            ? I18n.t("dialog.regionExtractor.option.noRegionSets")
+            : I18n.t("dialog.regionExtractor.option.loadRegionSet"));
         for (File regionSetFile : availableRegionSetFiles) {
             model.addElement(GeneSetFileSupport.extractDisplayName(regionSetFile));
         }
@@ -320,8 +323,8 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
             String content = GeneSetFileSupport.readGeneSetContent(selectedRegionSetFile).trim();
             if (content.isEmpty()) {
                 JOptionPane.showMessageDialog(this,
-                    "The selected Region Set does not contain any content.",
-                    "Empty Region Set",
+                    I18n.t("dialog.regionExtractor.message.emptyRegionSet"),
+                    I18n.t("dialog.regionExtractor.emptyRegionSet.title"),
                     JOptionPane.WARNING_MESSAGE);
                 regionSetComboBox.setSelectedIndex(0);
                 return;
@@ -330,18 +333,19 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
             regionListTextArea.setText(content + "\n");
             regionListTextArea.setCaretPosition(0);
             regionListTextArea.requestFocusInWindow();
-            statusLabel.setText("Loaded Region Set: " + GeneSetFileSupport.extractDisplayName(selectedRegionSetFile));
+            statusLabel.setText(I18n.t("dialog.regionExtractor.status.loadedRegionSet",
+                    "name", GeneSetFileSupport.extractDisplayName(selectedRegionSetFile)));
         } catch (IOException e) {
             JOptionPane.showMessageDialog(this,
-                "Failed to load Region Set:\n" + e.getMessage(),
-                "Region Set Load Error",
+                I18n.t("dialog.regionExtractor.message.loadRegionSetFailed", "error", e.getMessage()),
+                I18n.t("dialog.regionExtractor.regionSetLoadError.title"),
                 JOptionPane.ERROR_MESSAGE);
         }
     }
     
     private void selectOutputFile() {
         JFileChooser fileChooser = new JFileChooser();
-        fileChooser.setDialogTitle("Select Output FASTA File");
+        fileChooser.setDialogTitle(I18n.t("dialog.regionExtractor.chooser.outputFasta"));
         fileChooser.setSelectedFile(new File("extracted_sequences.fasta"));
         fileChooser.setFileFilter(new javax.swing.filechooser.FileFilter() {
             @Override
@@ -354,7 +358,7 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
             
             @Override
             public String getDescription() {
-                return "FASTA files (*.fasta, *.fa, *.fas)";
+                return I18n.t("dialog.regionExtractor.filter.fastaFiles");
             }
         });
         
@@ -370,15 +374,16 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
         // Validate inputs
         if (regionText.isEmpty() || regionText.replaceAll("#[^\n]*\n", "").trim().isEmpty()) {
             JOptionPane.showMessageDialog(this, 
-                "Please enter chromosome regions to extract.",
-                "Input Error", JOptionPane.ERROR_MESSAGE);
+                I18n.t("dialog.regionExtractor.message.noRegions"),
+                I18n.t("dialog.regionExtractor.inputError.title"), JOptionPane.ERROR_MESSAGE);
             return;
         }
         
-        if (speciesInfo.getGenomeFile() == null || !speciesInfo.getGenomeFile().exists()) {
+        File primaryGenome = TbToolsFastaProvider.findPrimaryGenome(speciesInfo);
+        if (primaryGenome == null || !primaryGenome.isFile()) {
             JOptionPane.showMessageDialog(this, 
-                "Genome file not found for this species.",
-                "Genome Error", JOptionPane.ERROR_MESSAGE);
+                I18n.t("dialog.regionExtractor.message.noGenomeFile"),
+                I18n.t("dialog.regionExtractor.genomeError.title"), JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -387,32 +392,33 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
         // Disable controls during extraction
         extractButton.setEnabled(false);
         progressBar.setIndeterminate(true);
-        progressBar.setString("Extracting sequences...");
-        statusLabel.setText("Processing chromosome regions...");
+        progressBar.setString(I18n.t("dialog.regionExtractor.progress.extracting"));
+        statusLabel.setText(I18n.t("dialog.regionExtractor.status.processing"));
         
         // Perform extraction in background thread
         SwingWorker<String, String> worker = new SwingWorker<String, String>() {
             @Override
             protected String doInBackground() throws Exception {
-                publish("Initializing sequence extractor...");
-                
-                // Initialize TBtools sequence extractor
-                SeqExtracterAccordingFAindex seaf = new SeqExtracterAccordingFAindex();
-                File genomeFile = speciesInfo.getGenomeFile();
-                
+                publish(I18n.t("dialog.regionExtractor.log.initializing"));
+
+                TbToolsFastaProvider provider = null;
                 try {
-                    // Check if index exists, build if necessary
-                    String formattedGenomePath = genomeFile.getAbsolutePath() + ".TBtools.fa";
-                    String indexPath = genomeFile.getAbsolutePath() + ".TBtools.fa.fai";
+                    publish(I18n.t("dialog.regionExtractor.log.loadingIndex"));
+                    provider = TbToolsFastaProvider.open(speciesInfo, new TbToolsFastaProvider.FallbackListener() {
+                        @Override
+                        public void fallbackStarted(File primaryGenome) {
+                            publish(I18n.t("dialog.regionExtractor.log.buildingTbToolsFallback"));
+                            SwingUtilities.invokeLater(() -> showTbToolsProgressDialog());
+                        }
 
-                    if (!new File(indexPath).exists()) {
-                        publish("Building genome index...");
-                        MakeFastaIndex.FormatBigFastaFileAndMakeIndex(genomeFile, 60, new File(formattedGenomePath));
-                    }
-
-                    publish("Loading genome index...");
-                    seaf.initialize(formattedGenomePath, indexPath);
-                    seaf.setZeroStart(false); // Use 1-based positioning
+                        @Override
+                        public void fallbackFinished() {
+                            SwingUtilities.invokeLater(() -> hideTbToolsProgressDialog());
+                        }
+                    });
+                    publish(provider.isUsingFallback()
+                        ? I18n.t("dialog.regionExtractor.log.usingTbToolsFallback")
+                        : I18n.t("dialog.regionExtractor.log.usingPrimaryGenome"));
 
                     // Parse region text and extract sequences
                     StringBuilder extractedContent = new StringBuilder();
@@ -429,7 +435,8 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
                         }
                     }
 
-                    publish("Extracting " + totalCount + " chromosome regions...");
+                    publish(I18n.t("dialog.regionExtractor.log.extractingCount",
+                        "count", totalCount));
 
                     for (String line : lines) {
                         line = line.trim();
@@ -438,7 +445,8 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
                         }
 
                         processedCount++;
-                        publish("Processing region " + processedCount + "/" + totalCount + ": " + line);
+                        publish(I18n.t("dialog.regionExtractor.log.processingRegion",
+                            "processed", processedCount, "total", totalCount, "line", line));
 
                         try {
                             String[] parts = line.split("\\s+");
@@ -452,7 +460,7 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
                                 long endPos = Long.parseLong(parts[2]);
                                 fallbackHeader = chrId + "_" + startPos + "_" + endPos;
 
-                                extractedSeq = seaf.getOneFastaSubSeq(chrId, startPos, endPos);
+                                extractedSeq = provider.getOneFastaSubSeq(chrId, startPos, endPos);
                                 if (extractedSeq == null) {
                                     System.err.println("Warning: Could not extract sequence for " + chrId + ":" + startPos + "-" + endPos);
                                 }
@@ -464,7 +472,7 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
                                 long endPos = Long.parseLong(parts[3]);
                                 fallbackHeader = geneId + "_" + chrId + "_" + startPos + "_" + endPos;
 
-                                extractedSeq = seaf.getOneFastaSubSeq(geneId, chrId, startPos, endPos);
+                                extractedSeq = provider.getOneFastaSubSeq(geneId, chrId, startPos, endPos);
                                 if (extractedSeq == null) {
                                     System.err.println("Warning: Could not extract sequence for " + geneId + " (" + chrId + ":" + startPos + "-" + endPos + ")");
                                 }
@@ -496,8 +504,7 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
 
                     if (extractedSequenceCount == 0) {
                         throw new IllegalStateException(
-                            "No sequences could be extracted from the provided regions. "
-                                + "Please check whether the chromosome IDs and coordinates match the genome."
+                            I18n.t("dialog.regionExtractor.message.noSequences")
                         );
                     }
 
@@ -505,11 +512,13 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
                         Files.writeString(new File(outputPath).toPath(), extractedContent.toString(), StandardCharsets.UTF_8);
                     }
 
-                    publish("Extraction completed - " + processedCount + " regions processed, "
-                        + extractedSequenceCount + " sequences extracted");
+                    publish(I18n.t("dialog.regionExtractor.log.completed",
+                        "processed", processedCount, "count", extractedSequenceCount));
                     return extractedContent.toString();
                 } finally {
-                    seaf.close();
+                    if (provider != null) {
+                        provider.close();
+                    }
                 }
             }
             
@@ -528,27 +537,31 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
                     outputTextArea.setText(extractedContent);
                     outputTextArea.setCaretPosition(0);
                     progressBar.setValue(100);
-                    progressBar.setString("Extraction completed");
+                    progressBar.setString(I18n.t("dialog.regionExtractor.progress.completed"));
                     if (outputPath.isEmpty()) {
-                        statusLabel.setText("Sequences extracted successfully to Output");
+                        statusLabel.setText(I18n.t("dialog.regionExtractor.status.extractedToOutput"));
                         JOptionPane.showMessageDialog(ChromosomeRegionExtractorDialog.this,
-                            "Chromosome region sequences extracted successfully!",
-                            "Extraction Complete", JOptionPane.INFORMATION_MESSAGE);
+                            I18n.t("dialog.regionExtractor.message.extracted"),
+                            I18n.t("dialog.regionExtractor.extractionComplete.title"), JOptionPane.INFORMATION_MESSAGE);
                     } else {
-                        statusLabel.setText("Sequences extracted successfully to: " + outputPath);
+                        statusLabel.setText(I18n.t("dialog.regionExtractor.status.extractedToPath",
+                            "path", outputPath));
                         JOptionPane.showMessageDialog(ChromosomeRegionExtractorDialog.this,
-                            "Chromosome region sequences extracted successfully!",
-                            "Extraction Complete", JOptionPane.INFORMATION_MESSAGE);
+                            I18n.t("dialog.regionExtractor.message.extracted"),
+                            I18n.t("dialog.regionExtractor.extractionComplete.title"), JOptionPane.INFORMATION_MESSAGE);
                     }
                 } catch (Exception ex) {
+                    Throwable cause = rootCause(ex);
+                    String message = cause.getMessage() != null ? cause.getMessage() : cause.toString();
                     progressBar.setIndeterminate(false);
                     progressBar.setValue(0);
-                    progressBar.setString("Error occurred");
-                    statusLabel.setText("Error: " + ex.getMessage());
+                    progressBar.setString(I18n.t("dialog.regionExtractor.progress.error"));
+                    statusLabel.setText(I18n.t("dialog.regionExtractor.status.error", "error", message));
                     JOptionPane.showMessageDialog(ChromosomeRegionExtractorDialog.this,
-                        "Error during extraction: " + ex.getMessage(),
-                        "Extraction Error", JOptionPane.ERROR_MESSAGE);
+                        I18n.t("dialog.regionExtractor.message.extractionError", "error", message),
+                        I18n.t("dialog.regionExtractor.extractionError.title"), JOptionPane.ERROR_MESSAGE);
                 } finally {
+                    hideTbToolsProgressDialog();
                     extractButton.setEnabled(true);
                 }
             }
@@ -556,13 +569,67 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
         
         worker.execute();
     }
+
+    /**
+     * Shows an indeterminate progress window while the TBtools-compatible genome copy is
+     * being generated. TBtools does not report progress for that operation, so the window
+     * explains that large genomes can take a while instead of pretending to know a percentage.
+     */
+    private void showTbToolsProgressDialog() {
+        if (tbToolsProgressDialog != null) {
+            return;
+        }
+
+        JDialog dialog = new JDialog(this,
+            I18n.t("dialog.regionExtractor.progress.buildingTbToolsTitle"),
+            Dialog.ModalityType.DOCUMENT_MODAL);
+
+        JPanel content = new JPanel(new BorderLayout(10, 14));
+        content.setBorder(BorderFactory.createEmptyBorder(18, 20, 18, 20));
+
+        JLabel message = new JLabel("<html><body style='width:420px'>"
+            + I18n.t("dialog.regionExtractor.progress.buildingTbTools") + "</body></html>");
+        JProgressBar bar = new JProgressBar();
+        bar.setIndeterminate(true);
+        bar.setStringPainted(false);
+
+        content.add(message, BorderLayout.NORTH);
+        content.add(bar, BorderLayout.CENTER);
+
+        dialog.setContentPane(content);
+        dialog.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
+        dialog.setResizable(false);
+        dialog.pack();
+        dialog.setLocationRelativeTo(this);
+
+        tbToolsProgressDialog = dialog;
+        dialog.setVisible(true);
+    }
+
+    private void hideTbToolsProgressDialog() {
+        JDialog dialog = tbToolsProgressDialog;
+        tbToolsProgressDialog = null;
+        if (dialog != null) {
+            dialog.dispose();
+        }
+    }
+
+    private static Throwable rootCause(Throwable error) {
+        Throwable current = error;
+        while (current != null && current.getCause() != null
+                && (current instanceof java.util.concurrent.ExecutionException
+                    || current instanceof java.util.concurrent.CompletionException)) {
+            current = current.getCause();
+        }
+        return current == null ? error : current;
+    }
     
     /**
      * Add a button to clean up text formatting
      */
     private void addFormatCleanupButton() {
-        JButton cleanupButton = new JButton("Format Text");
-        cleanupButton.setToolTipText("Clean up and format pasted text for better alignment");
+        JButton cleanupButton = new JButton(I18n.t("dialog.regionExtractor.button.formatText"));
+        cleanupButton.setToolTipText(I18n.t("dialog.regionExtractor.tip.formatText"));
         cleanupButton.addActionListener(e -> cleanupTextFormatting());
         
         // Find the region button panel and add the cleanup button
@@ -651,7 +718,7 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
                 regionListTextArea.setCaretPosition(newText.length());
             }
             
-            statusLabel.setText("Text formatting cleaned up - columns aligned with fixed spacing");
+            statusLabel.setText(I18n.t("dialog.regionExtractor.status.formatted"));
         }
     }
     
@@ -662,24 +729,12 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
         String currentText = regionListTextArea.getText();
         
         // Clear existing content if it's just the default template
-        if (currentText.contains("# Enter chromosome regions")) {
+        if (currentText.contains(I18n.t("dialog.regionExtractor.placeholder.regionsMarker"))) {
             currentText = "";
         }
         
         // Sample data with explicit spacing that works well in monospace font
-        String sampleData = 
-            "# Sample chromosome regions - copy and modify as needed\n" +
-            "#\n" +
-            "# Format 1 (3 columns): ChrID        StartPos    EndPos\n" +
-            "contig01        12051346    12074215\n" +
-            "Chr_1           100000      102000\n" +
-            "scaffold_40     613021      617108\n" +
-            "#\n" +
-            "# Format 2 (4 columns): GeneID       ChrID       StartPos    EndPos\n" +
-            "Gene001         contig01    12051346    12074215\n" +
-            "TestGene1       Chr_1       100000      120000\n" +
-            "FinalGeneID     scaffold_40 613021      617108\n" +
-            "\n";
+        String sampleData = I18n.t("dialog.regionExtractor.sample.data");
         
         // Add sample data to existing content
         String newText = currentText + (currentText.isEmpty() ? "" : "\n") + sampleData;
@@ -688,6 +743,6 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
         // Move cursor to end
         regionListTextArea.setCaretPosition(newText.length());
         
-        statusLabel.setText("Sample data inserted - modify chromosome IDs and positions as needed");
+        statusLabel.setText(I18n.t("dialog.regionExtractor.status.sampleInserted"));
     }
 }

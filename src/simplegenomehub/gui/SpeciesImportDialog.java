@@ -3,6 +3,7 @@
  */
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.*;
 import simplegenomehub.util.fileio.*;
 import simplegenomehub.model.SpeciesMetadata;
@@ -65,7 +66,7 @@ public class SpeciesImportDialog extends JDialog {
      * Constructor
      */
     public SpeciesImportDialog(Window parent, SpeciesManager speciesManager) {
-        super(parent, "Import New Species", ModalityType.APPLICATION_MODAL);
+        super(parent, I18n.t("dialog.speciesImport.title"), ModalityType.APPLICATION_MODAL);
         
         this.speciesManager = speciesManager;
         
@@ -96,16 +97,16 @@ public class SpeciesImportDialog extends JDialog {
         notesArea.setBorder(BorderFactory.createLoweredBevelBorder());
         
         // File selection buttons
-        browseGenomeButton = new JButton("Browse...");
-        browseAnnotationButton = new JButton("Browse...");
+        browseGenomeButton = new JButton(I18n.t("common.browse"));
+        browseAnnotationButton = new JButton(I18n.t("common.browse"));
         
         // Control buttons
-        validateButton = new JButton("Validate Files");
-        importButton = new JButton("Import Species");
-        cancelButton = new JButton("Cancel");
+        validateButton = new JButton(I18n.t("dialog.speciesImport.button.validate"));
+        importButton = new JButton(I18n.t("dialog.speciesImport.button.import"));
+        cancelButton = new JButton(I18n.t("common.cancel"));
         
         // Status and progress
-        statusLabel = new JLabel("Ready to import species");
+        statusLabel = new JLabel(I18n.t("dialog.speciesImport.status.ready"));
         progressBar = new JProgressBar();
         progressBar.setStringPainted(true);
         progressBar.setString("");
@@ -159,27 +160,27 @@ public class SpeciesImportDialog extends JDialog {
      */
     private JPanel createInputPanel() {
         JPanel panel = new JPanel();
-        panel.setBorder(new TitledBorder("Species Information"));
+        panel.setBorder(new TitledBorder(I18n.t("dialog.speciesImport.section.speciesInformation")));
         panel.setLayout(new GridBagLayout());
         GridBagConstraints gbc = new GridBagConstraints();
         
         // Species name
         gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST;
         gbc.insets = new Insets(5, 5, 5, 10);
-        panel.add(new JLabel("Species Name:"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.speciesImport.label.speciesName")), gbc);
         gbc.gridx = 1; gbc.fill = GridBagConstraints.HORIZONTAL; gbc.weightx = 1.0;
         panel.add(speciesNameField, gbc);
         
         // Version
         gbc.gridx = 0; gbc.gridy = 1; gbc.fill = GridBagConstraints.NONE; gbc.weightx = 0;
-        panel.add(new JLabel("Version:"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.speciesImport.label.version")), gbc);
         gbc.gridx = 1; gbc.fill = GridBagConstraints.HORIZONTAL; gbc.weightx = 1.0;
         panel.add(versionField, gbc);
         
         // Notes
         gbc.gridx = 0; gbc.gridy = 2; gbc.fill = GridBagConstraints.NONE; gbc.weightx = 0;
         gbc.anchor = GridBagConstraints.NORTHWEST;
-        panel.add(new JLabel("Notes:"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.speciesImport.label.notes")), gbc);
         gbc.gridx = 1; gbc.fill = GridBagConstraints.BOTH; gbc.weightx = 1.0; gbc.weighty = 0.3;
         panel.add(new JScrollPane(notesArea), gbc);
         
@@ -191,7 +192,7 @@ public class SpeciesImportDialog extends JDialog {
      */
     private JPanel createFilePanel() {
         JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(new TitledBorder("File Selection"));
+        panel.setBorder(new TitledBorder(I18n.t("dialog.speciesImport.section.fileSelection")));
         
         // File input section
         JPanel fileInputPanel = new JPanel();
@@ -201,7 +202,7 @@ public class SpeciesImportDialog extends JDialog {
         // Genome file
         gbc.gridx = 0; gbc.gridy = 0; gbc.anchor = GridBagConstraints.WEST;
         gbc.insets = new Insets(5, 5, 5, 10);
-        fileInputPanel.add(new JLabel("Genome File:"), gbc);
+        fileInputPanel.add(new JLabel(I18n.t("dialog.speciesImport.label.genomeFile")), gbc);
         gbc.gridx = 1; gbc.fill = GridBagConstraints.HORIZONTAL; gbc.weightx = 1.0;
         fileInputPanel.add(genomeFileField, gbc);
         gbc.gridx = 2; gbc.fill = GridBagConstraints.NONE; gbc.weightx = 0;
@@ -211,7 +212,7 @@ public class SpeciesImportDialog extends JDialog {
         // Annotation file
         gbc.gridx = 0; gbc.gridy = 1; gbc.anchor = GridBagConstraints.WEST;
         gbc.insets = new Insets(5, 5, 5, 10);
-        fileInputPanel.add(new JLabel("Annotation File:"), gbc);
+        fileInputPanel.add(new JLabel(I18n.t("dialog.speciesImport.label.annotationFile")), gbc);
         gbc.gridx = 1; gbc.fill = GridBagConstraints.HORIZONTAL; gbc.weightx = 1.0;
         fileInputPanel.add(annotationFileField, gbc);
         gbc.gridx = 2; gbc.fill = GridBagConstraints.NONE; gbc.weightx = 0;
@@ -239,7 +240,7 @@ public class SpeciesImportDialog extends JDialog {
         
         // Log area
         JPanel logPanel = new JPanel(new BorderLayout());
-        logPanel.setBorder(new TitledBorder("Import Log"));
+        logPanel.setBorder(new TitledBorder(I18n.t("dialog.speciesImport.section.importLog")));
         JScrollPane logScrollPane = new JScrollPane(logArea);
         logScrollPane.setPreferredSize(new Dimension(600, 100)); // Reduced size for better fit
         logPanel.add(logScrollPane, BorderLayout.CENTER);
@@ -262,8 +263,8 @@ public class SpeciesImportDialog extends JDialog {
      * Setup event handlers
      */
     private void setupEventHandlers() {
-        browseGenomeButton.addActionListener(e -> browseForFile(genomeFileField, "Select Genome File", "FASTA Files", "fa", "fasta", "fas", "fa.gz", "fasta.gz", "fas.gz"));
-        browseAnnotationButton.addActionListener(e -> browseForFile(annotationFileField, "Select Annotation File", "Annotation Files", "gff", "gff3", "gtf", "gff.gz", "gff3.gz", "gtf.gz"));
+        browseGenomeButton.addActionListener(e -> browseForFile(genomeFileField, I18n.t("dialog.speciesImport.dialogTitle.selectGenomeFile"), I18n.t("dialog.speciesImport.filter.fasta"), "fa", "fasta", "fas", "fa.gz", "fasta.gz", "fas.gz"));
+        browseAnnotationButton.addActionListener(e -> browseForFile(annotationFileField, I18n.t("dialog.speciesImport.dialogTitle.selectAnnotationFile"), I18n.t("dialog.speciesImport.filter.annotation"), "gff", "gff3", "gtf", "gff.gz", "gff3.gz", "gtf.gz"));
         
         validateButton.addActionListener(e -> validateFilesWithFix());
         importButton.addActionListener(e -> importSpeciesWithPreparedAnnotation());
@@ -313,17 +314,19 @@ public class SpeciesImportDialog extends JDialog {
                     if ("genome".equals(fileType)) {
                         validFile = fileName.endsWith(".fa") || fileName.endsWith(".fasta") || fileName.endsWith(".fas");
                         if (!validFile) {
-                            updateStatus("Warning: Expected FASTA file for genome, got: " + file.getName());
+                            updateStatus(I18n.t("dialog.speciesImport.status.warningGenomeType", "file", file.getName()));
                         }
                     } else if ("annotation".equals(fileType)) {
                         validFile = fileName.endsWith(".gff") || fileName.endsWith(".gff3") || fileName.endsWith(".gtf");
                         if (!validFile) {
-                            updateStatus("Warning: Expected GFF3/GTF file for annotation, got: " + file.getName());
+                            updateStatus(I18n.t("dialog.speciesImport.status.warningAnnotationType", "file", file.getName()));
                         }
                     }
                     
                     targetField.setText(file.getAbsolutePath());
-                    updateStatus("File dropped: " + file.getName() + (validFile ? "" : " (check file type)"));
+                    updateStatus(validFile
+                        ? I18n.t("dialog.speciesImport.status.fileDropped", "file", file.getName())
+                        : I18n.t("dialog.speciesImport.status.fileDroppedCheck", "file", file.getName()));
                     
                     // Auto-populate species name if not set
                     if (speciesNameField.getText().trim().isEmpty()) {
@@ -339,7 +342,7 @@ public class SpeciesImportDialog extends JDialog {
             
         } catch (Exception e) {
             logger.warning("Error handling file drop: " + e.getMessage());
-            updateStatus("Error handling file drop: " + e.getMessage());
+            updateStatus(I18n.t("dialog.speciesImport.status.dropError", "error", e.getMessage()));
             dtde.dropComplete(false);
         }
     }
@@ -366,7 +369,7 @@ public class SpeciesImportDialog extends JDialog {
             
             @Override
             public String getDescription() {
-                return description + " (*." + String.join(", *.", extensions) + ")";
+                return description + I18n.t("dialog.speciesImport.filter.suffix", "extensions", String.join(", *.", extensions));
             }
         });
         
@@ -390,8 +393,8 @@ public class SpeciesImportDialog extends JDialog {
         String speciesName = speciesNameField.getText().trim();
         if (speciesName.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "Please enter a species name before validation.",
-                "Input Required", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.speciesImport.message.speciesNameBeforeValidation"),
+                I18n.t("dialog.speciesImport.dialogTitle.inputRequired"), JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -407,19 +410,19 @@ public class SpeciesImportDialog extends JDialog {
         clearLog();
         clearPreparedAnnotationState();
         importButton.setEnabled(false);
-        updateStatus("Validating files...");
+        updateStatus(I18n.t("dialog.speciesImport.status.validating"));
         progressBar.setValue(0);
         
         SwingWorker<Boolean, String> worker = new SwingWorker<Boolean, String>() {
             @Override
             protected Boolean doInBackground() throws Exception {
-                publish("Starting file validation...");
+                publish(I18n.t("dialog.speciesImport.log.startingValidation"));
                 
                 String genomeFile = genomeFileField.getText().trim();
                 String annotationFile = annotationFileField.getText().trim();
                 
                 if (genomeFile.isEmpty() || annotationFile.isEmpty()) {
-                    publish("ERROR: Please select both genome and annotation files");
+                    publish(I18n.t("dialog.speciesImport.log.bothFilesRequired"));
                     return false;
                 }
                 
@@ -427,82 +430,83 @@ public class SpeciesImportDialog extends JDialog {
                 File annotationFileObj = new File(annotationFile);
 
                 if (speciesManager.hasSpecies(validationSpeciesName, validationVersion)) {
-                    publish("ERROR: Species already exists: " + validationSpeciesName + "." + validationVersion);
+                    publish(I18n.t("dialog.speciesImport.log.speciesExists", "name", validationSpeciesName, "version", validationVersion));
                     return false;
                 }
                 
                 // Validate genome file
-                publish("Validating genome file format...");
+                publish(I18n.t("dialog.speciesImport.log.validatingGenome"));
                 setProgress(25);
                 GenomeFileValidator.ValidationResult genomeResult = GenomeFileValidator.validateFile(genomeFileObj);
                 if (!genomeResult.isValid()) {
-                    publish("ERROR: Genome file validation failed - " + genomeResult.getErrorMessage());
+                    publish(I18n.t("dialog.speciesImport.log.genomeValidationFailed", "error", genomeResult.getErrorMessage()));
                     return false;
                 }
-                publish("✓ Genome file format valid: " + genomeResult.getFormat());
+                publish(I18n.t("dialog.speciesImport.log.genomeValid", "format", genomeResult.getFormat()));
                 
                 // Validate annotation file with TBtools format detection
-                publish("Validating annotation file format...");
+                publish(I18n.t("dialog.speciesImport.log.validatingAnnotation"));
                 setProgress(50);
                 
                 // Use TBtools to detect GFF3/GTF format
                 if (TBtoolsSequenceExtractor.isSupportedFormat(annotationFileObj)) {
                     String formatType = TBtoolsSequenceExtractor.getFileFormatString(annotationFileObj);
-                    publish("✓ Annotation file format valid: " + formatType + " (detected by TBtools)");
+                    publish(I18n.t("dialog.speciesImport.log.annotationValidDetected", "format", formatType));
                 } else {
                     // Fallback to original validation
                     GenomeFileValidator.ValidationResult annotationResult = GenomeFileValidator.validateFile(annotationFileObj);
                     if (!annotationResult.isValid()) {
-                        publish("ERROR: Annotation file validation failed - " + annotationResult.getErrorMessage());
+                        publish(I18n.t("dialog.speciesImport.log.annotationValidationFailed", "error", annotationResult.getErrorMessage()));
                         return false;
                     }
-                    publish("✓ Annotation file format valid: " + annotationResult.getFormat());
+                    publish(I18n.t("dialog.speciesImport.log.annotationValid", "format", annotationResult.getFormat()));
                 }
                 
                 // TBtools Genome-Annotation Match Validation
-                publish("Running TBtools genome-annotation compatibility check...");
+                publish(I18n.t("dialog.speciesImport.log.runningCompatibilityCheck"));
                 setProgress(60);
                 TBtoolsGenomeValidator.TBtoolsValidationResult tbValidation = 
                     TBtoolsGenomeValidator.validateGenomeAnnotationMatch(genomeFileObj, annotationFileObj);
                 
                 if (!tbValidation.isValid()) {
-                    publish("ERROR: TBtools validation failed - " + tbValidation.getMessage());
-                    publish("Details: " + tbValidation.getDifferenceGxfSize() + " GXF chromosome IDs not found in genome");
+                    publish(I18n.t("dialog.speciesImport.log.tbToolsFailed", "error", tbValidation.getMessage()));
+                    publish(I18n.t("dialog.speciesImport.log.gxfDetails", "count", tbValidation.getDifferenceGxfSize()));
                     if (!tbValidation.getGxfOnlyIds().isEmpty()) {
                         String missingIds = tbValidation.getGxfOnlyIds().toString();
-                        publish("Missing IDs: " + missingIds.substring(0, Math.min(200, missingIds.length())));
+                        publish(I18n.t("dialog.speciesImport.log.missingIds", "ids", missingIds.substring(0, Math.min(200, missingIds.length()))));
                     }
                     return false;
                 }
                 
                 // Report successful validation with statistics
-                publish("✓ TBtools validation PASSED - Files are compatible");
-                publish("Statistics: " + tbValidation.getIntersectionSize() + " common chromosome IDs, " +
-                       tbValidation.getDifferenceFastaSize() + " genome-only IDs");
+                publish(I18n.t("dialog.speciesImport.log.tbToolsPassed"));
+                publish(I18n.t("dialog.speciesImport.log.statistics", "common", tbValidation.getIntersectionSize(),
+                    "genomeOnly", tbValidation.getDifferenceFastaSize()));
                 
                 // Show first few common chromosome IDs for confirmation
                 if (!tbValidation.getIntersectionIds().isEmpty()) {
                     java.util.List<String> commonIdsList = new java.util.ArrayList<>(tbValidation.getIntersectionIds());
                     int showCount = Math.min(5, commonIdsList.size());
                     String idsToShow = commonIdsList.subList(0, showCount).toString();
-                    publish("Common chromosome IDs (first " + showCount + "): " + 
-                           idsToShow.replaceAll("[\\[\\]]", ""));
+                    publish(I18n.t("dialog.speciesImport.log.commonIds", "count", showCount,
+                        "ids", idsToShow.replaceAll("[\\[\\]]", "")));
                     
                     if (commonIdsList.size() > 5) {
-                        publish("... and " + (commonIdsList.size() - 5) + " more");
+                        publish(I18n.t("dialog.speciesImport.log.moreIds", "count", commonIdsList.size() - 5));
                     }
                 }
                 
                 // Show warnings for genome-only sequences (sequences without annotations)
                 if (tbValidation.getDifferenceFastaSize() > 0) {
-                    publish("INFO: " + tbValidation.getDifferenceFastaSize() + " genome sequences have no annotations");
+                    publish(I18n.t("dialog.speciesImport.log.unannotatedCount", "count", tbValidation.getDifferenceFastaSize()));
                     if (tbValidation.getDifferenceFastaSize() <= 10 && !tbValidation.getGenomeOnlyIds().isEmpty()) {
-                        publish("Unannotated sequences: " + tbValidation.getGenomeOnlyIds().toString().replaceAll("[\\[\\]]", ""));
+                        publish(I18n.t("dialog.speciesImport.log.unannotatedSequences", "ids",
+                            tbValidation.getGenomeOnlyIds().toString().replaceAll("[\\[\\]]", "")));
                     }
                 }
                 
                 setProgress(100);
-                publish("Validation completed successfully");
+                publish(I18n.t("dialog.speciesImport.log.validationCompleted"));
                 
                 return true;
             }
@@ -519,14 +523,14 @@ public class SpeciesImportDialog extends JDialog {
                 try {
                     boolean valid = get();
                     if (valid) {
-                        updateStatus("Files validated successfully");
+                        updateStatus(I18n.t("dialog.speciesImport.status.filesValidated"));
                         importButton.setEnabled(true);
                     } else {
-                        updateStatus("File validation failed");
+                        updateStatus(I18n.t("dialog.speciesImport.status.validationFailed"));
                         importButton.setEnabled(false);
                     }
                 } catch (Exception e) {
-                    updateStatus("Validation error: " + e.getMessage());
+                    updateStatus(I18n.t("dialog.speciesImport.status.validationError", "error", e.getMessage()));
                     importButton.setEnabled(false);
                 }
                 progressBar.setValue(0);
@@ -553,7 +557,7 @@ public class SpeciesImportDialog extends JDialog {
         String notes = notesArea.getText().trim();
         
         if (speciesName.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Please enter a species name.", "Input Required", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, I18n.t("dialog.speciesImport.message.speciesNameRequired"), I18n.t("dialog.speciesImport.dialogTitle.inputRequired"), JOptionPane.WARNING_MESSAGE);
             return;
         }
         
@@ -563,7 +567,7 @@ public class SpeciesImportDialog extends JDialog {
         }
         
         clearLog();
-        updateStatus("Importing species...");
+        updateStatus(I18n.t("dialog.speciesImport.status.importing"));
         progressBar.setValue(0);
         
         // Disable controls during import
@@ -578,7 +582,7 @@ public class SpeciesImportDialog extends JDialog {
             @Override
             protected Boolean doInBackground() throws Exception {
                 try {
-                    publish("Starting species import: " + finalSpeciesName + " v" + finalVersion);
+                    publish(I18n.t("dialog.speciesImport.log.importStarting", "name", finalSpeciesName, "version", finalVersion));
                     
                     // Create species info
                     SpeciesInfo species = new SpeciesInfo(finalSpeciesName, finalVersion);
@@ -586,9 +590,9 @@ public class SpeciesImportDialog extends JDialog {
                     
                     // Add to species manager
                     setProgress(10);
-                    publish("Creating species directory structure...");
+                    publish(I18n.t("dialog.speciesImport.log.creatingDirectories"));
                     if (!speciesManager.addSpecies(species)) {
-                        publish("ERROR: Failed to create species in manager");
+                        publish(I18n.t("dialog.speciesImport.log.createSpeciesFailed"));
                         return false;
                     }
                     
@@ -596,78 +600,79 @@ public class SpeciesImportDialog extends JDialog {
                     String filePrefix = species.getSpeciesName() + "." + species.getVersion();
                     
                     setProgress(25);
-                    publish("Copying genome file...");
+                    publish(I18n.t("dialog.speciesImport.log.copyingGenome"));
                     File sourceGenome = new File(genomeFileField.getText().trim());
                     File targetGenome = new File(species.getSequenceDir(), filePrefix + ".genome." + getFileExtension(sourceGenome));
                     if (!copyFile(sourceGenome, targetGenome)) {
-                        publish("ERROR: Failed to copy genome file");
+                        publish(I18n.t("dialog.speciesImport.log.copyGenomeFailed"));
                         return false;
                     }
                     
                     setProgress(50);
-                    publish("Copying annotation file...");
+                    publish(I18n.t("dialog.speciesImport.log.copyingAnnotation"));
                     File sourceAnnotation = new File(annotationFileField.getText().trim());
                     File targetAnnotation = new File(species.getAnnotationDir(), filePrefix + ".annotation." + getFileExtension(sourceAnnotation));
                     if (!copyFile(sourceAnnotation, targetAnnotation)) {
-                        publish("ERROR: Failed to copy annotation file");
+                        publish(I18n.t("dialog.speciesImport.log.copyAnnotationFailed"));
                         return false;
                     }
 
                     setProgress(60);
-                    publish("Running TBtools GXF Fix on copied annotation...");
+                    publish(I18n.t("dialog.speciesImport.log.runningGxfFixCopied"));
                     TBtoolsSequenceExtractor.ExtractionResult fixResult =
                         TBtoolsSequenceExtractor.fixAnnotationFileInPlace(targetAnnotation);
                     if (!fixResult.isSuccess()) {
-                        publish("ERROR: Failed to fix annotation file - " + fixResult.getMessage());
+                        publish(I18n.t("dialog.speciesImport.log.gxfFixFailed", "error", fixResult.getMessage()));
                         return false;
                     }
-                    publish("OK TBtools GXF Fix completed");
+                    publish(I18n.t("dialog.speciesImport.log.gxfFixCompleted"));
                     
                     // Generate FASTA index
                     setProgress(70);
-                    publish("Creating FASTA index...");
+                    publish(I18n.t("dialog.speciesImport.log.creatingFastaIndex"));
                     if (!FastaIndexBuilder.buildIndex(targetGenome)) {
-                        publish("WARNING: Failed to create FASTA index");
+                        publish(I18n.t("dialog.speciesImport.log.fastaIndexFailed"));
                     } else {
-                        publish("✓ FASTA index created");
+                        publish(I18n.t("dialog.speciesImport.log.fastaIndexCreated"));
                     }
                     
                     // Extract cached sequence files
                     setProgress(75);
-                    publish("Extracting transcript, CDS, and protein sequences...");
+                    publish(I18n.t("dialog.speciesImport.log.extractingSequences"));
                     if (!extractCachedSequenceFiles(targetGenome, targetAnnotation, species, filePrefix)) {
-                        publish("WARNING: Failed to extract some sequence files");
+                        publish(I18n.t("dialog.speciesImport.log.extractSequencesFailed"));
                     } else {
-                        publish("✓ Cached sequence files generated");
+                        publish(I18n.t("dialog.speciesImport.log.sequenceFilesGenerated"));
                     }
                     
                     setProgress(82);
-                    publish("Generating Random Gene Set...");
+                    publish(I18n.t("dialog.speciesImport.log.generatingGeneSet"));
                     try {
                         DemoGeneSetGenerator.Result demoResult = DemoGeneSetGenerator.generateDemoGeneSet(species);
-                        publish("Random Gene Set created: " + demoResult.getOutputFile().getName()
-                            + " (" + demoResult.getSelectedTranscriptCount() + " representative transcripts)");
+                        publish(I18n.t("dialog.speciesImport.log.geneSetCreated",
+                            "file", demoResult.getOutputFile().getName(),
+                            "count", demoResult.getSelectedTranscriptCount()));
                     } catch (Exception demoException) {
-                        publish("WARNING: Failed to create Random Gene Set - " + demoException.getMessage());
+                        publish(I18n.t("dialog.speciesImport.log.geneSetFailed", "error", demoException.getMessage()));
                         logger.log(Level.WARNING, "Failed to generate demo Gene Set during import", demoException);
                     }
 
                     // Calculate statistics
                     setProgress(90);
-                    publish("Calculating genome statistics...");
+                    publish(I18n.t("dialog.speciesImport.log.calculatingStatistics"));
                     GenomeData stats = GenomeStatsCalculator.calculateGenomeStats(targetGenome, targetAnnotation);
                     species.setGenomeData(stats);
                     stats.saveToFile(species.getStatsFile());
-                    publish("✓ Statistics calculated and saved");
+                    publish(I18n.t("dialog.speciesImport.log.statisticsSaved"));
                     
                     // Save species metadata
                     setProgress(95);
-                    publish("Saving species metadata...");
+                    publish(I18n.t("dialog.speciesImport.log.savingMetadata"));
                     SpeciesMetadata metadata = SpeciesMetadata.fromSpeciesInfo(species);
                     if (metadata.saveToFile(species.getSpeciesDir())) {
-                        publish("✓ Species metadata saved");
+                        publish(I18n.t("dialog.speciesImport.log.metadataSaved"));
                     } else {
-                        publish("WARNING: Failed to save species metadata");
+                        publish(I18n.t("dialog.speciesImport.log.metadataSaveFailed"));
                     }
                     
                     // Update species in manager
@@ -675,12 +680,12 @@ public class SpeciesImportDialog extends JDialog {
                     speciesManager.updateSpecies(species);
                     
                     setProgress(100);
-                    publish("Species import completed successfully!");
+                    publish(I18n.t("dialog.speciesImport.log.importCompleted"));
                     
                     return true;
                     
                 } catch (Exception e) {
-                    publish("ERROR: " + e.getMessage());
+                    publish(I18n.t("dialog.speciesImport.log.error", "error", e.getMessage()));
                     return false;
                 }
             }
@@ -697,17 +702,17 @@ public class SpeciesImportDialog extends JDialog {
                 try {
                     boolean success = get();
                     if (success) {
-                        updateStatus("Import completed successfully");
+                        updateStatus(I18n.t("dialog.speciesImport.status.importCompleted"));
                         JOptionPane.showMessageDialog(SpeciesImportDialog.this,
-                            "Species imported successfully!",
-                            "Import Complete", JOptionPane.INFORMATION_MESSAGE);
+                            I18n.t("dialog.speciesImport.message.importSuccess"),
+                            I18n.t("dialog.speciesImport.dialogTitle.importComplete"), JOptionPane.INFORMATION_MESSAGE);
                         dispose();
                     } else {
-                        updateStatus("Import failed");
+                        updateStatus(I18n.t("dialog.speciesImport.status.importFailed"));
                         setControlsEnabled(true);
                     }
                 } catch (Exception e) {
-                    updateStatus("Import error: " + e.getMessage());
+                    updateStatus(I18n.t("dialog.speciesImport.status.importError", "error", e.getMessage()));
                     setControlsEnabled(true);
                 }
                 progressBar.setValue(0);
@@ -728,8 +733,8 @@ public class SpeciesImportDialog extends JDialog {
         String speciesName = speciesNameField.getText().trim();
         if (speciesName.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "Please enter a species name before validation.",
-                "Input Required", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.speciesImport.message.speciesNameBeforeValidation"),
+                I18n.t("dialog.speciesImport.dialogTitle.inputRequired"), JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -745,108 +750,109 @@ public class SpeciesImportDialog extends JDialog {
         clearLog();
         clearPreparedAnnotationState();
         importButton.setEnabled(false);
-        updateStatus("Validating files...");
+        updateStatus(I18n.t("dialog.speciesImport.status.validating"));
         progressBar.setValue(0);
 
         SwingWorker<Boolean, String> worker = new SwingWorker<Boolean, String>() {
             @Override
             protected Boolean doInBackground() throws Exception {
-                publish("Starting file validation...");
+                publish(I18n.t("dialog.speciesImport.log.startingValidation"));
 
                 String genomeFile = genomeFileField.getText().trim();
                 String annotationFile = annotationFileField.getText().trim();
 
                 if (genomeFile.isEmpty() || annotationFile.isEmpty()) {
-                    publish("ERROR: Please select both genome and annotation files");
+                    publish(I18n.t("dialog.speciesImport.log.bothFilesRequired"));
                     return false;
                 }
 
                 if (speciesManager.hasSpecies(validationSpeciesName, validationVersion)) {
-                    publish("ERROR: Species already exists: " + validationSpeciesName + "." + validationVersion);
+                    publish(I18n.t("dialog.speciesImport.log.speciesExists", "name", validationSpeciesName, "version", validationVersion));
                     return false;
                 }
 
                 File genomeFileObj = new File(genomeFile);
                 File annotationFileObj = new File(annotationFile);
 
-                publish("Validating genome file format...");
+                publish(I18n.t("dialog.speciesImport.log.validatingGenome"));
                 setProgress(25);
                 GenomeFileValidator.ValidationResult genomeResult = GenomeFileValidator.validateFile(genomeFileObj);
                 if (!genomeResult.isValid()) {
-                    publish("ERROR: Genome file validation failed - " + genomeResult.getErrorMessage());
+                    publish(I18n.t("dialog.speciesImport.log.genomeValidationFailed", "error", genomeResult.getErrorMessage()));
                     return false;
                 }
-                publish("OK Genome file format valid: " + genomeResult.getFormat());
+                publish(I18n.t("dialog.speciesImport.log.genomeValidOk", "format", genomeResult.getFormat()));
 
-                publish("Preparing annotation file in target Annotation directory...");
+                publish(I18n.t("dialog.speciesImport.log.preparingAnnotation"));
                 setProgress(40);
                 File stagedAnnotationFile = prepareStagedAnnotationFile(
                     validationSpeciesName, validationVersion, annotationFileObj);
 
-                publish("Running TBtools GXF Fix on staged annotation...");
+                publish(I18n.t("dialog.speciesImport.log.runningGxfFixStaged"));
                 setProgress(50);
                 TBtoolsSequenceExtractor.ExtractionResult fixResult =
                     TBtoolsSequenceExtractor.fixAnnotationFileInPlace(stagedAnnotationFile);
                 if (!fixResult.isSuccess()) {
-                    publish("ERROR: Failed to fix annotation file - " + fixResult.getMessage());
+                    publish(I18n.t("dialog.speciesImport.log.gxfFixFailed", "error", fixResult.getMessage()));
                     return false;
                 }
-                publish("OK " + fixResult.getMessage());
+                publish(I18n.t("dialog.speciesImport.log.okMessage", "message", fixResult.getMessage()));
 
                 byte[] stagedAnnotationBytes = java.nio.file.Files.readAllBytes(stagedAnnotationFile.toPath());
                 if (stagedAnnotationBytes.length == 0) {
-                    publish("ERROR: Fixed annotation result is empty");
+                    publish(I18n.t("dialog.speciesImport.log.fixedAnnotationEmpty"));
                     return false;
                 }
 
-                publish("Validating fixed annotation file format...");
+                publish(I18n.t("dialog.speciesImport.log.validatingFixedAnnotation"));
                 if (TBtoolsSequenceExtractor.isSupportedFormat(stagedAnnotationFile)) {
                     String formatType = TBtoolsSequenceExtractor.getFileFormatString(stagedAnnotationFile);
-                    publish("OK Annotation file format valid: " + formatType + " (detected by TBtools)");
+                    publish(I18n.t("dialog.speciesImport.log.annotationValidDetectedOk", "format", formatType));
                 } else {
                     GenomeFileValidator.ValidationResult annotationResult = GenomeFileValidator.validateFile(stagedAnnotationFile);
                     if (!annotationResult.isValid()) {
-                        publish("ERROR: Annotation file validation failed - " + annotationResult.getErrorMessage());
+                        publish(I18n.t("dialog.speciesImport.log.annotationValidationFailed", "error", annotationResult.getErrorMessage()));
                         return false;
                     }
-                    publish("OK Annotation file format valid: " + annotationResult.getFormat());
+                    publish(I18n.t("dialog.speciesImport.log.annotationValidOk", "format", annotationResult.getFormat()));
                 }
 
-                publish("Running TBtools genome-annotation compatibility check...");
+                publish(I18n.t("dialog.speciesImport.log.runningCompatibilityCheck"));
                 setProgress(60);
                 TBtoolsGenomeValidator.TBtoolsValidationResult tbValidation =
                     TBtoolsGenomeValidator.validateGenomeAnnotationMatch(genomeFileObj, stagedAnnotationFile);
 
                 if (!tbValidation.isValid()) {
-                    publish("ERROR: TBtools validation failed - " + tbValidation.getMessage());
-                    publish("Details: " + tbValidation.getDifferenceGxfSize() + " GXF chromosome IDs not found in genome");
+                    publish(I18n.t("dialog.speciesImport.log.tbToolsFailed", "error", tbValidation.getMessage()));
+                    publish(I18n.t("dialog.speciesImport.log.gxfDetails", "count", tbValidation.getDifferenceGxfSize()));
                     if (!tbValidation.getGxfOnlyIds().isEmpty()) {
                         String missingIds = tbValidation.getGxfOnlyIds().toString();
-                        publish("Missing IDs: " + missingIds.substring(0, Math.min(200, missingIds.length())));
+                        publish(I18n.t("dialog.speciesImport.log.missingIds", "ids", missingIds.substring(0, Math.min(200, missingIds.length()))));
                     }
                     return false;
                 }
 
-                publish("OK TBtools validation PASSED - Files are compatible");
-                publish("Statistics: " + tbValidation.getIntersectionSize() + " common chromosome IDs, "
-                    + tbValidation.getDifferenceFastaSize() + " genome-only IDs");
+                publish(I18n.t("dialog.speciesImport.log.tbToolsPassedOk"));
+                publish(I18n.t("dialog.speciesImport.log.statistics", "common", tbValidation.getIntersectionSize(),
+                    "genomeOnly", tbValidation.getDifferenceFastaSize()));
 
                 if (!tbValidation.getIntersectionIds().isEmpty()) {
                     java.util.List<String> commonIdsList = new java.util.ArrayList<>(tbValidation.getIntersectionIds());
                     int showCount = Math.min(5, commonIdsList.size());
                     String idsToShow = commonIdsList.subList(0, showCount).toString();
-                    publish("Common chromosome IDs (first " + showCount + "): "
-                        + idsToShow.replaceAll("[\\[\\]]", ""));
+                    publish(I18n.t("dialog.speciesImport.log.commonIds", "count", showCount,
+                        "ids", idsToShow.replaceAll("[\\[\\]]", "")));
 
                     if (commonIdsList.size() > 5) {
-                        publish("... and " + (commonIdsList.size() - 5) + " more");
+                        publish(I18n.t("dialog.speciesImport.log.moreIds", "count", commonIdsList.size() - 5));
                     }
                 }
 
                 if (tbValidation.getDifferenceFastaSize() > 0) {
-                    publish("INFO: " + tbValidation.getDifferenceFastaSize() + " genome sequences have no annotations");
+                    publish(I18n.t("dialog.speciesImport.log.unannotatedCount", "count", tbValidation.getDifferenceFastaSize()));
                     if (tbValidation.getDifferenceFastaSize() <= 10 && !tbValidation.getGenomeOnlyIds().isEmpty()) {
-                        publish("Unannotated sequences: " + tbValidation.getGenomeOnlyIds().toString().replaceAll("[\\[\\]]", ""));
+                        publish(I18n.t("dialog.speciesImport.log.unannotatedSequences", "ids",
+                            tbValidation.getGenomeOnlyIds().toString().replaceAll("[\\[\\]]", "")));
                     }
                 }
 
@@ -856,7 +862,7 @@ public class SpeciesImportDialog extends JDialog {
                     validationSpeciesName, validationVersion, genomeFile, annotationFile);
 
                 setProgress(100);
-                publish("Validation completed successfully");
+                publish(I18n.t("dialog.speciesImport.log.validationCompleted"));
                 return true;
             }
 
@@ -872,14 +878,14 @@ public class SpeciesImportDialog extends JDialog {
                 try {
                     boolean valid = get();
                     if (valid) {
-                        updateStatus("Files validated successfully");
+                        updateStatus(I18n.t("dialog.speciesImport.status.filesValidated"));
                         importButton.setEnabled(true);
                     } else {
-                        updateStatus("File validation failed");
+                        updateStatus(I18n.t("dialog.speciesImport.status.validationFailed"));
                         importButton.setEnabled(false);
                     }
                 } catch (Exception e) {
-                    updateStatus("Validation error: " + e.getMessage());
+                    updateStatus(I18n.t("dialog.speciesImport.status.validationError", "error", e.getMessage()));
                     importButton.setEnabled(false);
                 }
                 progressBar.setValue(0);
@@ -903,8 +909,8 @@ public class SpeciesImportDialog extends JDialog {
 
         if (speciesName.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "Please enter a species name.",
-                "Input Required", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.speciesImport.message.speciesNameRequired"),
+                I18n.t("dialog.speciesImport.dialogTitle.inputRequired"), JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -925,13 +931,13 @@ public class SpeciesImportDialog extends JDialog {
                 || validatedImportKey == null
                 || !validatedImportKey.equals(currentImportKey)) {
             JOptionPane.showMessageDialog(this,
-                "Please validate files first, or re-validate after changing species name, version, genome, or annotation.",
-                "Validation Required", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.speciesImport.message.validationRequired"),
+                I18n.t("dialog.speciesImport.dialogTitle.validationRequired"), JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         clearLog();
-        updateStatus("Importing species...");
+        updateStatus(I18n.t("dialog.speciesImport.status.importing"));
         progressBar.setValue(0);
         setControlsEnabled(false);
 
@@ -946,89 +952,90 @@ public class SpeciesImportDialog extends JDialog {
             @Override
             protected Boolean doInBackground() throws Exception {
                 try {
-                    publish("Starting species import: " + finalSpeciesName + " v" + finalVersion);
+                    publish(I18n.t("dialog.speciesImport.log.importStarting", "name", finalSpeciesName, "version", finalVersion));
 
                     SpeciesInfo species = new SpeciesInfo(finalSpeciesName, finalVersion);
                     species.setNotes(finalNotes);
 
                     setProgress(10);
-                    publish("Creating species directory structure...");
+                    publish(I18n.t("dialog.speciesImport.log.creatingDirectories"));
                     if (!speciesManager.addSpecies(species)) {
-                        publish("ERROR: Failed to create species in manager");
+                        publish(I18n.t("dialog.speciesImport.log.createSpeciesFailed"));
                         return false;
                     }
 
                     String filePrefix = species.getSpeciesName() + "." + species.getVersion();
 
                     setProgress(25);
-                    publish("Copying genome file...");
+                    publish(I18n.t("dialog.speciesImport.log.copyingGenome"));
                     File sourceGenome = new File(genomeFileField.getText().trim());
                     File targetGenome = new File(species.getSequenceDir(),
                         filePrefix + ".genome." + getFileExtension(sourceGenome));
                     if (!copyFile(sourceGenome, targetGenome)) {
-                        publish("ERROR: Failed to copy genome file");
+                        publish(I18n.t("dialog.speciesImport.log.copyGenomeFailed"));
                         return false;
                     }
 
                     setProgress(50);
-                    publish("Cleaning Annotation directory...");
+                    publish(I18n.t("dialog.speciesImport.log.cleaningAnnotationDir"));
                     clearDirectoryContents(species.getAnnotationDir());
                     File targetAnnotation = new File(species.getAnnotationDir(), finalAnnotationFileName);
-                    publish("Writing validated annotation file...");
+                    publish(I18n.t("dialog.speciesImport.log.writingAnnotation"));
                     writeBytesToFile(targetAnnotation, finalAnnotationBytes);
 
                     setProgress(70);
-                    publish("Creating FASTA index...");
+                    publish(I18n.t("dialog.speciesImport.log.creatingFastaIndex"));
                     if (!FastaIndexBuilder.buildIndex(targetGenome)) {
-                        publish("WARNING: Failed to create FASTA index");
+                        publish(I18n.t("dialog.speciesImport.log.fastaIndexFailed"));
                     } else {
-                        publish("OK FASTA index created");
+                        publish(I18n.t("dialog.speciesImport.log.fastaIndexCreatedOk"));
                     }
 
                     setProgress(75);
-                    publish("Extracting transcript, CDS, and protein sequences...");
+                    publish(I18n.t("dialog.speciesImport.log.extractingSequences"));
                     if (!extractCachedSequenceFiles(targetGenome, targetAnnotation, species, filePrefix)) {
-                        publish("WARNING: Failed to extract some sequence files");
+                        publish(I18n.t("dialog.speciesImport.log.extractSequencesFailed"));
                     } else {
-                        publish("OK Cached sequence files generated");
+                        publish(I18n.t("dialog.speciesImport.log.sequenceFilesGeneratedOk"));
                     }
 
                     setProgress(82);
-                    publish("Generating Random Gene Set...");
+                    publish(I18n.t("dialog.speciesImport.log.generatingGeneSet"));
                     try {
                         DemoGeneSetGenerator.Result demoResult = DemoGeneSetGenerator.generateDemoGeneSet(species);
-                        publish("Random Gene Set created: " + demoResult.getOutputFile().getName()
-                            + " (" + demoResult.getSelectedTranscriptCount() + " representative transcripts)");
+                        publish(I18n.t("dialog.speciesImport.log.geneSetCreated",
+                            "file", demoResult.getOutputFile().getName(),
+                            "count", demoResult.getSelectedTranscriptCount()));
                     } catch (Exception demoException) {
-                        publish("WARNING: Failed to create Random Gene Set - " + demoException.getMessage());
+                        publish(I18n.t("dialog.speciesImport.log.geneSetFailed", "error", demoException.getMessage()));
                         logger.log(Level.WARNING, "Failed to generate demo Gene Set during import", demoException);
                     }
 
                     setProgress(90);
-                    publish("Calculating genome statistics...");
+                    publish(I18n.t("dialog.speciesImport.log.calculatingStatistics"));
                     GenomeData stats = GenomeStatsCalculator.calculateGenomeStats(targetGenome, targetAnnotation);
                     species.setGenomeData(stats);
                     stats.saveToFile(species.getStatsFile());
-                    publish("OK Statistics calculated and saved");
+                    publish(I18n.t("dialog.speciesImport.log.statisticsSavedOk"));
 
                     setProgress(95);
-                    publish("Saving species metadata...");
+                    publish(I18n.t("dialog.speciesImport.log.savingMetadata"));
                     SpeciesMetadata metadata = SpeciesMetadata.fromSpeciesInfo(species);
                     if (metadata.saveToFile(species.getSpeciesDir())) {
-                        publish("OK Species metadata saved");
+                        publish(I18n.t("dialog.speciesImport.log.metadataSavedOk"));
                     } else {
-                        publish("WARNING: Failed to save species metadata");
+                        publish(I18n.t("dialog.speciesImport.log.metadataSaveFailed"));
                     }
 
                     setProgress(98);
                     speciesManager.updateSpecies(species);
 
                     setProgress(100);
-                    publish("Species import completed successfully!");
+                    publish(I18n.t("dialog.speciesImport.log.importCompleted"));
                     return true;
 
                 } catch (Exception e) {
-                    publish("ERROR: " + e.getMessage());
+                    publish(I18n.t("dialog.speciesImport.log.error", "error", e.getMessage()));
                     return false;
                 }
             }
@@ -1046,17 +1053,17 @@ public class SpeciesImportDialog extends JDialog {
                     boolean success = get();
                     if (success) {
                         clearPreparedAnnotationState();
-                        updateStatus("Import completed successfully");
+                        updateStatus(I18n.t("dialog.speciesImport.status.importCompleted"));
                         JOptionPane.showMessageDialog(SpeciesImportDialog.this,
-                            "Species imported successfully!",
-                            "Import Complete", JOptionPane.INFORMATION_MESSAGE);
+                            I18n.t("dialog.speciesImport.message.importSuccess"),
+                            I18n.t("dialog.speciesImport.dialogTitle.importComplete"), JOptionPane.INFORMATION_MESSAGE);
                         dispose();
                     } else {
-                        updateStatus("Import failed");
+                        updateStatus(I18n.t("dialog.speciesImport.status.importFailed"));
                         setControlsEnabled(true);
                     }
                 } catch (Exception e) {
-                    updateStatus("Import error: " + e.getMessage());
+                    updateStatus(I18n.t("dialog.speciesImport.status.importError", "error", e.getMessage()));
                     setControlsEnabled(true);
                 }
                 progressBar.setValue(0);
@@ -1090,7 +1097,7 @@ public class SpeciesImportDialog extends JDialog {
         String filePrefix = speciesName + "." + version;
         File stagedAnnotation = new File(annotationDir, filePrefix + ".annotation." + getFileExtension(sourceAnnotation));
         if (!copyFile(sourceAnnotation, stagedAnnotation)) {
-            throw new java.io.IOException("Failed to stage annotation file for validation");
+            throw new java.io.IOException(I18n.t("dialog.speciesImport.message.stageAnnotationFailed"));
         }
         return stagedAnnotation;
     }
@@ -1098,29 +1105,29 @@ public class SpeciesImportDialog extends JDialog {
     private File resolveStagingAnnotationDirectory(String speciesName, String version) throws java.io.IOException {
         File dataRoot = speciesManager.getDataRootDirectory();
         if (dataRoot == null || !dataRoot.exists()) {
-            throw new java.io.IOException("Data root directory is not configured");
+            throw new java.io.IOException(I18n.t("dialog.speciesImport.message.dataRootNotConfigured"));
         }
 
         if (speciesManager.hasSpecies(speciesName, version)) {
-            throw new java.io.IOException("Species already exists: " + speciesName + "." + version);
+            throw new java.io.IOException(I18n.t("dialog.speciesImport.message.speciesExists", "name", speciesName, "version", version));
         }
 
         File speciesDir = new File(dataRoot, speciesName + "." + version);
         File annotationDir = new File(speciesDir, "Annotation");
         if (!annotationDir.exists() && !annotationDir.mkdirs()) {
-            throw new java.io.IOException("Failed to create Annotation directory: " + annotationDir.getAbsolutePath());
+            throw new java.io.IOException(I18n.t("dialog.speciesImport.message.createAnnotationDirFailed", "path", annotationDir.getAbsolutePath()));
         }
         return annotationDir;
     }
 
     private void clearDirectoryContents(File dir) throws java.io.IOException {
         if (dir == null) {
-            throw new java.io.IOException("Directory is null");
+            throw new java.io.IOException(I18n.t("dialog.speciesImport.message.directoryNull"));
         }
 
         if (!dir.exists()) {
             if (!dir.mkdirs()) {
-                throw new java.io.IOException("Failed to create directory: " + dir.getAbsolutePath());
+                throw new java.io.IOException(I18n.t("dialog.speciesImport.message.createDirectoryFailed", "path", dir.getAbsolutePath()));
             }
             return;
         }
@@ -1150,18 +1157,18 @@ public class SpeciesImportDialog extends JDialog {
         }
 
         if (!file.delete()) {
-            throw new java.io.IOException("Failed to delete: " + file.getAbsolutePath());
+            throw new java.io.IOException(I18n.t("dialog.speciesImport.message.deleteFailed", "path", file.getAbsolutePath()));
         }
     }
 
     private void writeBytesToFile(File target, byte[] content) throws java.io.IOException {
         if (target == null) {
-            throw new java.io.IOException("Target file is null");
+            throw new java.io.IOException(I18n.t("dialog.speciesImport.message.targetFileNull"));
         }
 
         File parent = target.getParentFile();
         if (parent != null && !parent.exists() && !parent.mkdirs()) {
-            throw new java.io.IOException("Failed to create parent directory: " + parent.getAbsolutePath());
+            throw new java.io.IOException(I18n.t("dialog.speciesImport.message.createParentDirFailed", "path", parent.getAbsolutePath()));
         }
 
         java.nio.file.Files.write(target.toPath(), content);

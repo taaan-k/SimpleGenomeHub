@@ -5,6 +5,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.population.fst.chart.FSTWindow;
 
 /**
@@ -21,11 +22,11 @@ public class FSTReader {
     public static List<FSTWindow> readAndCalculateWindows(String filename) throws IOException {
         // 判断文件格式：检查文件扩展名是否为.fst
         if (filename == null) {
-            throw new IOException("File name must not be empty.");
+            throw new IOException(I18n.t("dialog.fstReader.error.fileNameEmpty"));
         }
         String lowerFileName = filename.toLowerCase();
         if (!lowerFileName.endsWith(".fst") && !lowerFileName.endsWith(".fst.gz")) {
-            throw new IOException("Unsupported file: FSTReader reads .fst or .fst.gz files. Got: " + filename);
+            throw new IOException(I18n.t("dialog.fstReader.error.unsupportedFile", "path", filename));
         }
         
         List<FSTWindow> windows = new ArrayList<>();
@@ -59,7 +60,7 @@ public class FSTReader {
             
             // 验证必需的列是否存在
             if (chromIndex < 0 || startIndex < 0 || endIndex < 0 || weightedFstIndex < 0) {
-                throw new IOException("Invalid header format. Expected columns: CHROM, BIN_START, BIN_END, WEIGHTED_FST");
+                throw new IOException(I18n.t("dialog.fstReader.error.invalidHeader"));
             }
             
             String line;

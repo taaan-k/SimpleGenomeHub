@@ -37,6 +37,12 @@ public class SimpleGenomeHubConfig {
     public static final String EGGNOG_KEGG_BACKEND_MODE = "eggnog.kegg.backend.mode";
     public static final String EGGNOG_KEGG_BACKEND_TYPE = "eggnog.kegg.backend.type";
     public static final String UI_FONT_SCALE_PERCENT = "ui.font.scale.percent";
+    /** Interface language ("en" or "zh-CN"); absent means English. */
+    public static final String UI_LANGUAGE = "ui.language";
+    /** Path of the downloaded Pfam profile library (Pfam-A.hmm). */
+    public static final String PFAM_LIBRARY_PATH = "pfam.library.path";
+    public static final String PFAM_LIBRARY_LAST_SOURCE = "pfam.library.last.source";
+    public static final String PFAM_LIBRARY_LAST_VERIFIED_EPOCH = "pfam.library.last.verified.epoch";
     
     // Default values
     private static final String DEFAULT_CONFIG_VERSION = "1.0";

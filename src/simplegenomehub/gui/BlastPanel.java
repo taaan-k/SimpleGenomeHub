@@ -7,6 +7,7 @@ package simplegenomehub.gui;
 import simplegenomehub.blast.*;
 import simplegenomehub.blast.BlastConfig.SequenceType;
 import simplegenomehub.blast.model.*;
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.model.SpeciesManager;
 import biocjava.bioDoer.BLAST.BlastZone.BlastZone.BlastOnTheFly.OUTBLASTFMT;
@@ -71,7 +72,7 @@ public class BlastPanel extends JPanel {
             logger.info("BLAST panel initialization completed");
         } catch (Exception e) {
             logger.severe("BLAST panel initialization failed: " + e.getMessage());
-            showErrorMessage("BLAST Initialization Failed", e.getMessage());
+            showErrorMessage(I18n.t("dialog.blastPanel.dialogTitle.initFailed"), e.getMessage());
         }
     }
     
@@ -109,7 +110,7 @@ public class BlastPanel extends JPanel {
         
         // Species selection panel
         JPanel speciesPanel = new JPanel(new BorderLayout());
-        speciesPanel.setBorder(new TitledBorder("Target Species Selection"));
+        speciesPanel.setBorder(new TitledBorder(I18n.t("dialog.blastPanel.title.targetSpecies")));
         
         // Species tree
         createSpeciesTree();
@@ -119,7 +120,7 @@ public class BlastPanel extends JPanel {
         
         // Sequence type selection
         JPanel typePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        typePanel.add(new JLabel("Database Type:"));
+        typePanel.add(new JLabel(I18n.t("dialog.blastPanel.label.databaseType")));
         sequenceTypeCombo = new JComboBox<>(SequenceType.values());
         sequenceTypeCombo.setSelectedItem(SequenceType.PROTEIN);
         sequenceTypeCombo.setPreferredSize(new Dimension(140, 30));
@@ -139,7 +140,7 @@ public class BlastPanel extends JPanel {
      * Create species tree
      */
     private void createSpeciesTree() {
-        DefaultMutableTreeNode root = new DefaultMutableTreeNode("Species List");
+        DefaultMutableTreeNode root = new DefaultMutableTreeNode(I18n.t("dialog.blastPanel.label.speciesList"));
         treeModel = new DefaultTreeModel(root);
         speciesTree = new JTree(treeModel);
         speciesTree.setRootVisible(true);
@@ -152,7 +153,7 @@ public class BlastPanel extends JPanel {
      */
     private JComponent createCompactParametersPanel() {
         final JPanel parametersPanel = new JPanel();
-        parametersPanel.setBorder(new TitledBorder("BLAST Parameters"));
+        parametersPanel.setBorder(new TitledBorder(I18n.t("dialog.blastPanel.title.parameters")));
         parametersPanel.setLayout(new GridBagLayout());
         
         GridBagConstraints gbc = new GridBagConstraints();
@@ -161,7 +162,7 @@ public class BlastPanel extends JPanel {
         
         // Row 1: BLAST Type, Output Format, E-value
         gbc.gridx = 0; gbc.gridy = 0;
-        parametersPanel.add(new JLabel("BLAST Type:"), gbc);
+        parametersPanel.add(new JLabel(I18n.t("dialog.blastPanel.label.blastType")), gbc);
         gbc.gridx = 1;
         blastTypeCombo = new JComboBox<>(BlastExecutor.BlastType.values());
         blastTypeCombo.setSelectedItem(BlastExecutor.BlastType.BLASTP);
@@ -184,7 +185,7 @@ public class BlastPanel extends JPanel {
         parametersPanel.add(blastTypeCombo, gbc);
         
         gbc.gridx = 2;
-        parametersPanel.add(new JLabel("Output:"), gbc);
+        parametersPanel.add(new JLabel(I18n.t("dialog.blastPanel.label.output")), gbc);
         gbc.gridx = 3;
         outputFormatCombo = new JComboBox<>(OUTBLASTFMT.values());
         outputFormatCombo.setSelectedItem(OUTBLASTFMT.XML);
@@ -192,28 +193,28 @@ public class BlastPanel extends JPanel {
         parametersPanel.add(outputFormatCombo, gbc);
         
         gbc.gridx = 4;
-        parametersPanel.add(new JLabel("E-value:"), gbc);
+        parametersPanel.add(new JLabel(I18n.t("dialog.blastPanel.label.evalue")), gbc);
         gbc.gridx = 5;
         evalueField = new JTextField("1e-5", 8);
         parametersPanel.add(evalueField, gbc);
         
         // Row 2: Threads, Max Targets, Short Query Mode
         gbc.gridx = 0; gbc.gridy = 1;
-        parametersPanel.add(new JLabel("Threads:"), gbc);
+        parametersPanel.add(new JLabel(I18n.t("dialog.blastPanel.label.threads")), gbc);
         gbc.gridx = 1;
         threadsSpinner = new JSpinner(new SpinnerNumberModel(4, 1, 64, 1));
         threadsSpinner.setPreferredSize(new Dimension(100, 25));
         parametersPanel.add(threadsSpinner, gbc);
         
         gbc.gridx = 2;
-        parametersPanel.add(new JLabel("Max Targets:"), gbc);
+        parametersPanel.add(new JLabel(I18n.t("dialog.blastPanel.label.maxTargets")), gbc);
         gbc.gridx = 3;
         maxTargetsSpinner = new JSpinner(new SpinnerNumberModel(500, 1, 10000, 10));
         maxTargetsSpinner.setPreferredSize(new Dimension(80, 25));
         parametersPanel.add(maxTargetsSpinner, gbc);
         
         gbc.gridx = 4; gbc.gridwidth = 2;
-        shortQueryCheckBox = new JCheckBox("Short Query Mode");
+        shortQueryCheckBox = new JCheckBox(I18n.t("dialog.blastPanel.label.shortQueryMode"));
         parametersPanel.add(shortQueryCheckBox, gbc);
 
         JScrollPane parametersScrollPane = new JScrollPane(parametersPanel) {
@@ -239,7 +240,7 @@ public class BlastPanel extends JPanel {
      */
     private JPanel createParametersPanel_Old() {
         JPanel parametersPanel = new JPanel(new GridBagLayout());
-        parametersPanel.setBorder(new TitledBorder("BLAST Parameters"));
+        parametersPanel.setBorder(new TitledBorder(I18n.t("dialog.blastPanel.title.parameters")));
         parametersPanel.setPreferredSize(new Dimension(280, 280));
         
         GridBagConstraints gbc = new GridBagConstraints();
@@ -250,7 +251,7 @@ public class BlastPanel extends JPanel {
         // BLAST type
         gbc.gridx = 0; gbc.gridy = 0;
         gbc.weightx = 0.0;
-        JLabel blastTypeLabel = new JLabel("BLAST Type:");
+        JLabel blastTypeLabel = new JLabel(I18n.t("dialog.blastPanel.label.blastType"));
         blastTypeLabel.setPreferredSize(new Dimension(100, 25));
         parametersPanel.add(blastTypeLabel, gbc);
         
@@ -263,7 +264,7 @@ public class BlastPanel extends JPanel {
         // Output format
         gbc.gridx = 0; gbc.gridy = 1;
         gbc.weightx = 0.0;
-        JLabel outputLabel = new JLabel("Output Format:");
+        JLabel outputLabel = new JLabel(I18n.t("dialog.blastPanel.label.outputFormat"));
         outputLabel.setPreferredSize(new Dimension(100, 25));
         parametersPanel.add(outputLabel, gbc);
         
@@ -287,7 +288,7 @@ public class BlastPanel extends JPanel {
         // Threads
         gbc.gridx = 0; gbc.gridy = 3;
         gbc.weightx = 0.0;
-        JLabel threadsLabel = new JLabel("Threads:");
+        JLabel threadsLabel = new JLabel(I18n.t("dialog.blastPanel.label.threads"));
         threadsLabel.setPreferredSize(new Dimension(100, 25));
         parametersPanel.add(threadsLabel, gbc);
         
@@ -299,7 +300,7 @@ public class BlastPanel extends JPanel {
         // E-value
         gbc.gridx = 0; gbc.gridy = 4;
         gbc.weightx = 0.0;
-        JLabel evalueLabel = new JLabel("E-value:");
+        JLabel evalueLabel = new JLabel(I18n.t("dialog.blastPanel.label.evalue"));
         evalueLabel.setPreferredSize(new Dimension(100, 25));
         parametersPanel.add(evalueLabel, gbc);
         
@@ -310,7 +311,7 @@ public class BlastPanel extends JPanel {
         // Max targets
         gbc.gridx = 0; gbc.gridy = 5;
         gbc.weightx = 0.0;
-        JLabel maxTargetsLabel = new JLabel("Max Targets:");
+        JLabel maxTargetsLabel = new JLabel(I18n.t("dialog.blastPanel.label.maxTargets"));
         maxTargetsLabel.setPreferredSize(new Dimension(100, 25));
         parametersPanel.add(maxTargetsLabel, gbc);
         
@@ -323,7 +324,7 @@ public class BlastPanel extends JPanel {
         gbc.gridx = 0; gbc.gridy = 6;
         gbc.gridwidth = 2; gbc.weightx = 1.0;
         gbc.insets = new Insets(10, 8, 5, 8);
-        shortQueryCheckBox = new JCheckBox("Short Query Mode");
+        shortQueryCheckBox = new JCheckBox(I18n.t("dialog.blastPanel.label.shortQueryMode"));
         shortQueryCheckBox.setPreferredSize(new Dimension(200, 25));
         parametersPanel.add(shortQueryCheckBox, gbc);
         
@@ -341,20 +342,20 @@ public class BlastPanel extends JPanel {
      */
     private JPanel createQueryPanel() {
         JPanel queryPanel = new JPanel(new BorderLayout());
-        queryPanel.setBorder(new TitledBorder("Query Sequence"));
+        queryPanel.setBorder(new TitledBorder(I18n.t("dialog.blastPanel.title.query")));
         
         queryTextArea = new JTextArea(10, 40); // Adjust height to accommodate button
         queryTextArea.setFont(SimpleGenomeHubStyle.FONT_MONOSPACED_PLAIN_12);
         queryTextArea.setLineWrap(true);
         queryTextArea.setWrapStyleWord(true);
-        queryTextArea.setText(">Query_Sequence\nPlease input FASTA format sequence here");
+        queryTextArea.setText(I18n.t("dialog.blastPanel.query.placeholder"));
         
         queryScrollPane = new JScrollPane(queryTextArea);
         queryPanel.add(queryScrollPane, BorderLayout.CENTER);
         
         // Execute button at bottom - more intuitive user flow
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        executeButton = new JButton("BLAST");
+        executeButton = new JButton(I18n.t("dialog.blastPanel.button.execute"));
         executeButton.setPreferredSize(new Dimension(100, 35));
         executeButton.setFont(SimpleGenomeHubStyle.FONT_SANS_BOLD_12);
         executeButton.setBackground(new Color(255, 165, 0)); // Orange color
@@ -403,12 +404,12 @@ public class BlastPanel extends JPanel {
                 return new Dimension(size.width, 140);
             }
         };
-        statusPanel.setBorder(new TitledBorder("Status Information"));
+        statusPanel.setBorder(new TitledBorder(I18n.t("dialog.blastPanel.title.status")));
         
         // Progress bar
         progressBar = new JProgressBar();
         progressBar.setStringPainted(true);
-        progressBar.setString("Ready");
+        progressBar.setString(I18n.t("common.ready"));
         statusPanel.add(progressBar, BorderLayout.NORTH);
         
         // Status text area
@@ -516,20 +517,22 @@ public class BlastPanel extends JPanel {
         // Validate input
         SpeciesInfo selectedSpecies = getSelectedSpecies();
         if (selectedSpecies == null) {
-            showErrorMessage("Input Error", "Please select a target species");
+            showErrorMessage(I18n.t("dialog.blastPanel.dialogTitle.inputError"),
+                I18n.t("dialog.blastPanel.message.selectTargetSpecies"));
             return;
         }
         
         String queryText = queryTextArea.getText().trim();
-        if (queryText.isEmpty() || queryText.equals(">Query_Sequence\nPlease input FASTA format sequence here")) {
-            showErrorMessage("Input Error", "Please input query sequence");
+        if (queryText.isEmpty() || queryText.equals(I18n.t("dialog.blastPanel.query.placeholder"))) {
+            showErrorMessage(I18n.t("dialog.blastPanel.dialogTitle.inputError"),
+                I18n.t("dialog.blastPanel.message.inputQuery"));
             return;
         }
         
         // Disable execute button
         executeButton.setEnabled(false);
         progressBar.setIndeterminate(true);
-        progressBar.setString("Running...");
+        progressBar.setString(I18n.t("dialog.blastPanel.status.running"));
         
         // Create BLAST query
         BlastQuery query = new BlastQuery();
@@ -538,12 +541,13 @@ public class BlastPanel extends JPanel {
         query.setTargetSequenceType((SequenceType) sequenceTypeCombo.getSelectedItem());
         query.setParameters(createParametersFromGUI());
         
-        addStatusMessage("Starting BLAST query: " + selectedSpecies.getSpeciesName() + 
-                        " (" + query.getTargetSequenceType() + ")");
+        addStatusMessage(I18n.t("dialog.blastPanel.message.startingQuery",
+                        "species", selectedSpecies.getSpeciesName(),
+                        "type", query.getTargetSequenceType()));
         
         // Display the command that will be executed
         String blastCommand = generateBlastCommand(query, selectedSpecies);
-        addStatusMessage("Command: " + blastCommand);
+        addStatusMessage(I18n.t("dialog.blastPanel.message.command", "command", blastCommand));
         
         // Get BLAST type for results display
         BlastExecutor.BlastType blastType = (BlastExecutor.BlastType) blastTypeCombo.getSelectedItem();
@@ -556,9 +560,11 @@ public class BlastPanel extends JPanel {
                 query.getTargetSequenceType()
             );
             databasePath = new File(targetDb.getDatabasePath());
-            addStatusMessage("Using database: " + databasePath.getAbsolutePath());
+            addStatusMessage(I18n.t("dialog.blastPanel.message.usingDatabase",
+                "path", databasePath.getAbsolutePath()));
         } catch (Exception e) {
-            addStatusMessage("Warning: Could not determine database path: " + e.getMessage());
+            addStatusMessage(I18n.t("dialog.blastPanel.message.databasePathWarning",
+                    "error", e.getMessage()));
         }
 
         // Make database path final for lambda access
@@ -573,13 +579,17 @@ public class BlastPanel extends JPanel {
                 executeButton.setEnabled(true);
 
                 if (throwable != null) {
-                    progressBar.setString("Failed");
-                    addStatusMessage("BLAST execution failed: " + throwable.getMessage());
-                    showErrorMessage("BLAST Execution Failed", throwable.getMessage());
+                    progressBar.setString(I18n.t("dialog.blastPanel.status.failed"));
+                    addStatusMessage(I18n.t("dialog.blastPanel.message.executionFailed",
+                        "error", throwable.getMessage()));
+                    showErrorMessage(I18n.t("dialog.blastPanel.dialogTitle.executionFailed"),
+                            throwable.getMessage());
                 } else {
-                    progressBar.setString("Completed");
-                    addStatusMessage("BLAST execution completed, found " + result.getHits().size() + " hits");
-                    addStatusMessage("Query ID: " + result.getQueryId());
+                    progressBar.setString(I18n.t("dialog.blastPanel.status.completed"));
+                    addStatusMessage(I18n.t("dialog.blastPanel.message.executionCompleted",
+                            "count", result.getHits().size()));
+                    addStatusMessage(I18n.t("dialog.blastPanel.message.queryId",
+                            "id", result.getQueryId()));
 
                     // Display results with blast type information and database path
                     resultsPanel.setResults(result, blastType, finalDatabasePath);
@@ -623,17 +633,17 @@ public class BlastPanel extends JPanel {
     private String getBlastTypeTooltip(BlastExecutor.BlastType type) {
         switch (type) {
             case BLASTN:
-                return "BLASTN - Nucleotide query vs nucleotide database";
+                return I18n.t("dialog.blastPanel.tip.blastn");
             case BLASTP:
-                return "BLASTP - Protein query vs protein database";
+                return I18n.t("dialog.blastPanel.tip.blastp");
             case BLASTX:
-                return "BLASTX - Nucleotide query translated vs protein database";
+                return I18n.t("dialog.blastPanel.tip.blastx");
             case TBLASTN:
-                return "TBLASTN - Protein query vs translated nucleotide database";
+                return I18n.t("dialog.blastPanel.tip.tblastn");
             case TBLASTX:
-                return "TBLASTX - Translated nucleotide query vs translated nucleotide database";
+                return I18n.t("dialog.blastPanel.tip.tblastx");
             default:
-                return "BLAST search type";
+                return I18n.t("dialog.blastPanel.tip.default");
         }
     }
     

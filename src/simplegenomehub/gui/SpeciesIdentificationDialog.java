@@ -3,6 +3,7 @@ package simplegenomehub.gui;
 import simplegenomehub.util.identification.SpeciesIdentificationEngine;
 import simplegenomehub.util.identification.SpeciesMatchResult;
 import simplegenomehub.util.identification.SpeciesMatchResult.SequenceMatch;
+import simplegenomehub.i18n.I18n;
 import toolsKit.GUItools.DragDropFileEnterListener;
 
 import javax.swing.*;
@@ -47,7 +48,7 @@ public class SpeciesIdentificationDialog extends JDialog {
     private List<SpeciesMatchResult> currentResults;
     
     public SpeciesIdentificationDialog(Frame parent, simplegenomehub.model.SpeciesManager speciesManager) {
-        super(parent, "Species Identification from Sequence IDs", false);
+        super(parent, I18n.t("dialog.speciesIdentification.title"), false);
         this.speciesManager = speciesManager;
         this.engine = new SpeciesIdentificationEngine(speciesManager);
         this.currentResults = new ArrayList<>();
@@ -67,12 +68,7 @@ public class SpeciesIdentificationDialog extends JDialog {
         sequenceIdTextArea.setFont(SimpleGenomeHubStyle.FONT_COURIER_NEW_PLAIN_12);
         sequenceIdTextArea.setLineWrap(false);
         sequenceIdTextArea.setWrapStyleWord(false);
-        sequenceIdTextArea.setText("# Enter sequence IDs (one per line)\n" +
-                "# Example IDs:\n" +
-                "# AT1G01010.1\n" +
-                "# LOC_Os01g01010.1\n" +
-                "# GRMZM2G000001_T01\n" +
-                "\n");
+        sequenceIdTextArea.setText(I18n.t("dialog.speciesIdentification.placeholder.sequenceIds"));
         
         // Results table
         resultsTableModel = new ResultsTableModel();
@@ -85,22 +81,22 @@ public class SpeciesIdentificationDialog extends JDialog {
         setupTableRenderers();
         
         // Buttons
-        loadFileButton = new JButton("Load from File");
-        clearButton = new JButton("Clear");
-        sampleDataButton = new JButton("Sample Data");
-        searchButton = new JButton("Start Search");
+        loadFileButton = new JButton(I18n.t("dialog.speciesIdentification.button.loadFile"));
+        clearButton = new JButton(I18n.t("common.clear"));
+        sampleDataButton = new JButton(I18n.t("dialog.speciesIdentification.button.sampleData"));
+        searchButton = new JButton(I18n.t("dialog.speciesIdentification.button.startSearch"));
         searchButton.setBackground(new Color(40, 167, 69));
         searchButton.setForeground(Color.WHITE);
         searchButton.setFont(SimpleGenomeHubStyle.FONT_SANS_BOLD_12);
         
-        viewDetailsButton = new JButton("View Details");
-        exportResultsButton = new JButton("Export Results");
+        viewDetailsButton = new JButton(I18n.t("dialog.speciesIdentification.button.viewDetails"));
+        exportResultsButton = new JButton(I18n.t("dialog.speciesIdentification.button.exportResults"));
         
         // Search options
-        fuzzyMatchCheckBox = new JCheckBox("Include fuzzy matching", true);
-        patternMatchCheckBox = new JCheckBox("Pattern recognition", true);
-        searchAllVersionsCheckBox = new JCheckBox("Search all versions", true);
-        caseSensitiveCheckBox = new JCheckBox("Case sensitive", false);
+        fuzzyMatchCheckBox = new JCheckBox(I18n.t("dialog.speciesIdentification.check.fuzzyMatch"), true);
+        patternMatchCheckBox = new JCheckBox(I18n.t("dialog.speciesIdentification.check.patternMatch"), true);
+        searchAllVersionsCheckBox = new JCheckBox(I18n.t("dialog.speciesIdentification.check.allVersions"), true);
+        caseSensitiveCheckBox = new JCheckBox(I18n.t("dialog.speciesIdentification.check.caseSensitive"), false);
         
         confidenceSpinner = new JSpinner(new SpinnerNumberModel(10.0, 0.0, 100.0, 1.0));
         JSpinner.NumberEditor editor = new JSpinner.NumberEditor(confidenceSpinner, "0.0");
@@ -109,8 +105,8 @@ public class SpeciesIdentificationDialog extends JDialog {
         // Status components
         progressBar = new JProgressBar();
         progressBar.setStringPainted(true);
-        progressBar.setString("Ready to search");
-        statusLabel = new JLabel("Enter sequence IDs and click 'Start Search'");
+        progressBar.setString(I18n.t("dialog.speciesIdentification.progress.ready"));
+        statusLabel = new JLabel(I18n.t("dialog.speciesIdentification.label.instructions"));
         
         // Setup drag and drop
         new DropTarget(sequenceIdTextArea, new DragDropFileEnterListener(sequenceIdTextArea));
@@ -191,14 +187,14 @@ public class SpeciesIdentificationDialog extends JDialog {
         
         // Input panel
         JPanel inputPanel = new JPanel(new BorderLayout());
-        inputPanel.setBorder(new TitledBorder("Sequence IDs Input"));
+        inputPanel.setBorder(new TitledBorder(I18n.t("dialog.speciesIdentification.section.input")));
         
         // Input buttons
         JPanel inputButtonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
         inputButtonPanel.add(loadFileButton);
         inputButtonPanel.add(sampleDataButton);
         inputButtonPanel.add(clearButton);
-        inputButtonPanel.add(new JLabel("  |  Drag & drop files here"));
+        inputButtonPanel.add(new JLabel(I18n.t("dialog.speciesIdentification.label.dragDrop")));
         inputPanel.add(inputButtonPanel, BorderLayout.NORTH);
         
         JScrollPane inputScrollPane = new JScrollPane(sequenceIdTextArea);
@@ -209,14 +205,14 @@ public class SpeciesIdentificationDialog extends JDialog {
         
         // Options panel
         JPanel optionsPanel = new JPanel(new GridLayout(2, 3, 10, 5));
-        optionsPanel.setBorder(new TitledBorder("Search Options"));
+        optionsPanel.setBorder(new TitledBorder(I18n.t("dialog.speciesIdentification.section.options")));
         optionsPanel.add(fuzzyMatchCheckBox);
         optionsPanel.add(patternMatchCheckBox);
         optionsPanel.add(searchAllVersionsCheckBox);
         optionsPanel.add(caseSensitiveCheckBox);
         
         JPanel confidencePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        confidencePanel.add(new JLabel("Min confidence %:"));
+        confidencePanel.add(new JLabel(I18n.t("dialog.speciesIdentification.label.minConfidence")));
         confidencePanel.add(confidenceSpinner);
         optionsPanel.add(confidencePanel);
         
@@ -229,7 +225,7 @@ public class SpeciesIdentificationDialog extends JDialog {
         
         // Center panel - results
         JPanel centerPanel = new JPanel(new BorderLayout());
-        centerPanel.setBorder(new TitledBorder("Results (ranked by confidence)"));
+        centerPanel.setBorder(new TitledBorder(I18n.t("dialog.speciesIdentification.section.results")));
         
         JScrollPane resultsScrollPane = new JScrollPane(resultsTable);
         centerPanel.add(resultsScrollPane, BorderLayout.CENTER);
@@ -280,7 +276,7 @@ public class SpeciesIdentificationDialog extends JDialog {
     
     private void loadSequenceFile() {
         JFileChooser fileChooser = new JFileChooser();
-        fileChooser.setDialogTitle("Select Sequence ID File");
+        fileChooser.setDialogTitle(I18n.t("dialog.speciesIdentification.dialogTitle.selectSequenceFile"));
         fileChooser.setFileFilter(new javax.swing.filechooser.FileFilter() {
             @Override
             public boolean accept(File f) {
@@ -317,27 +313,27 @@ public class SpeciesIdentificationDialog extends JDialog {
                 reader.close();
                 
                 sequenceIdTextArea.setText(content.toString());
-                statusLabel.setText("Loaded sequence IDs from: " + selectedFile.getName());
+                statusLabel.setText(I18n.t("dialog.speciesIdentification.status.loadedFrom",
+                    "file", selectedFile.getName()));
                 
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(this, 
-                    "Error loading file: " + ex.getMessage(),
-                    "File Load Error", JOptionPane.ERROR_MESSAGE);
+                    I18n.t("dialog.speciesIdentification.message.fileLoadError", "error", ex.getMessage()),
+                    I18n.t("dialog.speciesIdentification.dialogTitle.fileLoadError"), JOptionPane.ERROR_MESSAGE);
             }
         }
     }
     
     private void clearInput() {
-        sequenceIdTextArea.setText("# Enter sequence IDs (one per line)\n\n");
+        sequenceIdTextArea.setText(I18n.t("dialog.speciesIdentification.placeholder.sequenceIdsCleared"));
         currentResults.clear();
         resultsTableModel.fireTableDataChanged();
-        statusLabel.setText("Input cleared - ready for new sequence IDs");
+        statusLabel.setText(I18n.t("dialog.speciesIdentification.status.inputCleared"));
     }
     
     private void insertSampleData() {
         StringBuilder sampleData = new StringBuilder();
-        sampleData.append("# Sample sequence IDs from current database\n");
-        sampleData.append("# Automatically generated from available species\n\n");
+        sampleData.append(I18n.t("dialog.speciesIdentification.sample.header"));
         
         try {
             // Get sample IDs from each species in the database
@@ -351,8 +347,8 @@ public class SpeciesIdentificationDialog extends JDialog {
                     // Get sample IDs from this species
                     java.util.List<String> sampleIds = getSampleIdsFromSpecies(species, 3);
                     if (!sampleIds.isEmpty()) {
-                        sampleData.append("# ").append(species.getSpeciesName())
-                                  .append(" v").append(species.getVersion()).append("\n");
+                        sampleData.append(I18n.t("dialog.speciesIdentification.sample.speciesLine",
+                                  "name", species.getSpeciesName(), "version", species.getVersion()));
                         for (String id : sampleIds) {
                             sampleData.append(id).append("\n");
                         }
@@ -366,7 +362,7 @@ public class SpeciesIdentificationDialog extends JDialog {
             
             // If we couldn't get samples from database, use fallback
             if (speciesSampled == 0) {
-                sampleData.append("# Fallback sample data\n");
+                sampleData.append(I18n.t("dialog.speciesIdentification.sample.fallback"));
                 sampleData.append("AT1G01010.1\n");
                 sampleData.append("LOC_Os01g01010.1\n");
                 sampleData.append("lcfv2_26152\n");
@@ -375,14 +371,14 @@ public class SpeciesIdentificationDialog extends JDialog {
             
         } catch (Exception e) {
             System.err.println("Error generating sample data: " + e.getMessage());
-            sampleData = new StringBuilder("# Error generating samples - using defaults\n");
+            sampleData = new StringBuilder(I18n.t("dialog.speciesIdentification.sample.errorFallback"));
             sampleData.append("AT1G01010.1\n");
             sampleData.append("LOC_Os01g01010.1\n");
             sampleData.append("lcfv2_26152\n");
         }
         
         sequenceIdTextArea.setText(sampleData.toString());
-        statusLabel.setText("Sample data from current database inserted - ready for analysis");
+        statusLabel.setText(I18n.t("dialog.speciesIdentification.status.sampleInserted"));
     }
     
     /**
@@ -451,8 +447,8 @@ public class SpeciesIdentificationDialog extends JDialog {
         String inputText = sequenceIdTextArea.getText();
         if (inputText == null || inputText.trim().isEmpty()) {
             JOptionPane.showMessageDialog(this, 
-                "Please enter sequence IDs to search.",
-                "Input Required", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.speciesIdentification.message.inputRequired"),
+                I18n.t("dialog.speciesIdentification.dialogTitle.inputRequired"), JOptionPane.WARNING_MESSAGE);
             return;
         }
         
@@ -460,16 +456,17 @@ public class SpeciesIdentificationDialog extends JDialog {
         List<String> sequenceIds = parseSequenceIds(inputText);
         if (sequenceIds.isEmpty()) {
             JOptionPane.showMessageDialog(this, 
-                "No valid sequence IDs found in the input.",
-                "Input Error", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.speciesIdentification.message.noValidIds"),
+                I18n.t("dialog.speciesIdentification.dialogTitle.inputError"), JOptionPane.WARNING_MESSAGE);
             return;
         }
         
         // Disable controls during search
         searchButton.setEnabled(false);
         progressBar.setIndeterminate(true);
-        progressBar.setString("Searching across species...");
-        statusLabel.setText("Processing " + sequenceIds.size() + " sequence IDs...");
+        progressBar.setString(I18n.t("dialog.speciesIdentification.progress.searching"));
+        statusLabel.setText(I18n.t("dialog.speciesIdentification.status.processing",
+            "count", sequenceIds.size()));
         
         // Perform search in background
         SwingWorker<List<SpeciesMatchResult>, String> worker = 
@@ -477,7 +474,7 @@ public class SpeciesIdentificationDialog extends JDialog {
             
             @Override
             protected List<SpeciesMatchResult> doInBackground() throws Exception {
-                publish("Initializing species identification engine...");
+                publish(I18n.t("dialog.speciesIdentification.status.initializingEngine"));
                 
                 // Configure engine based on options
                 engine.setEnableFuzzyMatching(fuzzyMatchCheckBox.isSelected());
@@ -485,7 +482,7 @@ public class SpeciesIdentificationDialog extends JDialog {
                 double threshold = ((Number) confidenceSpinner.getValue()).doubleValue() / 100.0;
                 engine.setSignificanceThreshold(threshold);
                 
-                publish("Searching across all loaded species...");
+                publish(I18n.t("dialog.speciesIdentification.status.searchingAllSpecies"));
                 return engine.identifySpecies(sequenceIds);
             }
             
@@ -502,15 +499,16 @@ public class SpeciesIdentificationDialog extends JDialog {
                     currentResults = get();
                     progressBar.setIndeterminate(false);
                     progressBar.setValue(100);
-                    progressBar.setString("Search completed");
+                    progressBar.setString(I18n.t("dialog.speciesIdentification.progress.completed"));
                     
                     resultsTableModel.fireTableDataChanged();
                     
                     String message;
                     if (currentResults.isEmpty()) {
-                        message = "No matching species found for the provided sequence IDs";
+                        message = I18n.t("dialog.speciesIdentification.status.noMatches");
                     } else {
-                        message = "Found " + currentResults.size() + " matching species";
+                        message = I18n.t("dialog.speciesIdentification.status.foundMatches",
+                            "count", currentResults.size());
                         // Auto-select best match
                         if (resultsTable.getRowCount() > 0) {
                             resultsTable.setRowSelectionInterval(0, 0);
@@ -521,11 +519,13 @@ public class SpeciesIdentificationDialog extends JDialog {
                 } catch (Exception ex) {
                     progressBar.setIndeterminate(false);
                     progressBar.setValue(0);
-                    progressBar.setString("Search failed");
-                    statusLabel.setText("Error: " + ex.getMessage());
+                    progressBar.setString(I18n.t("dialog.speciesIdentification.progress.failed"));
+                    statusLabel.setText(I18n.t("dialog.speciesIdentification.status.error",
+                        "error", ex.getMessage()));
                     JOptionPane.showMessageDialog(SpeciesIdentificationDialog.this,
-                        "Error during search: " + ex.getMessage(),
-                        "Search Error", JOptionPane.ERROR_MESSAGE);
+                        I18n.t("dialog.speciesIdentification.message.searchError", "error", ex.getMessage()),
+                        I18n.t("dialog.speciesIdentification.dialogTitle.searchError"),
+                        JOptionPane.ERROR_MESSAGE);
                 } finally {
                     searchButton.setEnabled(true);
                 }
@@ -560,8 +560,9 @@ public class SpeciesIdentificationDialog extends JDialog {
         int selectedRow = resultsTable.getSelectedRow();
         if (selectedRow < 0 || selectedRow >= currentResults.size()) {
             JOptionPane.showMessageDialog(this, 
-                "Please select a species from the results table.",
-                "Selection Required", JOptionPane.INFORMATION_MESSAGE);
+                I18n.t("dialog.speciesIdentification.message.selectionRequired"),
+                I18n.t("dialog.speciesIdentification.dialogTitle.selectionRequired"),
+                JOptionPane.INFORMATION_MESSAGE);
             return;
         }
         
@@ -573,27 +574,29 @@ public class SpeciesIdentificationDialog extends JDialog {
     private void exportResults() {
         if (currentResults.isEmpty()) {
             JOptionPane.showMessageDialog(this, 
-                "No results to export. Please run a search first.",
-                "Export Error", JOptionPane.WARNING_MESSAGE);
+                I18n.t("dialog.speciesIdentification.message.noResultsToExport"),
+                I18n.t("dialog.speciesIdentification.dialogTitle.exportError"), JOptionPane.WARNING_MESSAGE);
             return;
         }
         
         JFileChooser fileChooser = new JFileChooser();
-        fileChooser.setDialogTitle("Export Search Results");
+        fileChooser.setDialogTitle(I18n.t("dialog.speciesIdentification.dialogTitle.exportResults"));
         fileChooser.setSelectedFile(new File("species_identification_results.txt"));
         
         if (fileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
             File outputFile = fileChooser.getSelectedFile();
             try {
                 exportResultsToFile(outputFile);
-                statusLabel.setText("Results exported to: " + outputFile.getName());
+                statusLabel.setText(I18n.t("dialog.speciesIdentification.status.exportedTo",
+                    "file", outputFile.getName()));
                 JOptionPane.showMessageDialog(this,
-                    "Results exported successfully!",
-                    "Export Complete", JOptionPane.INFORMATION_MESSAGE);
+                    I18n.t("dialog.speciesIdentification.message.exported"),
+                    I18n.t("dialog.speciesIdentification.dialogTitle.exportComplete"),
+                    JOptionPane.INFORMATION_MESSAGE);
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(this,
-                    "Error exporting results: " + ex.getMessage(),
-                    "Export Error", JOptionPane.ERROR_MESSAGE);
+                    I18n.t("dialog.speciesIdentification.message.exportError", "error", ex.getMessage()),
+                    I18n.t("dialog.speciesIdentification.dialogTitle.exportError"), JOptionPane.ERROR_MESSAGE);
             }
         }
     }

@@ -1,5 +1,7 @@
 package simplegenomehub.genomebrowser;
 
+import simplegenomehub.i18n.I18n;
+
 import simplegenomehub.blast.BlastConfig;
 import simplegenomehub.gui.BlastDialog;
 import simplegenomehub.gui.GeneInfoViewerDialog;
@@ -58,12 +60,13 @@ public final class GenomeBrowserPanel extends JPanel {
     private final JPanel controlsRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 3));
     private final JComboBox<String> chromosomeCombo = new JComboBox<>();
     private final JTextField positionField = new JTextField(10);
-    private final JComboBox<String> strandCombo = new JComboBox<>(new String[]{"Both", "Forward", "Reverse"});
+    private final JComboBox<String> strandCombo = new JComboBox<>(new String[]{
+        I18n.t("browser.strand.both"), I18n.t("browser.strand.forward"), I18n.t("browser.strand.reverse")});
     private final JComboBox<String> codonCombo = new JComboBox<>(CodonTable.NAMES);
     private final JButton aminoButton = new JButton("aa");
-    private final JButton wrapButton = new JButton("Wrap");
-    private final JLabel coordinateLabel = new JLabel("Mouse: -");
-    private final JLabel statusLabel = new JLabel("Loading genome and annotation...");
+    private final JButton wrapButton = new JButton(I18n.t("browser.button.wrap"));
+    private final JLabel coordinateLabel = new JLabel(I18n.t("browser.status.mouse", "position", "-"));
+    private final JLabel statusLabel = new JLabel(I18n.t("browser.status.loading"));
 
     private GenomeBrowserData data;
     private BrowserViewState state;
@@ -78,6 +81,11 @@ public final class GenomeBrowserPanel extends JPanel {
     private String pendingHighlightChromosome;
     private long pendingHighlightStart = -1;
     private long pendingHighlightEnd = -1;
+    /** {@link #showGene} called before the data finished loading. */
+    private String pendingGeneId;
+    private String pendingGeneChromosome;
+    private long pendingGeneStart = -1;
+    private long pendingGeneEnd = -1;
     private SetCardDialog geneSetDialog;
     private SetCardDialog positionSetDialog;
 
@@ -145,6 +153,115 @@ public final class GenomeBrowserPanel extends JPanel {
         canvas.setHighlightRegion(chromosome, start, end);
     }
 
+    /**
+     * Opens the browser on one gene: switches to its chromosome, selects it, and shows a window
+     * around it.
+     *
+     * <p>This is the entry point behind the "Show in Genome" button of the gene-family member
+     * table. The identifier is resolved with the browser's own gene search, so a gene, a
+     * transcript or a protein name all work; when the lookup fails the coordinates are used
+     * instead, so a hit that the annotation names differently still lands on the right locus.
+     * Calls made while the genome is still loading are remembered and applied afterwards.</p>
+     *
+     * @param id          gene / transcript / protein identifier; may be empty when coordinates exist
+     * @param chromosome  chromosome name as it appears in the annotation
+     * @param start       1-based inclusive start, {@code < 1} when unknown
+     * @param end         1-based inclusive end
+     * @return true when the request was accepted (now or once loading finishes)
+     */
+    public boolean showGene(String id, String chromosome, long start, long end) {
+        if (!ready) {
+            pendingGeneId = id;
+            pendingGeneChromosome = chromosome;
+            pendingGeneStart = start;
+            pendingGeneEnd = end;
+            return true;
+        }
+        return applyShowGene(id, chromosome, start, end);
+    }
+
+    private boolean applyShowGene(String id, String chromosome, long start, long end) {
+        if (canvas == null || state == null || data == null) {
+            return false;
+        }
+        String canonical = canonicalChromosome(chromosome);
+        boolean shown = false;
+        if (id != null && !id.trim().isEmpty()) {
+            shown = showGeneById(id.trim());
+        }
+        if (!shown && canonical != null && !canonical.equals(state.chromosome())) {
+            selectChromosome(canonical);
+        }
+        if (canonical != null && start >= 1) {
+            long from = Math.max(1, Math.min(start, end));
+            long to = Math.max(from, Math.max(start, end));
+            // One gene-width of flanking sequence on each side: enough to see tandem neighbours.
+            long flank = Math.max(1000L, to - from);
+            canvas.showRange(from - 1 - flank, to + flank);
+            canvas.setHighlightRegion(canonical, from, to);
+            shown = true;
+        }
+        refreshState();
+        return shown;
+    }
+
+    /** Case-insensitive chromosome name matching; null when the browser does not know it. */
+    private String canonicalChromosome(String name) {
+        if (name == null || name.trim().isEmpty() || data == null) {
+            return null;
+        }
+        String trimmed = name.trim();
+        for (String candidate : data.chromosomes()) {
+            if (candidate.equalsIgnoreCase(trimmed)) {
+                return candidate;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Selects the gene whose identifier is exactly {@code id}.
+     *
+     * <p>{@link #goToGene} answers with the first substring match, which is right for the search
+     * box (typing a prefix should find something) but wrong for a caller that already holds the
+     * full identifier: {@code Aco1} would open {@code Aco12}. This variant prefers an exact gene,
+     * name or transcript match and only then falls back to the first hit, so a table row always
+     * lands on its own gene.</p>
+     */
+    private boolean showGeneById(String id) {
+        if (id == null || id.isEmpty() || data == null) {
+            return false;
+        }
+        List<AnnotationIndex.Locus> matches = data.annotation().search(id);
+        if (matches.isEmpty()) {
+            return false;
+        }
+        for (AnnotationIndex.Locus locus : matches) {
+            if (isSameId(locus.id, id) || isSameId(locus.name, id) || hasTranscriptId(locus, id)) {
+                selectLocusFromSearch(locus);
+                return true;
+            }
+        }
+        selectLocusFromSearch(matches.get(0));
+        return true;
+    }
+
+    private static boolean hasTranscriptId(AnnotationIndex.Locus locus, String id) {
+        if (locus == null) {
+            return false;
+        }
+        for (AnnotationIndex.Transcript transcript : locus.transcripts) {
+            if (isSameId(transcript.id, id) || isSameId(transcript.name, id)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isSameId(String left, String right) {
+        return left != null && right != null && left.equalsIgnoreCase(right);
+    }
+
     public void close() {
         if (data != null) data.close();
     }
@@ -152,7 +269,7 @@ public final class GenomeBrowserPanel extends JPanel {
     private void buildToolBar() {
         controlsRow.setOpaque(false);
 
-        controlsRow.add(new JLabel("Chromosome:"));
+        controlsRow.add(new JLabel(I18n.t("browser.label.chromosome")));
         chromosomeCombo.setPrototypeDisplayValue("scaffold_000000");
         fixSize(chromosomeCombo, 130);
         chromosomeCombo.addActionListener(e -> {
@@ -165,18 +282,18 @@ public final class GenomeBrowserPanel extends JPanel {
         });
         controlsRow.add(chromosomeCombo);
 
-        controlsRow.add(new JLabel("Position:"));
+        controlsRow.add(new JLabel(I18n.t("browser.label.position")));
         fixTextSize(positionField, 20);
-        positionField.setToolTipText("Enter a position (1,200) or a range (1,200-3,400)");
+        positionField.setToolTipText(I18n.t("browser.tip.position"));
         positionField.addActionListener(e -> goToPosition());
         controlsRow.add(positionField);
-        JButton go = new JButton("Go");
+        JButton go = new JButton(I18n.t("browser.button.go"));
         fixSize(go, 60);
         go.addActionListener(e -> goToPosition());
         controlsRow.add(go);
         controlsRow.add(separator());
 
-        controlsRow.add(new JLabel("Strand:"));
+        controlsRow.add(new JLabel(I18n.t("browser.label.strand")));
         fixSize(strandCombo, 90);
         strandCombo.addActionListener(e -> {
             if (state == null) return;
@@ -189,7 +306,7 @@ public final class GenomeBrowserPanel extends JPanel {
         controlsRow.add(strandCombo);
         controlsRow.add(separator());
 
-        aminoButton.setToolTipText("Show or hide the amino-acid rows");
+        aminoButton.setToolTipText(I18n.t("browser.tip.amino"));
         fixSize(aminoButton, 56);
         aminoButton.addActionListener(e -> {
             if (canvas != null) canvas.setShowAminoAcids(!canvas.isShowAminoAcids());
@@ -206,7 +323,7 @@ public final class GenomeBrowserPanel extends JPanel {
         refreshWrapButton();
         controlsRow.add(wrapButton);
 
-        controlsRow.add(new JLabel("Codon table:"));
+        controlsRow.add(new JLabel(I18n.t("browser.label.codonTable")));
         codonCombo.setPrototypeDisplayValue("11 Bacterial");
         fixSize(codonCombo, 150);
         codonCombo.setSelectedIndex(0);
@@ -269,10 +386,11 @@ public final class GenomeBrowserPanel extends JPanel {
      */
     private void refreshWrapButton() {
         boolean isWrapped = canvas != null && canvas.isWrapped();
-        wrapButton.setText(isWrapped ? "Unwrap" : "Wrap");
+        wrapButton.setText(isWrapped
+            ? I18n.t("browser.button.unwrap") : I18n.t("browser.button.wrap"));
         wrapButton.setToolTipText(isWrapped
-            ? "Back to the single-row (linear) view"
-            : "Wrap the whole chromosome into rows and scroll vertically");
+            ? I18n.t("browser.tip.unwrap")
+            : I18n.t("browser.tip.wrap"));
     }
 
     private void loadData() {
@@ -288,11 +406,11 @@ public final class GenomeBrowserPanel extends JPanel {
                     data = get();
                 } catch (Exception ex) {
                     Throwable cause = ex.getCause() == null ? ex : ex.getCause();
-                    statusLabel.setText("<html>Failed to open the genome:<br>" + cause.getMessage() + "</html>");
+                    statusLabel.setText(I18n.t("browser.status.openFailed", "error", cause.getMessage()));
                     return;
                 }
                 if (data == null || data.chromosomes().isEmpty()) {
-                    statusLabel.setText("No genome FASTA sequence is available for this result.");
+                    statusLabel.setText(I18n.t("browser.status.noFasta"));
                     return;
                 }
                 installBrowser();
@@ -304,7 +422,8 @@ public final class GenomeBrowserPanel extends JPanel {
         state = new BrowserViewState();
         canvas = new GenomeBrowserCanvas(state, data);
         canvas.setCoordinateListener(position ->
-            coordinateLabel.setText("Mouse: " + (position < 0 ? "-" : formatPosition(position))));
+            coordinateLabel.setText(I18n.t("browser.status.mouse",
+                "position", position < 0 ? "-" : formatPosition(position))));
         canvas.setChangeListener(this::refreshState);
         remove(statusLabel);
         add(canvas, BorderLayout.CENTER);
@@ -314,7 +433,7 @@ public final class GenomeBrowserPanel extends JPanel {
         fixTextSize(searchField, 16);
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 0));
         searchPanel.setOpaque(false);
-        searchPanel.add(new JLabel("Gene:"));
+        searchPanel.add(new JLabel(I18n.t("browser.label.gene")));
         searchPanel.add(searchField);
         controlsRow.add(searchPanel);
         controlsRow.revalidate();
@@ -332,6 +451,16 @@ public final class GenomeBrowserPanel extends JPanel {
         repaint();
         SwingUtilities.invokeLater(() -> {
             refreshState();
+            // A gene request supersedes a plain range/highlight request: it sets both.
+            if (pendingGeneStart >= 0 || (pendingGeneId != null && !pendingGeneId.trim().isEmpty())) {
+                String geneId = pendingGeneId;
+                String chromosome = pendingGeneChromosome;
+                long start = pendingGeneStart, end = pendingGeneEnd;
+                pendingGeneId = null;
+                pendingGeneStart = -1;
+                applyShowGene(geneId, chromosome, start, end);
+                return;
+            }
             if (pendingHighlightStart >= 0) {
                 String chromosome = pendingHighlightChromosome;
                 long start = pendingHighlightStart, end = pendingHighlightEnd;
@@ -453,11 +582,11 @@ public final class GenomeBrowserPanel extends JPanel {
         // a boxed range keeps its copy entries, a picked gene keeps its gene entries.
         JPopupMenu menu = new JPopupMenu();
         if (canvas.hasSelection()) {
-            menu.add(copyItem("Copy forward DNA", false, false));
-            menu.add(copyItem("Copy reverse DNA", true, false));
+            menu.add(copyItem(I18n.t("browser.menu.copyForwardDna"), false, false));
+            menu.add(copyItem(I18n.t("browser.menu.copyReverseDna"), true, false));
             menu.addSeparator();
-            menu.add(copyItem("Copy forward amino acids", false, true));
-            menu.add(copyItem("Copy reverse amino acids", true, true));
+            menu.add(copyItem(I18n.t("browser.menu.copyForwardAmino"), false, true));
+            menu.add(copyItem(I18n.t("browser.menu.copyReverseAmino"), true, true));
             menu.addSeparator();
         }
 
@@ -466,12 +595,12 @@ public final class GenomeBrowserPanel extends JPanel {
         menu.addSeparator();
 
         File geneSetDir = geneSetDirectory();
-        JMenu geneMenu = new JMenu("Open gene set");
+        JMenu geneMenu = new JMenu(I18n.t("browser.menu.openGeneSet"));
         addSetItems(geneMenu, geneSetDir == null ? new ArrayList<>() : GeneSetSupport.listGeneSetFiles(geneSetDir),
-            "(no gene sets found)", this::openGeneSet);
-        JMenu positionMenu = new JMenu("Open position set");
+            I18n.t("browser.menu.noGeneSets"), this::openGeneSet);
+        JMenu positionMenu = new JMenu(I18n.t("browser.menu.openPositionSet"));
         addSetItems(positionMenu, geneSetDir == null ? new ArrayList<>() : RegionSetSupport.listRegionSetFiles(geneSetDir),
-            "(no position sets found)", this::openPositionSet);
+            I18n.t("browser.menu.noPositionSets"), this::openPositionSet);
         menu.add(geneMenu);
         menu.add(positionMenu);
 
@@ -504,26 +633,26 @@ public final class GenomeBrowserPanel extends JPanel {
      * transcript when only a gene is picked.
      */
     private JMenuItem blastItem() {
-        JMenuItem item = new JMenuItem("Run BLAST");
+        JMenuItem item = new JMenuItem(I18n.t("browser.menu.runBlast"));
         boolean hasTarget = canvas.hasSelection() || canvas.selectedLocus() != null;
         boolean hasGenomeUnit = speciesContext != null && speciesManager != null;
         item.setEnabled(hasTarget && hasGenomeUnit);
         item.setToolTipText(!hasGenomeUnit
-            ? "Open the browser from a genome unit to run BLAST"
-            : hasTarget ? "BLAST the selected sequence or gene" : "Select a sequence range or a gene first");
+            ? I18n.t("browser.tip.blastNoGenome")
+            : hasTarget ? I18n.t("browser.tip.blast") : I18n.t("browser.tip.blastSelectFirst"));
         item.addActionListener(e -> runBlastOnSelection());
         return item;
     }
 
     /** Opens the gene information of the picked gene; grey while no gene is picked. */
     private JMenuItem geneInfoItem() {
-        JMenuItem item = new JMenuItem("Open Gene Info");
+        JMenuItem item = new JMenuItem(I18n.t("browser.menu.openGeneInfo"));
         boolean hasGene = canvas.selectedLocus() != null;
         boolean hasGenomeUnit = speciesContext != null && speciesManager != null;
         item.setEnabled(hasGene && hasGenomeUnit);
         item.setToolTipText(!hasGenomeUnit
-            ? "Open the browser from a genome unit to open the gene information"
-            : hasGene ? "Open the gene information of the picked gene" : "Pick a gene first");
+            ? I18n.t("browser.tip.geneInfoNoGenome")
+            : hasGene ? I18n.t("browser.tip.geneInfo") : I18n.t("browser.tip.pickGeneFirst"));
         item.addActionListener(e -> openSelectedGeneInfo());
         return item;
     }
@@ -565,7 +694,8 @@ public final class GenomeBrowserPanel extends JPanel {
 
     private void openGeneSet(File file) {
         if (geneSetDialog != null) geneSetDialog.dispose();
-        geneSetDialog = new SetCardDialog(ownerWindow(), "Gene Set: " + GeneSetSupport.extractDisplayName(file),
+        geneSetDialog = new SetCardDialog(ownerWindow(),
+            I18n.t("browser.setCard.geneSetTitle", "name", GeneSetSupport.extractDisplayName(file)),
             cardOptions(GeneSetSupport.listGeneSetFiles(file.getParentFile()), true),
             this::loadGeneCards);
         geneSetDialog.setVisible(true);
@@ -573,7 +703,8 @@ public final class GenomeBrowserPanel extends JPanel {
 
     private void openPositionSet(File file) {
         if (positionSetDialog != null) positionSetDialog.dispose();
-        positionSetDialog = new SetCardDialog(ownerWindow(), "Position Set: " + RegionSetSupport.extractDisplayName(file),
+        positionSetDialog = new SetCardDialog(ownerWindow(),
+            I18n.t("browser.setCard.positionSetTitle", "name", RegionSetSupport.extractDisplayName(file)),
             cardOptions(RegionSetSupport.listRegionSetFiles(file.getParentFile()), false),
             this::loadPositionCards);
         positionSetDialog.setVisible(true);
@@ -600,7 +731,7 @@ public final class GenomeBrowserPanel extends JPanel {
                 SetNoteSupport.Note note = notes.get(entry.getId());
                 String location = entry.hasCoordinate()
                     ? entry.getChromosomeName() + ":" + entry.getStartPos() + "-" + entry.getEndPos()
-                    : "(no coordinates stored)";
+                    : I18n.t("browser.setCard.noCoordinates");
                 String tooltip = entry.getId() + "   " + location;
                 if (note != null && note.hasText()) {
                     tooltip = tooltip + "   " + note.getText();

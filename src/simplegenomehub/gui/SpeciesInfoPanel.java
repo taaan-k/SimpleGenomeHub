@@ -3,8 +3,11 @@
  */
 package simplegenomehub.gui;
 
+import simplegenomehub.i18n.I18n;
+
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.model.SpeciesMetadata;
+import simplegenomehub.model.ExpressionExperiment;
 import simplegenomehub.model.GeneAnnotationData;
 import simplegenomehub.model.GeneAnnotationData.AnnotationType;
 import simplegenomehub.model.AnnotationMetadata;
@@ -190,12 +193,12 @@ public class SpeciesInfoPanel extends JPanel {
             if (genomeFile != null && genomeFile.exists()) {
                 String path = genomeFile.getAbsolutePath();
                 copyToClipboard(path);
-                JOptionPane.showMessageDialog(this, "Genome file path copied to clipboard:\n" + path,
-                    "Path Copied", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(this, I18n.t("speciesInfo.message.genomePathCopied", "path", path),
+                    I18n.t("speciesInfo.dialogTitle.pathCopied"), JOptionPane.INFORMATION_MESSAGE);
             } else {
                 JOptionPane.showMessageDialog(this,
-                    "No genome file found for this species.",
-                    "Genome File Not Found",
+                    I18n.t("speciesInfo.message.noGenomeFile"),
+                    I18n.t("speciesInfo.dialogTitle.genomeFileNotFound"),
                     JOptionPane.WARNING_MESSAGE);
             }
         }
@@ -214,8 +217,8 @@ public class SpeciesInfoPanel extends JPanel {
             if (annotationFiles != null && annotationFiles.length > 0) {
                 String path = annotationFiles[0].getAbsolutePath();
                 copyToClipboard(path);
-                JOptionPane.showMessageDialog(this, "Annotation file path copied to clipboard:\n" + path,
-                    "Path Copied", JOptionPane.INFORMATION_MESSAGE);
+                JOptionPane.showMessageDialog(this, I18n.t("speciesInfo.message.annotationPathCopied", "path", path),
+                    I18n.t("speciesInfo.dialogTitle.pathCopied"), JOptionPane.INFORMATION_MESSAGE);
             }
         }
     }
@@ -228,8 +231,8 @@ public class SpeciesInfoPanel extends JPanel {
             try {
                 Desktop.getDesktop().open(currentSpecies.getSpeciesDir());
             } catch (IOException e) {
-                JOptionPane.showMessageDialog(this, "Failed to open directory:\n" + e.getMessage(),
-                    "Open Directory Failed", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, I18n.t("speciesInfo.message.openDirectoryFailed", "error", e.getMessage()),
+                    I18n.t("speciesInfo.dialogTitle.openDirectoryFailed"), JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -246,8 +249,8 @@ public class SpeciesInfoPanel extends JPanel {
                 dialog.setVisible(true);
             } else {
                 JOptionPane.showMessageDialog(this,
-                    "No genome file found for this species.",
-                    "Genome File Not Found",
+                    I18n.t("speciesInfo.message.noGenomeFile"),
+                    I18n.t("speciesInfo.dialogTitle.genomeFileNotFound"),
                     JOptionPane.WARNING_MESSAGE);
             }
         }
@@ -281,8 +284,8 @@ public class SpeciesInfoPanel extends JPanel {
             java.awt.datatransfer.Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
             clipboard.setContents(selection, null);
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Failed to copy to clipboard: " + e.getMessage(),
-                "Clipboard Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, I18n.t("speciesInfo.message.clipboardFailed", "error", e.getMessage()),
+                I18n.t("speciesInfo.dialogTitle.clipboardError"), JOptionPane.ERROR_MESSAGE);
         }
     }
     
@@ -307,8 +310,8 @@ public class SpeciesInfoPanel extends JPanel {
             dialog.setVisible(true);
         } else {
             JOptionPane.showMessageDialog(this,
-                "Please select a species first.",
-                "No Species Selected",
+                I18n.t("common.selectSpeciesFirst"),
+                I18n.t("common.noSpeciesSelected"),
                 JOptionPane.WARNING_MESSAGE);
         }
     }
@@ -330,8 +333,8 @@ public class SpeciesInfoPanel extends JPanel {
         }
         if (speciesManager == null) {
             JOptionPane.showMessageDialog(this,
-                "Species manager is unavailable.",
-                "Cannot Open Gene Detail",
+                I18n.t("speciesInfo.message.speciesManagerUnavailable"),
+                I18n.t("speciesInfo.dialogTitle.cannotOpenGeneDetail"),
                 JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -349,33 +352,33 @@ public class SpeciesInfoPanel extends JPanel {
         JPopupMenu menu = new JPopupMenu();
 
         // Sequence lookup option (requires species selection)
-        JMenuItem lookupItem = new JMenuItem("Fasta Extract");
-        lookupItem.setToolTipText("Search and retrieve sequences by gene/transcript ID");
+        JMenuItem lookupItem = new JMenuItem(I18n.t("speciesInfo.menu.fastaExtract"));
+        lookupItem.setToolTipText(I18n.t("speciesInfo.tip.fastaExtract"));
         if (currentSpecies == null) {
             lookupItem.setEnabled(false);
-            lookupItem.setToolTipText("Please select a species first");
+            lookupItem.setToolTipText(I18n.t("speciesInfo.tip.selectSpecies"));
         } else {
             lookupItem.addActionListener(e -> openSequenceLookup());
         }
         menu.add(lookupItem);
 
         // Extract regions option (requires species selection)
-        JMenuItem extractItem = new JMenuItem("Fasta Region Extract");
-        extractItem.setToolTipText("Extract chromosome region sequences using TBtools engine");
+        JMenuItem extractItem = new JMenuItem(I18n.t("speciesInfo.menu.fastaRegion"));
+        extractItem.setToolTipText(I18n.t("speciesInfo.tip.fastaRegion"));
         if (currentSpecies == null) {
             extractItem.setEnabled(false);
-            extractItem.setToolTipText("Please select a species first");
+            extractItem.setToolTipText(I18n.t("speciesInfo.tip.selectSpecies"));
         } else {
             extractItem.addActionListener(e -> openChromosomeRegionExtractor());
         }
         menu.add(extractItem);
 
         // Extract CDS/Protein sequences option (requires species selection)
-        JMenuItem extractSequencesItem = new JMenuItem("Get CDS/Pep./Promoter Seq. Set");
-        extractSequencesItem.setToolTipText("Extract CDS, protein, and promoter sequences from genome and annotation");
+        JMenuItem extractSequencesItem = new JMenuItem(I18n.t("speciesInfo.menu.sequenceSet"));
+        extractSequencesItem.setToolTipText(I18n.t("speciesInfo.tip.sequenceSet"));
         if (currentSpecies == null) {
             extractSequencesItem.setEnabled(false);
-            extractSequencesItem.setToolTipText("Please select a species first");
+            extractSequencesItem.setToolTipText(I18n.t("speciesInfo.tip.selectSpecies"));
         } else {
             extractSequencesItem.addActionListener(e -> extractSequences());
         }
@@ -398,14 +401,14 @@ public class SpeciesInfoPanel extends JPanel {
                 dialog.setVisible(true);
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this,
-                    "Failed to open BLAST analysis: " + e.getMessage(),
-                    "BLAST Error",
+                    I18n.t("speciesInfo.message.blastFailed", "error", e.getMessage()),
+                    I18n.t("speciesInfo.dialogTitle.blastError"),
                     JOptionPane.ERROR_MESSAGE);
             }
         } else {
             JOptionPane.showMessageDialog(this,
-                "Please select a species first.",
-                "No Species Selected",
+                I18n.t("common.selectSpeciesFirst"),
+                I18n.t("common.noSpeciesSelected"),
                 JOptionPane.WARNING_MESSAGE);
         }
     }
@@ -428,14 +431,14 @@ public class SpeciesInfoPanel extends JPanel {
                 dialog.setVisible(true);
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this,
-                    "Failed to open MCscanX (Pure Java): " + e.getMessage(),
-                    "MCscanX (Pure Java) Error",
+                    I18n.t("speciesInfo.message.mcscanxFailed", "error", e.getMessage()),
+                    I18n.t("speciesInfo.dialogTitle.mcscanxError"),
                     JOptionPane.ERROR_MESSAGE);
             }
         } else {
             JOptionPane.showMessageDialog(this,
-                "Please select a species first.",
-                "No Species Selected",
+                I18n.t("common.selectSpeciesFirst"),
+                I18n.t("common.noSpeciesSelected"),
                 JOptionPane.WARNING_MESSAGE);
         }
     }
@@ -448,22 +451,22 @@ public class SpeciesInfoPanel extends JPanel {
                 dialog.setVisible(true);
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this,
-                    "Failed to open Multiple Synteny: " + e.getMessage(),
-                    "Multiple Synteny Error",
+                    I18n.t("speciesInfo.message.multipleSyntenyFailed", "error", e.getMessage()),
+                    I18n.t("speciesInfo.dialogTitle.multipleSyntenyError"),
                     JOptionPane.ERROR_MESSAGE);
             }
         } else {
             JOptionPane.showMessageDialog(this,
-                "Please select a species first.",
-                "No Species Selected",
+                I18n.t("common.selectSpeciesFirst"),
+                I18n.t("common.noSpeciesSelected"),
                 JOptionPane.WARNING_MESSAGE);
         }
     }
 
     private void showPendingFeatureMessage(String featureName) {
         JOptionPane.showMessageDialog(this,
-            featureName + " layout is ready. Functionality will be added next.",
-            "Coming Soon", JOptionPane.INFORMATION_MESSAGE);
+            I18n.t("speciesInfo.message.comingSoon", "name", featureName),
+            I18n.t("speciesInfo.dialogTitle.comingSoon"), JOptionPane.INFORMATION_MESSAGE);
     }
     
     /**
@@ -504,8 +507,8 @@ public class SpeciesInfoPanel extends JPanel {
                 timer.start();
                 
                 JOptionPane.showMessageDialog(this,
-                    "Failed to save notes. Please check file permissions.",
-                    "Save Error", JOptionPane.WARNING_MESSAGE);
+                    I18n.t("speciesInfo.message.saveNotesFailed"),
+                    I18n.t("speciesInfo.dialogTitle.saveError"), JOptionPane.WARNING_MESSAGE);
             }
         }
     }
@@ -518,8 +521,8 @@ public class SpeciesInfoPanel extends JPanel {
     private void showExpressionDataMenu() {
         if (currentSpecies == null) {
             JOptionPane.showMessageDialog(this,
-                "Please select a species first.",
-                "No Species Selected",
+                I18n.t("common.selectSpeciesFirst"),
+                I18n.t("common.noSpeciesSelected"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -528,13 +531,13 @@ public class SpeciesInfoPanel extends JPanel {
         JPopupMenu menu = new JPopupMenu();
         
         // Import option
-        JMenuItem importItem = new JMenuItem("Import Expression Data");
+        JMenuItem importItem = new JMenuItem(I18n.t("speciesInfo.menu.importExpression"));
         importItem.addActionListener(e -> importExpressionData());
         menu.add(importItem);
         
         // Manage option (only if data exists)
         if (currentSpecies.hasExpressionData()) {
-            JMenuItem manageItem = new JMenuItem("Explore Expression Data");
+            JMenuItem manageItem = new JMenuItem(I18n.t("speciesInfo.menu.exploreExpression"));
             manageItem.addActionListener(e -> manageExpressionData());
             menu.add(manageItem);
         }
@@ -546,28 +549,36 @@ public class SpeciesInfoPanel extends JPanel {
     }
     
     /**
-     * Open expression data import dialog
+     * Open expression data import dialog. When the import succeeds the expression workspace
+     * opens on the new experiment, so the user can browse or analyse it right away.
      */
     private void importExpressionData() {
         if (currentSpecies == null) {
             JOptionPane.showMessageDialog(this,
-                "Please select a species first.",
-                "No Species Selected",
+                I18n.t("common.selectSpeciesFirst"),
+                I18n.t("common.noSpeciesSelected"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        SimpleExpressionImportDialog dialog = new SimpleExpressionImportDialog(
-            SwingUtilities.getWindowAncestor(this), currentSpecies);
+        final SpeciesInfo species = currentSpecies;
+        final Window owner = SwingUtilities.getWindowAncestor(this);
+        final SimpleExpressionImportDialog dialog = new SimpleExpressionImportDialog(owner, species);
+        // The dialog is modeless, so the result is only known once it has closed.
+        dialog.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosed(WindowEvent e) {
+                if (!dialog.isImportSuccessful()) {
+                    return;
+                }
+
+                updateFileOperationButtons();
+                ExpressionExperiment imported = dialog.getImportedExperiment();
+                ImportWorkspaceLauncher.openExpressionWorkspace(owner, species,
+                    imported != null ? imported.getExperimentId() : null);
+            }
+        });
         dialog.setVisible(true);
-        
-        if (dialog.isImportSuccessful()) {
-            // Refresh the UI to reflect new expression data
-            updateFileOperationButtons();
-            JOptionPane.showMessageDialog(this,
-                "Expression data imported successfully!\nYou can now use other expression analysis functions.",
-                "Import Complete", JOptionPane.INFORMATION_MESSAGE);
-        }
     }
 
     /**
@@ -590,8 +601,8 @@ public class SpeciesInfoPanel extends JPanel {
             updateFileOperationButtons();
         } else {
             JOptionPane.showMessageDialog(this,
-                "No expression data available. Please import expression data first.",
-                "No Expression Data",
+                I18n.t("speciesInfo.message.noExpressionData"),
+                I18n.t("speciesInfo.dialogTitle.noExpressionData"),
                 JOptionPane.WARNING_MESSAGE);
         }
     }
@@ -608,14 +619,14 @@ public class SpeciesInfoPanel extends JPanel {
                 dialog.setVisible(true);
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(this,
-                    "Failed to open chromosome region extractor: " + e.getMessage(),
-                    "Extractor Error",
+                    I18n.t("speciesInfo.message.extractorFailed", "error", e.getMessage()),
+                    I18n.t("speciesInfo.dialogTitle.extractorError"),
                     JOptionPane.ERROR_MESSAGE);
             }
         } else {
             JOptionPane.showMessageDialog(this,
-                "Please select a species first.",
-                "No Species Selected",
+                I18n.t("common.selectSpeciesFirst"),
+                I18n.t("common.noSpeciesSelected"),
                 JOptionPane.WARNING_MESSAGE);
         }
     }
@@ -625,8 +636,8 @@ public class SpeciesInfoPanel extends JPanel {
     private void showFileOperationsMenu() {
         if (currentSpecies == null) {
             JOptionPane.showMessageDialog(this,
-                "Please select a species first.",
-                "No Species Selected",
+                I18n.t("common.selectSpeciesFirst"),
+                I18n.t("common.noSpeciesSelected"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -635,47 +646,47 @@ public class SpeciesInfoPanel extends JPanel {
         JPopupMenu menu = new JPopupMenu();
 
         // Copy Paths section
-        JMenuItem copyPathsHeader = new JMenuItem("Copy Paths");
+        JMenuItem copyPathsHeader = new JMenuItem(I18n.t("speciesInfo.menu.copyPaths"));
         copyPathsHeader.setEnabled(false);
         copyPathsHeader.setFont(SimpleGenomeHubStyle.bold(copyPathsHeader.getFont()));
         menu.add(copyPathsHeader);
         menu.addSeparator();
 
-        JMenuItem copyGenomeItem = new JMenuItem("Copy Genome Path");
+        JMenuItem copyGenomeItem = new JMenuItem(I18n.t("speciesInfo.menu.copyGenomePath"));
         copyGenomeItem.addActionListener(e -> copyGenomePath());
         menu.add(copyGenomeItem);
 
-        JMenuItem copyAnnotationItem = new JMenuItem("Copy Annotation Path");
+        JMenuItem copyAnnotationItem = new JMenuItem(I18n.t("speciesInfo.menu.copyAnnotationPath"));
         copyAnnotationItem.addActionListener(e -> copyAnnotationPath());
         menu.add(copyAnnotationItem);
 
         menu.addSeparator();
 
         // Preview Files section
-        JMenuItem previewFilesHeader = new JMenuItem("Preview Files");
+        JMenuItem previewFilesHeader = new JMenuItem(I18n.t("speciesInfo.menu.previewFiles"));
         previewFilesHeader.setEnabled(false);
         previewFilesHeader.setFont(SimpleGenomeHubStyle.bold(previewFilesHeader.getFont()));
         menu.add(previewFilesHeader);
         menu.addSeparator();
 
-        JMenuItem previewGenomeItem = new JMenuItem("Preview Genome");
+        JMenuItem previewGenomeItem = new JMenuItem(I18n.t("speciesInfo.menu.previewGenome"));
         previewGenomeItem.addActionListener(e -> previewGenomeFile());
         menu.add(previewGenomeItem);
 
-        JMenuItem previewAnnotationItem = new JMenuItem("Preview Annotation");
+        JMenuItem previewAnnotationItem = new JMenuItem(I18n.t("speciesInfo.menu.previewAnnotation"));
         previewAnnotationItem.addActionListener(e -> previewAnnotationFile());
         menu.add(previewAnnotationItem);
 
         menu.addSeparator();
 
         // Data Access section
-        JMenuItem dataAccessHeader = new JMenuItem("Data Access");
+        JMenuItem dataAccessHeader = new JMenuItem(I18n.t("speciesInfo.menu.dataAccess"));
         dataAccessHeader.setEnabled(false);
         dataAccessHeader.setFont(SimpleGenomeHubStyle.bold(dataAccessHeader.getFont()));
         menu.add(dataAccessHeader);
         menu.addSeparator();
 
-        JMenuItem openDirectoryItem = new JMenuItem("Open Directory");
+        JMenuItem openDirectoryItem = new JMenuItem(I18n.t("speciesInfo.menu.openDirectory"));
         openDirectoryItem.addActionListener(e -> openSpeciesDirectory());
         menu.add(openDirectoryItem);
 
@@ -691,8 +702,8 @@ public class SpeciesInfoPanel extends JPanel {
     private void showFunctionAnnotationMenu() {
         if (currentSpecies == null) {
             JOptionPane.showMessageDialog(this,
-                "Please select a species first.",
-                "No Species Selected",
+                I18n.t("common.selectSpeciesFirst"),
+                I18n.t("common.noSpeciesSelected"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -701,42 +712,42 @@ public class SpeciesInfoPanel extends JPanel {
         JPopupMenu menu = new JPopupMenu();
 
         // Annotation Management section
-        JMenuItem annotationManagementHeader = new JMenuItem("Annotation Management");
+        JMenuItem annotationManagementHeader = new JMenuItem(I18n.t("speciesInfo.menu.annotationManagement"));
         annotationManagementHeader.setEnabled(false);
         annotationManagementHeader.setFont(SimpleGenomeHubStyle.bold(annotationManagementHeader.getFont()));
         menu.add(annotationManagementHeader);
         menu.addSeparator();
 
-        JMenuItem autoImportItem = new JMenuItem("Auto Func. Annotations");
-        autoImportItem.setToolTipText("Run local eggNOG-mapper on representative proteins and import GO/KEGG/PFAM/Description");
+        JMenuItem autoImportItem = new JMenuItem(I18n.t("speciesInfo.menu.autoFunctional"));
+        autoImportItem.setToolTipText(I18n.t("speciesInfo.tip.autoFunctional"));
         autoImportItem.addActionListener(e -> autoFunctionalAnnotations());
         menu.add(autoImportItem);
 
         // Import Annotations
-        JMenuItem importItem = new JMenuItem("Import Annotations");
+        JMenuItem importItem = new JMenuItem(I18n.t("speciesInfo.menu.importAnnotations"));
         importItem.addActionListener(e -> importFunctionalAnnotations());
         menu.add(importItem);
 
         // Explore Annotations
-        JMenuItem manageItem = new JMenuItem("Explore Annotations");
+        JMenuItem manageItem = new JMenuItem(I18n.t("speciesInfo.menu.exploreAnnotations"));
         manageItem.addActionListener(e -> manageFunctionalAnnotations());
 
         // Enable/disable based on annotation availability
         boolean hasAnnotations = currentSpecies.hasFunctionalAnnotations();
         if (!hasAnnotations) {
             manageItem.setEnabled(false);
-            manageItem.setToolTipText("Import annotations first to enable management");
+            manageItem.setToolTipText(I18n.t("speciesInfo.tip.importAnnotationsFirst"));
         } else {
             manageItem.setEnabled(true);
-            manageItem.setToolTipText("Manage imported functional annotations");
+            manageItem.setToolTipText(I18n.t("speciesInfo.tip.exploreAnnotations"));
         }
         menu.add(manageItem);
 
         // Delete Annotations submenu
-        JMenu deleteMenu = new JMenu("Delete Annotations");
+        JMenu deleteMenu = new JMenu(I18n.t("speciesInfo.menu.deleteAnnotations"));
         deleteMenu.setEnabled(hasAnnotations);
         if (!hasAnnotations) {
-            deleteMenu.setToolTipText("No annotations to delete");
+            deleteMenu.setToolTipText(I18n.t("speciesInfo.tip.noAnnotationsToDelete"));
         }
 
         if (hasAnnotations) {
@@ -746,7 +757,7 @@ public class SpeciesInfoPanel extends JPanel {
             for (AnnotationType type : AnnotationType.values()) {
                 int count = counts.getOrDefault(type, 0);
                 if (count > 0) {
-                    String menuText = "Delete All " + type.getShortName();
+                    String menuText = I18n.t("speciesInfo.menu.deleteAllOfType", "type", type.getShortName());
                     JMenuItem deleteItem = new JMenuItem(menuText);
                     deleteItem.addActionListener(e -> deleteAllAnnotations());
                     deleteMenu.add(deleteItem);
@@ -758,15 +769,15 @@ public class SpeciesInfoPanel extends JPanel {
         menu.addSeparator();
 
         // Enrichment Analysis section
-        JMenuItem enrichmentAnalysisHeader = new JMenuItem("Enrichment Analysis");
+        JMenuItem enrichmentAnalysisHeader = new JMenuItem(I18n.t("speciesInfo.menu.enrichmentAnalysis"));
         enrichmentAnalysisHeader.setEnabled(false);
         enrichmentAnalysisHeader.setFont(SimpleGenomeHubStyle.bold(enrichmentAnalysisHeader.getFont()));
         menu.add(enrichmentAnalysisHeader);
         menu.addSeparator();
 
         // GO Enrichment Analysis
-        JMenuItem goEnrichmentItem = new JMenuItem("GO Enrichment Analysis");
-        goEnrichmentItem.setToolTipText("Gene Ontology functional enrichment analysis using TBtools engine");
+        JMenuItem goEnrichmentItem = new JMenuItem(I18n.t("speciesInfo.menu.goEnrichment"));
+        goEnrichmentItem.setToolTipText(I18n.t("speciesInfo.tip.goEnrichment"));
         goEnrichmentItem.addActionListener(e -> {
             GOEnrichmentDialog dialog = new GOEnrichmentDialog(
                 (Frame) SwingUtilities.getWindowAncestor(this), currentSpecies);
@@ -775,8 +786,8 @@ public class SpeciesInfoPanel extends JPanel {
         menu.add(goEnrichmentItem);
 
         // KEGG Enrichment Analysis
-        JMenuItem keggEnrichmentItem = new JMenuItem("KEGG Enrichment Analysis");
-        keggEnrichmentItem.setToolTipText("KEGG pathway enrichment analysis using TBtools engine");
+        JMenuItem keggEnrichmentItem = new JMenuItem(I18n.t("speciesInfo.menu.keggEnrichment"));
+        keggEnrichmentItem.setToolTipText(I18n.t("speciesInfo.tip.keggEnrichment"));
         keggEnrichmentItem.addActionListener(e -> {
             KEGGEnrichmentDialog dialog = new KEGGEnrichmentDialog(
                 (Frame) SwingUtilities.getWindowAncestor(this), currentSpecies);
@@ -793,8 +804,8 @@ public class SpeciesInfoPanel extends JPanel {
     private void showGeneSetMenu() {
         if (currentSpecies == null) {
             JOptionPane.showMessageDialog(this,
-                "Please select a species first.",
-                "No Species Selected",
+                I18n.t("common.selectSpeciesFirst"),
+                I18n.t("common.noSpeciesSelected"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -803,29 +814,29 @@ public class SpeciesInfoPanel extends JPanel {
         boolean hasStats = currentSpecies.getStatsFile() != null && currentSpecies.getStatsFile().exists();
         if (!hasAnnotation && !hasStats) {
             JOptionPane.showMessageDialog(this,
-                "The selected species does not have an annotation file or stat.txt.",
-                "Required Data Missing",
+                I18n.t("speciesInfo.message.requiredDataMissing"),
+                I18n.t("speciesInfo.dialogTitle.requiredDataMissing"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         JPopupMenu menu = new JPopupMenu();
 
-        JMenuItem createItem = new JMenuItem("Create a Gene Set");
+        JMenuItem createItem = new JMenuItem(I18n.t("speciesInfo.menu.createGeneSet"));
         createItem.setEnabled(hasAnnotation);
-        createItem.setToolTipText(hasAnnotation ? null : "Annotation file required");
+        createItem.setToolTipText(hasAnnotation ? null : I18n.t("speciesInfo.tip.annotationRequired"));
         createItem.addActionListener(e -> openCreateGeneSetDialog());
         menu.add(createItem);
 
-        JMenuItem createRegionItem = new JMenuItem("Create a Region Set");
+        JMenuItem createRegionItem = new JMenuItem(I18n.t("speciesInfo.menu.createRegionSet"));
         createRegionItem.setEnabled(hasStats);
-        createRegionItem.setToolTipText(hasStats ? null : "stat.txt required");
+        createRegionItem.setToolTipText(hasStats ? null : I18n.t("speciesInfo.tip.statRequired"));
         createRegionItem.addActionListener(e -> openCreateRegionSetDialog());
         menu.add(createRegionItem);
 
-        JMenuItem randomItem = new JMenuItem("Random Gene Set");
+        JMenuItem randomItem = new JMenuItem(I18n.t("speciesInfo.menu.randomGeneSet"));
         randomItem.setEnabled(hasAnnotation);
-        randomItem.setToolTipText(hasAnnotation ? null : "Annotation file required");
+        randomItem.setToolTipText(hasAnnotation ? null : I18n.t("speciesInfo.tip.annotationRequired"));
         randomItem.addActionListener(e -> generateRandomGeneSetForCurrentSpecies());
         menu.add(randomItem);
 
@@ -837,8 +848,8 @@ public class SpeciesInfoPanel extends JPanel {
     private void openCreateGeneSetDialog() {
         if (currentSpecies == null) {
             JOptionPane.showMessageDialog(this,
-                "Please select a species first.",
-                "No Species Selected",
+                I18n.t("common.selectSpeciesFirst"),
+                I18n.t("common.noSpeciesSelected"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -857,8 +868,8 @@ public class SpeciesInfoPanel extends JPanel {
     private void generateRandomGeneSetForCurrentSpecies() {
         if (currentSpecies == null) {
             JOptionPane.showMessageDialog(this,
-                "Please select a species first.",
-                "No Species Selected",
+                I18n.t("common.selectSpeciesFirst"),
+                I18n.t("common.noSpeciesSelected"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -869,16 +880,16 @@ public class SpeciesInfoPanel extends JPanel {
                 speciesManager.updateSpecies(currentSpecies);
             }
             JOptionPane.showMessageDialog(this,
-                "Random Gene Set created successfully:\n"
-                    + result.getOutputFile().getName() + "\n"
-                    + "Representative transcripts: " + result.getSelectedTranscriptCount(),
-                "Random Gene Set Created",
+                I18n.t("speciesInfo.message.randomGeneSetCreated",
+                    "file", result.getOutputFile().getName(),
+                    "count", result.getSelectedTranscriptCount()),
+                I18n.t("speciesInfo.dialogTitle.randomGeneSetCreated"),
                 JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception ex) {
             logger.warning("Failed to create Random Gene Set: " + ex.getMessage());
             JOptionPane.showMessageDialog(this,
-                "Failed to create Random Gene Set:\n" + ex.getMessage(),
-                "Random Gene Set Failed",
+                I18n.t("speciesInfo.message.randomGeneSetFailed", "error", ex.getMessage()),
+                I18n.t("speciesInfo.dialogTitle.randomGeneSetFailed"),
                 JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -886,8 +897,8 @@ public class SpeciesInfoPanel extends JPanel {
     private void openCreateRegionSetDialog() {
         if (currentSpecies == null) {
             JOptionPane.showMessageDialog(this,
-                "Please select a species first.",
-                "No Species Selected",
+                I18n.t("common.selectSpeciesFirst"),
+                I18n.t("common.noSpeciesSelected"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -911,20 +922,30 @@ public class SpeciesInfoPanel extends JPanel {
         }
 
         JPopupMenu menu = new JPopupMenu();
-        JMenuItem importItem = new JMenuItem("Import VCF File");
+        JMenuItem importItem = new JMenuItem(I18n.t("speciesInfo.menu.importVcf"));
         importItem.addActionListener(e -> {
-            VcfImportDialog dialog = new VcfImportDialog(
-                SwingUtilities.getWindowAncestor(this), species, () -> {
-                    if (speciesManager != null
-                            && speciesManager.getSpecies(species.getSpeciesName(), species.getVersion()) == species) {
-                        speciesManager.updateSpecies(species);
+            final Window owner = SwingUtilities.getWindowAncestor(this);
+            final VcfImportDialog dialog = new VcfImportDialog(owner, species, () -> {
+                if (speciesManager != null
+                        && speciesManager.getSpecies(species.getSpeciesName(), species.getVersion()) == species) {
+                    speciesManager.updateSpecies(species);
+                }
+            });
+            // Open the population workspace on the dataset that was just imported.
+            dialog.addWindowListener(new WindowAdapter() {
+                @Override
+                public void windowClosed(WindowEvent event) {
+                    File importedFile = dialog.getImportedFile();
+                    if (importedFile != null) {
+                        ImportWorkspaceLauncher.openPopulationWorkspace(owner, species, importedFile);
                     }
-                });
+                }
+            });
             dialog.setVisible(true);
         });
         menu.add(importItem);
 
-        JMenuItem analysisItem = new JMenuItem("Population Variation Analysis");
+        JMenuItem analysisItem = new JMenuItem(I18n.t("speciesInfo.menu.populationVariation"));
         // Enabled for any selected genome: a dragged-in temporary VCF can be analyzed even when
         // nothing has been imported yet.
         analysisItem.addActionListener(e -> {
@@ -945,33 +966,71 @@ public class SpeciesInfoPanel extends JPanel {
     private void showGenomeAnalysisMenu() {
         if (currentSpecies == null) {
             JOptionPane.showMessageDialog(this,
-                "Please select a species first.",
-                "No Species Selected",
+                I18n.t("common.selectSpeciesFirst"),
+                I18n.t("common.noSpeciesSelected"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         JPopupMenu menu = new JPopupMenu();
-        JMenuItem circosItem = new JMenuItem("Circos");
+        JMenuItem circosItem = new JMenuItem(I18n.t("speciesInfo.menu.circos"));
         circosItem.addActionListener(e -> prepareAdvancedCircosTemplate());
         menu.add(circosItem);
-        JMenuItem genomeCompareItem = new JMenuItem("MCscanX (Pure Java)");
+        JMenuItem genomeCompareItem = new JMenuItem(I18n.t("speciesInfo.menu.mcscanx"));
         genomeCompareItem.addActionListener(e -> openGenomeCompareDialog());
         menu.add(genomeCompareItem);
-        JMenuItem multipleSyntenyItem = new JMenuItem("Multiple Synteny");
+        JMenuItem multipleSyntenyItem = new JMenuItem(I18n.t("speciesInfo.menu.multipleSynteny"));
         multipleSyntenyItem.addActionListener(e -> openMultipleSyntenyDialog());
         menu.add(multipleSyntenyItem);
+
+        menu.addSeparator();
+        menu.add(createGeneFamilyMenu());
 
         JButton anchor = actionsPanel.getGenomeAnalysisButton();
         SimpleGenomeHubUi.stylePopupMenu(menu);
         menu.show(anchor, 0, anchor.getHeight());
     }
 
+    /**
+     * Gene-family entries. Only implemented steps are listed, so nothing in this menu can be
+     * clicked without a result; later steps are appended in workflow order as they land.
+     */
+    private JMenu createGeneFamilyMenu() {
+        JMenu geneFamilyMenu = new JMenu(I18n.t("speciesInfo.menu.geneFamily"));
+
+        JMenuItem identifyItem = new JMenuItem(I18n.t("speciesInfo.menu.identifyFamilyMembers"));
+        identifyItem.setToolTipText(
+            I18n.t("speciesInfo.tip.identifyFamilyMembers"));
+        identifyItem.addActionListener(e -> openFamilyIdentificationDialog());
+        geneFamilyMenu.add(identifyItem);
+
+        return geneFamilyMenu;
+    }
+
+    private void openFamilyIdentificationDialog() {
+        if (currentSpecies == null) {
+            JOptionPane.showMessageDialog(this,
+                I18n.t("common.selectSpeciesFirst"),
+                I18n.t("common.noSpeciesSelected"), JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        try {
+            IdentifyFamilyMembersDialog dialog = new IdentifyFamilyMembersDialog(
+                SwingUtilities.getWindowAncestor(this), currentSpecies, speciesManager);
+            dialog.setVisible(true);
+        } catch (Exception e) {
+            logger.warning("Failed to open gene family identification: " + e.getMessage());
+            JOptionPane.showMessageDialog(this,
+                I18n.t("speciesInfo.message.geneFamilyFailed", "error", e.getMessage()),
+                I18n.t("speciesInfo.dialogTitle.geneFamilyError"), JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
     private void prepareAdvancedCircosTemplate() {
         if (currentSpecies == null) {
             JOptionPane.showMessageDialog(this,
-                "Please select a species first.",
-                "No Species Selected",
+                I18n.t("common.selectSpeciesFirst"),
+                I18n.t("common.noSpeciesSelected"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -979,18 +1038,18 @@ public class SpeciesInfoPanel extends JPanel {
         File genomeAnalysisDir = currentSpecies.getGenomeAnalysisDir();
         if (genomeAnalysisDir == null) {
             JOptionPane.showMessageDialog(this,
-                "GenomeAnalysis directory is not available for the selected species.",
-                "Directory Missing",
+                I18n.t("speciesInfo.message.genomeAnalysisMissing"),
+                I18n.t("speciesInfo.dialogTitle.directoryMissing"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         JDialog progressDialog = new JDialog(
             SwingUtilities.getWindowAncestor(this),
-            "Preparing Advanced Circos Template",
+            I18n.t("speciesInfo.dialogTitle.preparingCircosTemplate"),
             Dialog.ModalityType.APPLICATION_MODAL
         );
-        JLabel statusLabel = new JLabel("Preparing Advanced Circos files...");
+        JLabel statusLabel = new JLabel(I18n.t("speciesInfo.status.preparingCircos"));
         JProgressBar progressBar = new JProgressBar();
         progressBar.setIndeterminate(true);
         JPanel progressPanel = new JPanel(new BorderLayout(10, 10));
@@ -1004,10 +1063,10 @@ public class SpeciesInfoPanel extends JPanel {
         SwingWorker<File, String> worker = new SwingWorker<File, String>() {
             @Override
             protected File doInBackground() throws Exception {
-                publish("Checking chromosome statistics...");
+                publish(I18n.t("speciesInfo.status.checkingChromosomeStats"));
                 GenomeData genomeData = ensureGenomeDataWithChromosomeStats();
                 currentSpecies.setGenomeData(genomeData);
-                publish("Creating Advanced Circos template files...");
+                publish(I18n.t("speciesInfo.status.creatingCircosTemplate"));
                 return AdvancedCircosTemplateGenerator.generateTemplate(currentSpecies);
             }
 
@@ -1034,8 +1093,8 @@ public class SpeciesInfoPanel extends JPanel {
                     launchDialog.setVisible(true);
                 } catch (Exception e) {
                     JOptionPane.showMessageDialog(SpeciesInfoPanel.this,
-                        "Failed to prepare Advanced Circos template:\n" + e.getMessage(),
-                        "Circos Error",
+                        I18n.t("speciesInfo.message.circosPrepareFailed", "error", e.getMessage()),
+                        I18n.t("speciesInfo.dialogTitle.circosError"),
                         JOptionPane.ERROR_MESSAGE);
                 }
             }
@@ -1053,7 +1112,7 @@ public class SpeciesInfoPanel extends JPanel {
 
         File genomeFile = currentSpecies.getGenomeFile();
         if (genomeFile == null || !genomeFile.exists()) {
-            throw new IOException("Genome file is missing.");
+            throw new IOException(I18n.t("speciesInfo.message.genomeFileMissing"));
         }
 
         File annotationFile = currentSpecies.getAnnotationFile();
@@ -1069,7 +1128,7 @@ public class SpeciesInfoPanel extends JPanel {
         }
 
         if (genomeData.getChromosomeStats().isEmpty()) {
-            throw new IOException("No chromosome statistics were generated from stat.txt or genome data.");
+            throw new IOException(I18n.t("speciesInfo.message.noChromosomeStats"));
         }
         return genomeData;
     }
@@ -1090,12 +1149,13 @@ public class SpeciesInfoPanel extends JPanel {
     }
 
     /**
-     * Import functional annotations for the current species
+     * Import functional annotations for the current species. When the import succeeds the
+     * annotation browser opens filtered to the imported annotation type.
      */
     private void importFunctionalAnnotations() {
-        // Open annotation import dialog
-        final AnnotationImportDialog dialog = new AnnotationImportDialog(
-            SwingUtilities.getWindowAncestor(this), currentSpecies);
+        final SpeciesInfo species = currentSpecies;
+        final Window owner = SwingUtilities.getWindowAncestor(this);
+        final AnnotationImportDialog dialog = new AnnotationImportDialog(owner, species);
         dialog.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosed(WindowEvent e) {
@@ -1104,16 +1164,12 @@ public class SpeciesInfoPanel extends JPanel {
                 }
 
                 if (speciesManager != null) {
-                    speciesManager.updateSpecies(currentSpecies);
+                    speciesManager.updateSpecies(species);
                 }
 
                 updateFileOperationButtons();
-                JOptionPane.showMessageDialog(
-                    SpeciesInfoPanel.this,
-                    "Functional annotations imported successfully!\nThe Functional Analysis button is now available.",
-                    "Import Complete",
-                    JOptionPane.INFORMATION_MESSAGE
-                );
+                ImportWorkspaceLauncher.openAnnotationWorkspace(
+                    owner, species, dialog.getImportedType());
             }
         });
         dialog.setVisible(true);
@@ -1123,15 +1179,20 @@ public class SpeciesInfoPanel extends JPanel {
      * Run automatic eggNOG-based functional annotation for the current species
      */
     private void autoFunctionalAnnotations() {
-        AutoFunctionalAnnotationDialog dialog = new AutoFunctionalAnnotationDialog(
-            SwingUtilities.getWindowAncestor(this), currentSpecies);
+        final SpeciesInfo species = currentSpecies;
+        final Window owner = SwingUtilities.getWindowAncestor(this);
+        final AutoFunctionalAnnotationDialog dialog = new AutoFunctionalAnnotationDialog(owner, species);
         dialog.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosed(WindowEvent e) {
                 if (speciesManager != null) {
-                    speciesManager.updateSpecies(currentSpecies);
+                    speciesManager.updateSpecies(species);
                 }
                 updateFileOperationButtons();
+                // Automatic annotation writes functional annotations as well; continue in the browser.
+                if (dialog.hasImportedAnnotations()) {
+                    ImportWorkspaceLauncher.openAnnotationWorkspace(owner, species, null);
+                }
             }
         });
         dialog.setVisible(true);
@@ -1148,20 +1209,20 @@ public class SpeciesInfoPanel extends JPanel {
                 Window parentWindow = SwingUtilities.getWindowAncestor(this);
                 JDialog loadingDialog;
                 if (parentWindow instanceof Frame) {
-                    loadingDialog = new JDialog((Frame) parentWindow, "Loading Annotations", false);
+                    loadingDialog = new JDialog((Frame) parentWindow, I18n.t("speciesInfo.dialogTitle.loadingAnnotations"), false);
                 } else if (parentWindow instanceof Dialog) {
-                    loadingDialog = new JDialog((Dialog) parentWindow, "Loading Annotations", false);
+                    loadingDialog = new JDialog((Dialog) parentWindow, I18n.t("speciesInfo.dialogTitle.loadingAnnotations"), false);
                 } else {
-                    loadingDialog = new JDialog((Frame) null, "Loading Annotations", false);
+                    loadingDialog = new JDialog((Frame) null, I18n.t("speciesInfo.dialogTitle.loadingAnnotations"), false);
                 }
                 JProgressBar progressBar = new JProgressBar();
                 progressBar.setIndeterminate(true);
-                progressBar.setString("Loading functional annotations...");
+                progressBar.setString(I18n.t("speciesInfo.status.loadingAnnotations"));
                 progressBar.setStringPainted(true);
                 
                 JPanel panel = new JPanel(new BorderLayout());
                 panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-                panel.add(new JLabel("Loading annotation data for " + currentSpecies.getSpeciesName()), BorderLayout.NORTH);
+                panel.add(new JLabel(I18n.t("speciesInfo.message.loadingAnnotations", "name", currentSpecies.getSpeciesName())), BorderLayout.NORTH);
                 panel.add(progressBar, BorderLayout.CENTER);
                 
                 loadingDialog.add(panel);
@@ -1187,14 +1248,14 @@ public class SpeciesInfoPanel extends JPanel {
                                 selectionDialog.setVisible(true);
                             } else {
                                 JOptionPane.showMessageDialog(SpeciesInfoPanel.this,
-                                    "Failed to load functional annotations.",
-                                    "Loading Error",
+                                    I18n.t("speciesInfo.message.loadAnnotationsFailed"),
+                                    I18n.t("speciesInfo.dialogTitle.loadingError"),
                                     JOptionPane.ERROR_MESSAGE);
                             }
                         } catch (Exception e) {
                             JOptionPane.showMessageDialog(SpeciesInfoPanel.this,
-                                "Error loading annotations: " + e.getMessage(),
-                                "Loading Error",
+                                I18n.t("speciesInfo.message.loadAnnotationsError", "error", e.getMessage()),
+                                I18n.t("speciesInfo.dialogTitle.loadingError"),
                                 JOptionPane.ERROR_MESSAGE);
                         }
                         
@@ -1216,8 +1277,8 @@ public class SpeciesInfoPanel extends JPanel {
             }
         } else {
             JOptionPane.showMessageDialog(this,
-                "No functional annotations available. Please import annotations first.",
-                "No Annotation Data",
+                I18n.t("speciesInfo.message.noAnnotations"),
+                I18n.t("speciesInfo.dialogTitle.noAnnotationData"),
                 JOptionPane.WARNING_MESSAGE);
         }
     }
@@ -1311,31 +1372,22 @@ public class SpeciesInfoPanel extends JPanel {
         
         if (totalCount == 0) {
             JOptionPane.showMessageDialog(this,
-                "No annotation files found to delete.",
-                "Nothing to Delete", JOptionPane.INFORMATION_MESSAGE);
+                I18n.t("speciesInfo.message.nothingToDelete"),
+                I18n.t("speciesInfo.dialogTitle.nothingToDelete"), JOptionPane.INFORMATION_MESSAGE);
             return;
         }
         
-        String message = String.format(
-            "Are you sure you want to delete ALL functional annotations?\n\n" +
-            "This will permanently remove ALL %d annotations and cannot be undone.\n\n" +
-            "This includes:\n" +
-            "- GO annotations: %d\n" +
-            "- KEGG annotations: %d\n" +
-            "- InterPro annotations: %d\n" +
-            "- Pfam annotations: %d\n" +
-            "- Custom annotations: %d\n\n" +
-            "All annotation files will be deleted from the file system.",
-            totalCount,
-            counts.getOrDefault(AnnotationType.GO, 0),
-            counts.getOrDefault(AnnotationType.KEGG, 0),
-            counts.getOrDefault(AnnotationType.INTERPRO, 0),
-            counts.getOrDefault(AnnotationType.PFAM, 0),
-            counts.getOrDefault(AnnotationType.CUSTOM, 0)
+        String message = I18n.t("speciesInfo.message.confirmDeleteAllBody",
+            "total", totalCount,
+            "go", counts.getOrDefault(AnnotationType.GO, 0),
+            "kegg", counts.getOrDefault(AnnotationType.KEGG, 0),
+            "interpro", counts.getOrDefault(AnnotationType.INTERPRO, 0),
+            "pfam", counts.getOrDefault(AnnotationType.PFAM, 0),
+            "custom", counts.getOrDefault(AnnotationType.CUSTOM, 0)
         );
         
         int result = JOptionPane.showConfirmDialog(this, message,
-            "Confirm Delete ALL Annotations",
+            I18n.t("speciesInfo.dialogTitle.confirmDeleteAll"),
             JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
             
         if (result == JOptionPane.YES_OPTION) {
@@ -1368,19 +1420,19 @@ public class SpeciesInfoPanel extends JPanel {
                     logger.info("Deleted all annotation files: " + deletedFiles + " files");
                     
                     JOptionPane.showMessageDialog(this,
-                        "Successfully deleted all annotations (" + deletedFiles + " files).",
-                        "Deletion Complete", JOptionPane.INFORMATION_MESSAGE);
+                        I18n.t("speciesInfo.message.deletedAll", "count", deletedFiles),
+                        I18n.t("speciesInfo.dialogTitle.deletionComplete"), JOptionPane.INFORMATION_MESSAGE);
                 } else {
                     JOptionPane.showMessageDialog(this,
-                        "No annotations found to delete.",
-                        "Nothing to Delete", JOptionPane.INFORMATION_MESSAGE);
+                        I18n.t("speciesInfo.message.noAnnotationsToDelete"),
+                        I18n.t("speciesInfo.dialogTitle.nothingToDelete"), JOptionPane.INFORMATION_MESSAGE);
                 }
                 
             } catch (Exception e) {
                 logger.warning("Error deleting all annotations: " + e.getMessage());
                 JOptionPane.showMessageDialog(this,
-                    "Error deleting annotations: " + e.getMessage(),
-                    "Delete Error", JOptionPane.ERROR_MESSAGE);
+                    I18n.t("speciesInfo.message.deleteAnnotationsFailed", "error", e.getMessage()),
+                    I18n.t("speciesInfo.dialogTitle.deleteError"), JOptionPane.ERROR_MESSAGE);
             }
         }
     }

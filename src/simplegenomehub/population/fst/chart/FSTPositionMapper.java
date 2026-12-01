@@ -6,8 +6,10 @@ public final class FSTPositionMapper {
     private FSTPositionMapper() {}
 
     /**
-     * 根据染色体号和位置计算 x 坐标（plot 内偏移）
-     * 逻辑与你原来一致：按 startPos 插值 + floor 二分
+     * 根据染色体号和位置计算 x 坐标（plot 内偏移）。
+     * <p>
+     * 按窗口起点做插值；最后一个窗口用它的终点把位置映射到槽的右边界，
+     * 这样整条染色体/整个浏览器范围的末端红线才能落在正确位置。
      */
     public static double calculateXFromPosition(
             List<FSTWindow> windows,
@@ -42,8 +44,19 @@ public final class FSTPositionMapper {
             int idx = findFloorByStart(displayStartPos, position);
             if (idx < 0) return -1;
 
-            if (idx >= displayStartPos.length - 1) {
-                return idx * scalePerIndex;
+            int lastDisplayIndex = displayStartPos.length - 1;
+            if (idx >= lastDisplayIndex) {
+                // 最后一个窗口要映射到槽的右边界，而不是停在最后一个点上。
+                // 否则整条染色体/整个浏览器范围的右端红线会短一截。
+                // 窗口数不少于 10 时，这个槽的右边界就是绘图区右边界。
+                int lastOriginalIndex =
+                    displayCache.displayIndexToOriginalIndex(selectedChromosome, lastDisplayIndex);
+                if (lastOriginalIndex < 0 || lastOriginalIndex >= windows.size()) {
+                    return lastDisplayIndex * scalePerIndex;
+                }
+                FSTWindow lastWindow = windows.get(lastOriginalIndex);
+                return lastSlotX(lastDisplayIndex, lastWindow.getStartPos(),
+                                 lastWindow.getEndPos(), position, scalePerIndex);
             }
 
             int s0 = displayStartPos[idx];
@@ -75,7 +88,10 @@ public final class FSTPositionMapper {
         if (idx < 0) return -1;
 
         if (idx >= hi) {
-            return idx * scalePerIndex;
+            // 同上：最后一个窗口的末端要落在槽的右边界。
+            FSTWindow lastWindow = windows.get(hi);
+            return lastSlotX(hi, lastWindow.getStartPos(), lastWindow.getEndPos(),
+                             position, scalePerIndex);
         }
 
         int s0 = windows.get(idx).getStartPos();
@@ -88,6 +104,20 @@ public final class FSTPositionMapper {
         if (frac > 1) frac = 1;
 
         return (idx + frac) * scalePerIndex;
+    }
+
+    /** 最后一个窗口槽内的位置映射：从窗口起点到终点对应槽的左边界到右边界。 */
+    private static double lastSlotX(int index, int start, int end, int position, double scale) {
+        if (position <= start) {
+            return index * scale;
+        }
+        if (end <= start) {
+            return (index + 1) * scale;
+        }
+        double fraction = (double) (position - start) / (double) (end - start);
+        if (fraction < 0) fraction = 0;
+        if (fraction > 1) fraction = 1;
+        return (index + fraction) * scale;
     }
 
     /** 返回 start[i] <= pos 的最大 i；若 pos 小于最小 start，则返回 0 */

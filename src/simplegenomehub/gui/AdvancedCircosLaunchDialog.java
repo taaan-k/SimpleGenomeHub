@@ -1,5 +1,9 @@
 package simplegenomehub.gui;
 
+import simplegenomehub.util.SpeciesDataEvents;
+
+import simplegenomehub.i18n.I18n;
+
 import biocjava.bioDoer.JIGplotToolkit.Circos.SuperCircos.AmazingSuperCircos2;
 import simplegenomehub.model.GenomeData;
 import simplegenomehub.model.SpeciesInfo;
@@ -38,7 +42,6 @@ import java.util.logging.Logger;
 public class AdvancedCircosLaunchDialog extends JDialog {
 
     private static final Logger logger = Logger.getLogger(AdvancedCircosLaunchDialog.class.getName());
-    private static final String DIALOG_TITLE = "One-step Circos";
     private static final String GENE_SET_NONE_OPTION = "<None>";
     private static final String LINK_TRACK_OPTION = "Link";
 
@@ -63,7 +66,7 @@ public class AdvancedCircosLaunchDialog extends JDialog {
 
     public AdvancedCircosLaunchDialog(Window parent, File projectDir, SpeciesInfo currentSpecies,
                                       SpeciesManager speciesManager) {
-        super(parent, DIALOG_TITLE, ModalityType.MODELESS);
+        super(parent, I18n.t("dialog.circos.title"), ModalityType.MODELESS);
         if (projectDir == null) {
             throw new IllegalArgumentException("Project directory cannot be null.");
         }
@@ -85,12 +88,12 @@ public class AdvancedCircosLaunchDialog extends JDialog {
     }
 
     private void initializeComponents() {
-        gcTrackCheckBox = createTrackCheckBox(CircosTrackGenerator.GC_TRACK_OPTION);
-        geneDensityTrackCheckBox = createTrackCheckBox(CircosTrackGenerator.GENE_DENSITY_TRACK_OPTION);
-        linkTrackCheckBox = createTrackCheckBox(LINK_TRACK_OPTION);
+        gcTrackCheckBox = createTrackCheckBox(trackLabel(CircosTrackGenerator.GC_TRACK_OPTION));
+        geneDensityTrackCheckBox = createTrackCheckBox(trackLabel(CircosTrackGenerator.GENE_DENSITY_TRACK_OPTION));
+        linkTrackCheckBox = createTrackCheckBox(trackLabel(LINK_TRACK_OPTION));
         linkReuseComboBox = new JComboBox<>();
         linkReuseComboBox.setPreferredSize(new Dimension(260, 32));
-        linkReuseComboBox.setToolTipText("Reuse an existing Genome Compare result or keep New Link.");
+        linkReuseComboBox.setToolTipText(I18n.t("dialog.circos.tip.reuseLink"));
 
         geneHighlightArea = new JTextArea(7, 28);
         geneHighlightArea.setLineWrap(false);
@@ -110,7 +113,7 @@ public class AdvancedCircosLaunchDialog extends JDialog {
         refreshReusableLinks();
         updateLinkReuseState();
 
-        startButton = new JButton("Start");
+        startButton = new JButton(I18n.t("common.start"));
         startButton.setFont(SimpleGenomeHubStyle.FONT_SANS_BOLD_18);
         startButton.setPreferredSize(new Dimension(140, 42));
         startButton.setFocusPainted(false);
@@ -121,6 +124,20 @@ public class AdvancedCircosLaunchDialog extends JDialog {
         field.setEditable(false);
         field.setBackground(Color.WHITE);
         return field;
+    }
+
+    /** Display label for a track option; the option value itself stays unchanged. */
+    private static String trackLabel(String option) {
+        if (CircosTrackGenerator.GC_TRACK_OPTION.equals(option)) {
+            return I18n.t("dialog.circos.track.gc");
+        }
+        if (CircosTrackGenerator.GENE_DENSITY_TRACK_OPTION.equals(option)) {
+            return I18n.t("dialog.circos.track.geneDensity");
+        }
+        if (LINK_TRACK_OPTION.equals(option)) {
+            return I18n.t("dialog.circos.track.link");
+        }
+        return option;
     }
 
     private JCheckBox createTrackCheckBox(String text) {
@@ -135,7 +152,7 @@ public class AdvancedCircosLaunchDialog extends JDialog {
         contentPanel.setBorder(BorderFactory.createEmptyBorder(24, 24, 24, 24));
         setContentPane(contentPanel);
 
-        JLabel titleLabel = new JLabel(DIALOG_TITLE, SwingConstants.CENTER);
+        JLabel titleLabel = new JLabel(I18n.t("dialog.circos.title"), SwingConstants.CENTER);
         titleLabel.setFont(SimpleGenomeHubStyle.FONT_SANS_BOLD_28);
         contentPanel.add(titleLabel, BorderLayout.NORTH);
 
@@ -154,7 +171,7 @@ public class AdvancedCircosLaunchDialog extends JDialog {
     private JPanel createGenomeInfoPanel() {
         JPanel panel = new JPanel(new BorderLayout());
         panel.setOpaque(false);
-        panel.setBorder(BorderFactory.createTitledBorder("Genome Info"));
+        panel.setBorder(BorderFactory.createTitledBorder(I18n.t("dialog.circos.section.genomeInfo")));
 
         JPanel contentPanel = new JPanel(new BorderLayout(0, 12));
         contentPanel.setOpaque(false);
@@ -178,7 +195,7 @@ public class AdvancedCircosLaunchDialog extends JDialog {
         gbc.gridy = 0;
         gbc.anchor = GridBagConstraints.WEST;
         gbc.insets = new Insets(0, 0, 6, 8);
-        panel.add(new JLabel("Genome"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.circos.label.genome")), gbc);
 
         gbc.gridx = 1;
         gbc.weightx = 1.0;
@@ -186,7 +203,7 @@ public class AdvancedCircosLaunchDialog extends JDialog {
         gbc.insets = new Insets(0, 0, 6, 0);
         panel.add(createReadOnlyField(currentSpecies != null
             ? currentSpecies.getSpeciesName() + " (" + currentSpecies.getVersion() + ")"
-            : "No primary species selected"), gbc);
+            : I18n.t("dialog.circos.label.noPrimarySpecies")), gbc);
 
         gbc.gridx = 0;
         gbc.gridy = 1;
@@ -195,7 +212,7 @@ public class AdvancedCircosLaunchDialog extends JDialog {
         gbc.weighty = 1.0;
         gbc.fill = GridBagConstraints.BOTH;
         gbc.insets = new Insets(0, 0, 0, 0);
-        panel.add(createChromosomeSelectionPanel("Chromosomes", chromosomeShowArea), gbc);
+        panel.add(createChromosomeSelectionPanel(I18n.t("dialog.circos.label.chromosomes"), chromosomeShowArea), gbc);
 
         return panel;
     }
@@ -211,7 +228,7 @@ public class AdvancedCircosLaunchDialog extends JDialog {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.weightx = 1.0;
         gbc.insets = new Insets(0, 0, 6, 0);
-        panel.add(new JLabel("Gene Highlight List"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.circos.label.geneHighlightList")), gbc);
 
         gbc.gridy = 1;
         gbc.weighty = 1.0;
@@ -225,7 +242,7 @@ public class AdvancedCircosLaunchDialog extends JDialog {
         gbc.weighty = 0.0;
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.insets = new Insets(12, 0, 6, 0);
-        panel.add(new JLabel("GeneSet"), gbc);
+        panel.add(new JLabel(I18n.t("dialog.circos.label.geneSet")), gbc);
 
         gbc.gridy = 3;
         gbc.insets = new Insets(0, 0, 6, 0);
@@ -233,7 +250,7 @@ public class AdvancedCircosLaunchDialog extends JDialog {
 
         gbc.gridy = 4;
         gbc.insets = new Insets(0, 0, 0, 0);
-        panel.add(createHintArea("Gene Highlight List and Selected GeneSet will be shown as labels."), gbc);
+        panel.add(createHintArea(I18n.t("dialog.circos.tip.highlightHint")), gbc);
         return panel;
     }
 
@@ -250,7 +267,7 @@ public class AdvancedCircosLaunchDialog extends JDialog {
     private JPanel createTrackInfoPanel() {
         JPanel panel = new JPanel(new GridBagLayout());
         panel.setOpaque(false);
-        panel.setBorder(BorderFactory.createTitledBorder("Track Info"));
+        panel.setBorder(BorderFactory.createTitledBorder(I18n.t("dialog.circos.section.trackInfo")));
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
@@ -334,8 +351,8 @@ public class AdvancedCircosLaunchDialog extends JDialog {
             setCursor(Cursor.getDefaultCursor());
             startButton.setEnabled(true);
             JOptionPane.showMessageDialog(this,
-                "Failed to prepare Circos settings:\n" + ex.getMessage(),
-                "Circos Settings Error",
+                I18n.t("dialog.circos.message.settingsFailed", "error", ex.getMessage()),
+                I18n.t("dialog.circos.dialogTitle.settingsError"),
                 JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -357,6 +374,7 @@ public class AdvancedCircosLaunchDialog extends JDialog {
             protected void done() {
                 try {
                     get();
+                    SpeciesDataEvents.fireChanged();
                     closeDialog();
                 } catch (Exception ex) {
                     Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
@@ -364,8 +382,8 @@ public class AdvancedCircosLaunchDialog extends JDialog {
                     setCursor(Cursor.getDefaultCursor());
                     startButton.setEnabled(true);
                     JOptionPane.showMessageDialog(AdvancedCircosLaunchDialog.this,
-                        "Failed to launch Advanced Circos:\n" + cause.getMessage(),
-                        "Advanced Circos Error",
+                        I18n.t("dialog.circos.message.launchFailed", "error", cause.getMessage()),
+                        I18n.t("speciesTree.dialogTitle.advancedCircosError"),
                         JOptionPane.ERROR_MESSAGE);
                     return;
                 }
@@ -662,7 +680,7 @@ public class AdvancedCircosLaunchDialog extends JDialog {
     private void refreshReusableLinks() {
         GenomeCompareExistingResultScanner.ReusableResult previouslySelected = getSelectedReusableLink();
         DefaultComboBoxModel<LinkChoiceItem> model = new DefaultComboBoxModel<>();
-        model.addElement(new LinkChoiceItem("New Link", null));
+        model.addElement(new LinkChoiceItem(I18n.t("dialog.circos.link.newLink"), null));
 
         if (currentSpecies != null) {
             List<String> selectedChromosomes = parseChromosomeList(chromosomeShowArea);

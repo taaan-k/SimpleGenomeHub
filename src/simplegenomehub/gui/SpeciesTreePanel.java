@@ -5,6 +5,7 @@ package simplegenomehub.gui;
 
 import simplegenomehub.blast.BlastConfig;
 import simplegenomehub.genomebrowser.GenomeBrowserFrame;
+import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.model.SpeciesManager;
 import simplegenomehub.population.fst.FST1JieMian1;
@@ -13,10 +14,16 @@ import simplegenomehub.population.fst.PopulationFstViewer;
 import simplegenomehub.population.fst.ResultDirectoryScanner;
 import simplegenomehub.util.fileio.DemoGeneSetGenerator;
 import simplegenomehub.util.fileio.DualSyntenyPlotLauncher;
+import simplegenomehub.util.NewResultTracker;
+import simplegenomehub.util.SpeciesDataEvents;
 import simplegenomehub.util.fileio.SetNoteSupport;
 import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.tree.*;
 import java.awt.*;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
@@ -29,7 +36,10 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.text.SimpleDateFormat;
 
 /**
@@ -48,9 +58,29 @@ public class SpeciesTreePanel extends JPanel {
     private DefaultMutableTreeNode rootNode;
     private List<SelectionListener> selectionListeners;
     private List<SpeciesInfo> filteredSpecies; // For search results
+    private JTextField genomeSearchField;
+    private JPopupMenu genomeSearchPopup;
+    private JList<SpeciesInfo> genomeSearchList;
+    private JScrollPane genomeSearchScroll;
+    private DefaultListModel<SpeciesInfo> genomeSearchModel;
+    private boolean updatingGenomeSearch;
     private Runnable refreshAction;
     private Runnable configurationAction;
     private Runnable importGenomeAction;
+    private final NewResultTracker newResultTracker;
+    private final Set<DefaultMutableTreeNode> newResultAncestors = new HashSet<>();
+    private final SpeciesDataEvents.Listener dataChangeListener;
+    private final AtomicBoolean refreshScheduled = new AtomicBoolean();
+
+    // Widgets whose text is rebuilt when the language changes.
+    private JLabel titleLabel;
+    private JLabel searchLabel;
+    private JButton configButton;
+    private JButton importGenomeButton;
+    private JButton refreshButton;
+    private JButton editButton;
+    private JButton deleteButton;
+    private JButton exportButton;
     
     /**
      * Selection listener interface
@@ -102,18 +132,32 @@ public class SpeciesTreePanel extends JPanel {
     public SpeciesTreePanel(SpeciesManager speciesManager) {
         this.speciesManager = speciesManager;
         this.selectionListeners = new ArrayList<>();
+        this.newResultTracker = NewResultTracker.forCurrentUser();
         
         initializeComponents();
         setupLayout();
         setupEventHandlers();
         buildTree();
+        refreshGenomeSearchOptions();
+
+        dataChangeListener = this::scheduleDataRefresh;
+        SpeciesDataEvents.addListener(dataChangeListener);
+    }
+
+    private void scheduleDataRefresh() {
+        if (refreshScheduled.compareAndSet(false, true)) {
+            SwingUtilities.invokeLater(() -> {
+                refreshScheduled.set(false);
+                refreshTree();
+            });
+        }
     }
     
     /**
      * Initialize components
      */
     private void initializeComponents() {
-        rootNode = new DefaultMutableTreeNode("Species Collection");
+        rootNode = new DefaultMutableTreeNode(I18n.t("speciesTree.root"));
         treeModel = new DefaultTreeModel(rootNode);
         speciesTree = new JTree(treeModel);
         
@@ -151,15 +195,15 @@ public class SpeciesTreePanel extends JPanel {
         headerPanel.setOpaque(false);
         headerPanel.setBorder(SimpleGenomeHubUi.createInnerPadding(2, 4, 12, 4));
 
-        JLabel titleLabel = new JLabel("Species Collection");
+        titleLabel = new JLabel(I18n.t("speciesTree.title"));
         titleLabel.setFont(SimpleGenomeHubStyle.FONT_SANS_BOLD_18);
         titleLabel.setForeground(SimpleGenomeHubUi.TITLE_BLUE);
         headerPanel.add(titleLabel, BorderLayout.WEST);
 
-        JButton configButton = SimpleGenomeHubUi.createSoftButton("Config", new Dimension(96, 34));
+        configButton = SimpleGenomeHubUi.createSoftButton(I18n.t("speciesTree.button.config"), new Dimension(96, 34));
         configButton.addActionListener(e -> triggerConfiguration());
 
-        JButton importGenomeButton = SimpleGenomeHubUi.createSoftButton("Import Genome", new Dimension(172, 34));
+        importGenomeButton = SimpleGenomeHubUi.createSoftButton(I18n.t("speciesTree.button.importGenome"), new Dimension(172, 34));
         importGenomeButton.addActionListener(e -> triggerImportGenome());
 
         JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
@@ -192,6 +236,8 @@ public class SpeciesTreePanel extends JPanel {
         toolPanel.setBorder(SimpleGenomeHubUi.createInnerPadding(12, 0, 0, 0));
         cardPanel.add(toolPanel, BorderLayout.SOUTH);
 
+        setLayout(new BorderLayout(0, 8));
+        add(createGenomeSearchPanel(), BorderLayout.NORTH);
         add(cardPanel, BorderLayout.CENTER);
     }
     
@@ -203,10 +249,10 @@ public class SpeciesTreePanel extends JPanel {
         panel.setOpaque(false);
 
         Dimension buttonSize = new Dimension(72, 34);
-        JButton refreshButton = SimpleGenomeHubUi.createSoftButton("Refresh", buttonSize);
-        JButton editButton = SimpleGenomeHubUi.createSoftButton("Edit", buttonSize);
-        JButton deleteButton = SimpleGenomeHubUi.createSoftButton("Delete", buttonSize);
-        JButton exportButton = SimpleGenomeHubUi.createSoftButton("Export", buttonSize);
+        refreshButton = SimpleGenomeHubUi.createSoftButton(I18n.t("speciesTree.button.refresh"), buttonSize);
+        editButton = SimpleGenomeHubUi.createSoftButton(I18n.t("speciesTree.button.edit"), buttonSize);
+        deleteButton = SimpleGenomeHubUi.createSoftButton(I18n.t("speciesTree.button.delete"), buttonSize);
+        exportButton = SimpleGenomeHubUi.createSoftButton(I18n.t("speciesTree.button.export"), buttonSize);
 
         refreshButton.addActionListener(e -> triggerRefresh());
         editButton.addActionListener(e -> editSelectedSpecies());
@@ -272,7 +318,9 @@ public class SpeciesTreePanel extends JPanel {
         speciesTree.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
-                if (SwingUtilities.isRightMouseButton(e)) {
+                if (SwingUtilities.isLeftMouseButton(e)) {
+                    markResultNodeSeen(e);
+                } else if (SwingUtilities.isRightMouseButton(e)) {
                     showContextMenu(e);
                 }
             }
@@ -283,6 +331,7 @@ public class SpeciesTreePanel extends JPanel {
      * Build the species tree
      */
     private void buildTree() {
+        TreeViewState viewState = captureTreeViewState();
         rootNode.removeAllChildren();
         
         // Use filtered species if available, otherwise use all species
@@ -307,7 +356,8 @@ public class SpeciesTreePanel extends JPanel {
                 rootNode.add(speciesNode);
             } else {
                 // Multiple versions - create group node
-                DefaultMutableTreeNode groupNode = new DefaultMutableTreeNode(speciesName + " (" + versions.size() + " versions)");
+                DefaultMutableTreeNode groupNode = new DefaultMutableTreeNode(
+                    I18n.t("speciesTree.versionGroup", "name", speciesName, "count", versions.size()));
                 
                 // Sort versions
                 versions.sort((s1, s2) -> s1.getVersion().compareToIgnoreCase(s2.getVersion()));
@@ -325,20 +375,236 @@ public class SpeciesTreePanel extends JPanel {
         treeModel.reload();
 
         // Update root node display
-        String rootTitle = filteredSpecies != null ? 
-            "Search Results (" + allSpecies.size() + " species)" :
-            "Species Collection (" + allSpecies.size() + " species)";
+        String rootTitle = filteredSpecies != null
+            ? I18n.t("speciesTree.searchResults", "count", allSpecies.size())
+            : I18n.t("speciesTree.rootWithCount", "count", allSpecies.size());
         rootNode.setUserObject(rootTitle);
         treeModel.nodeChanged(rootNode);
 
         speciesTree.expandRow(0);
+        if (filteredSpecies == null) {
+            refreshNewResults();
+        } else {
+            // A search filter temporarily hides some species; pruning the tracker now would
+            // make their results look new again when the filter is cleared.
+            rebuildNewResultAncestors();
+        }
+
+        restoreTreeViewState(viewState);
     }
     
     /**
      * Refresh the tree
      */
     public void refreshTree() {
+        refreshGenomeSearchOptions();
         buildTree();
+    }
+
+    /** Recomputes which result leaves are new and which parents must show the red dot. */
+    private void refreshNewResults() {
+        List<File> resultPaths = new ArrayList<>();
+        collectTrackedResultFiles(rootNode, resultPaths);
+        newResultTracker.refresh(resultPaths);
+        rebuildNewResultAncestors();
+        speciesTree.repaint();
+    }
+
+    private void collectTrackedResultFiles(DefaultMutableTreeNode node, List<File> resultPaths) {
+        if (node == null) {
+            return;
+        }
+        Object userObject = node.getUserObject();
+        if (userObject instanceof TreeFileNodeData) {
+            TreeFileNodeData data = (TreeFileNodeData) userObject;
+            if (data.isTrackedResult() && data.getFile() != null) {
+                resultPaths.add(data.getFile());
+            }
+        }
+        for (int i = 0; i < node.getChildCount(); i++) {
+            collectTrackedResultFiles((DefaultMutableTreeNode) node.getChildAt(i), resultPaths);
+        }
+    }
+
+    private void rebuildNewResultAncestors() {
+        newResultAncestors.clear();
+        collectNewResultAncestors(rootNode);
+    }
+
+    private void collectNewResultAncestors(DefaultMutableTreeNode node) {
+        if (node == null) {
+            return;
+        }
+        if (isNewTrackedResult(node)) {
+            Object[] path = node.getPath();
+            for (int i = 0; i < path.length - 1; i++) {
+                DefaultMutableTreeNode ancestor = (DefaultMutableTreeNode) path[i];
+                if (ancestor != rootNode) {
+                    newResultAncestors.add(ancestor);
+                }
+            }
+        }
+        for (int i = 0; i < node.getChildCount(); i++) {
+            collectNewResultAncestors((DefaultMutableTreeNode) node.getChildAt(i));
+        }
+    }
+
+    private boolean isNewTrackedResult(DefaultMutableTreeNode node) {
+        if (node == null || !(node.getUserObject() instanceof TreeFileNodeData)) {
+            return false;
+        }
+        TreeFileNodeData data = (TreeFileNodeData) node.getUserObject();
+        return data.isTrackedResult()
+            && data.getFile() != null
+            && newResultTracker.isNew(data.getFile());
+    }
+
+    /** A left click on a result leaf acknowledges it; clicking a parent does not clear children. */
+    private void markResultNodeSeen(MouseEvent event) {
+        TreePath path = speciesTree.getPathForLocation(event.getX(), event.getY());
+        if (path == null) {
+            return;
+        }
+        Object last = path.getLastPathComponent();
+        if (!(last instanceof DefaultMutableTreeNode)) {
+            return;
+        }
+        DefaultMutableTreeNode node = (DefaultMutableTreeNode) last;
+        if (!isNewTrackedResult(node)) {
+            return;
+        }
+        TreeFileNodeData data = (TreeFileNodeData) node.getUserObject();
+        newResultTracker.markSeen(data.getFile());
+        rebuildNewResultAncestors();
+        treeModel.nodeChanged(node);
+        speciesTree.repaint();
+    }
+
+    private TreeViewState captureTreeViewState() {
+        TreeViewState state = new TreeViewState();
+        int rows = speciesTree.getRowCount();
+        for (int row = 0; row < rows; row++) {
+            TreePath path = speciesTree.getPathForRow(row);
+            if (path == null) {
+                continue;
+            }
+            if (speciesTree.isExpanded(path)) {
+                state.expanded.add(pathSignatures(path));
+            }
+            if (speciesTree.isPathSelected(path)) {
+                state.selected = pathSignatures(path);
+            }
+        }
+        return state;
+    }
+
+    private List<String> pathSignatures(TreePath path) {
+        List<String> signatures = new ArrayList<>();
+        for (Object component : path.getPath()) {
+            signatures.add(nodeSignature((DefaultMutableTreeNode) component));
+        }
+        return signatures;
+    }
+
+    private static String nodeSignature(DefaultMutableTreeNode node) {
+        if (node == null || node.getParent() == null) {
+            return "root";
+        }
+        Object userObject = node.getUserObject();
+        if (userObject instanceof SpeciesInfo) {
+            return "species:" + ((SpeciesInfo) userObject).getSpeciesDirectoryName();
+        }
+        if (userObject instanceof TreeSectionNodeData) {
+            TreeSectionNodeData data = (TreeSectionNodeData) userObject;
+            File directory = data.getDirectory();
+            return "section:" + (directory != null ? directory.getAbsolutePath() : data.toString());
+        }
+        if (userObject instanceof TreeFileNodeData) {
+            TreeFileNodeData data = (TreeFileNodeData) userObject;
+            File file = data.getFile();
+            return "file:" + (file != null ? file.getAbsolutePath() : data.getDisplayText());
+        }
+        return "text:" + String.valueOf(userObject);
+    }
+
+    private void restoreTreeViewState(TreeViewState state) {
+        if (state == null) {
+            return;
+        }
+        for (List<String> signatures : state.expanded) {
+            TreePath path = findPathBySignatures(signatures);
+            if (path != null) {
+                speciesTree.expandPath(path);
+            }
+        }
+        if (state.selected != null) {
+            TreePath path = findPathBySignatures(state.selected);
+            if (path != null) {
+                speciesTree.setSelectionPath(path);
+            }
+        }
+    }
+
+    private TreePath findPathBySignatures(List<String> signatures) {
+        if (signatures == null || signatures.isEmpty() || !"root".equals(signatures.get(0))) {
+            return null;
+        }
+        TreePath path = new TreePath(rootNode);
+        for (int i = 1; i < signatures.size(); i++) {
+            DefaultMutableTreeNode current = (DefaultMutableTreeNode) path.getLastPathComponent();
+            DefaultMutableTreeNode match = null;
+            for (int childIndex = 0; childIndex < current.getChildCount(); childIndex++) {
+                DefaultMutableTreeNode child = (DefaultMutableTreeNode) current.getChildAt(childIndex);
+                if (signatures.get(i).equals(nodeSignature(child))) {
+                    match = child;
+                    break;
+                }
+            }
+            if (match == null) {
+                return null;
+            }
+            path = path.pathByAddingChild(match);
+        }
+        return path;
+    }
+
+    private static final class TreeViewState {
+        private final List<List<String>> expanded = new ArrayList<>();
+        private List<String> selected;
+    }
+
+    /** Redraws the text of this long-lived panel after a language switch. */
+    public void applyLanguage() {
+        if (titleLabel != null) {
+            titleLabel.setText(I18n.t("speciesTree.title"));
+        }
+        if (searchLabel != null) {
+            searchLabel.setText(I18n.t("speciesTree.search"));
+        }
+        if (genomeSearchField != null) {
+            genomeSearchField.setToolTipText(I18n.t("speciesTree.searchTip"));
+        }
+        if (configButton != null) {
+            configButton.setText(I18n.t("speciesTree.button.config"));
+        }
+        if (importGenomeButton != null) {
+            importGenomeButton.setText(I18n.t("speciesTree.button.importGenome"));
+        }
+        if (refreshButton != null) {
+            refreshButton.setText(I18n.t("speciesTree.button.refresh"));
+        }
+        if (editButton != null) {
+            editButton.setText(I18n.t("speciesTree.button.edit"));
+        }
+        if (deleteButton != null) {
+            deleteButton.setText(I18n.t("speciesTree.button.delete"));
+        }
+        if (exportButton != null) {
+            exportButton.setText(I18n.t("speciesTree.button.export"));
+        }
+        buildTree();
+        revalidate();
+        repaint();
     }
     
     /**
@@ -356,7 +622,233 @@ public class SpeciesTreePanel extends JPanel {
         this.filteredSpecies = null;
         buildTree();
     }
-    
+
+    private JPanel createGenomeSearchPanel() {
+        JPanel panel = new JPanel(new BorderLayout(8, 0));
+        panel.setOpaque(false);
+        panel.setBorder(SimpleGenomeHubUi.createInnerPadding(0, 4, 8, 4));
+
+        searchLabel = new JLabel(I18n.t("speciesTree.search"));
+        searchLabel.setFont(SimpleGenomeHubStyle.FONT_SANS_PLAIN_12);
+        searchLabel.setForeground(new Color(70, 90, 115));
+
+        genomeSearchField = new JTextField();
+        genomeSearchField.setToolTipText(I18n.t("speciesTree.searchTip"));
+        genomeSearchField.getDocument().addDocumentListener(new DocumentListener() {
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                scheduleGenomeSearchUpdate();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                scheduleGenomeSearchUpdate();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                scheduleGenomeSearchUpdate();
+            }
+        });
+        genomeSearchField.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                switch (e.getKeyCode()) {
+                    case KeyEvent.VK_DOWN:
+                        moveGenomeSearchSelection(1);
+                        e.consume();
+                        break;
+                    case KeyEvent.VK_UP:
+                        moveGenomeSearchSelection(-1);
+                        e.consume();
+                        break;
+                    case KeyEvent.VK_ENTER:
+                        acceptGenomeSearchSelection();
+                        e.consume();
+                        break;
+                    case KeyEvent.VK_ESCAPE:
+                        hideGenomeSearchPopup();
+                        e.consume();
+                        break;
+                    default:
+                        break;
+                }
+            }
+        });
+
+        genomeSearchModel = new DefaultListModel<>();
+        genomeSearchList = new JList<>(genomeSearchModel);
+        genomeSearchList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        genomeSearchList.setCellRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                                                          boolean isSelected, boolean cellHasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+                if (value instanceof SpeciesInfo) {
+                    setText(((SpeciesInfo) value).getDisplayName());
+                }
+                return this;
+            }
+        });
+        genomeSearchList.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                if (e.getClickCount() == 1) {
+                    acceptGenomeSearchSelection();
+                }
+            }
+        });
+
+        genomeSearchList.setFixedCellHeight(22);
+        genomeSearchScroll = new JScrollPane(genomeSearchList);
+        genomeSearchScroll.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        genomeSearchScroll.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        genomeSearchScroll.setBorder(BorderFactory.createLineBorder(new Color(202, 218, 236)));
+
+        genomeSearchPopup = new JPopupMenu();
+        genomeSearchPopup.setFocusable(false);
+        genomeSearchPopup.setLayout(new BorderLayout());
+        genomeSearchPopup.add(genomeSearchScroll, BorderLayout.CENTER);
+
+        panel.add(searchLabel, BorderLayout.WEST);
+        panel.add(genomeSearchField, BorderLayout.CENTER);
+        return panel;
+    }
+
+    private void scheduleGenomeSearchUpdate() {
+        if (updatingGenomeSearch) {
+            return;
+        }
+        SwingUtilities.invokeLater(this::updateGenomeSearchSuggestions);
+    }
+
+    private void updateGenomeSearchSuggestions() {
+        if (genomeSearchField == null || genomeSearchModel == null) {
+            return;
+        }
+        if (!genomeSearchField.isShowing() || !genomeSearchField.hasFocus()) {
+            hideGenomeSearchPopup();
+            return;
+        }
+
+        String typed = genomeSearchField.getText();
+        String normalized = typed == null ? "" : typed.trim().toLowerCase(Locale.ROOT);
+        List<SpeciesInfo> matches = new ArrayList<>();
+        for (SpeciesInfo species : speciesManager.getAllSpecies()) {
+            String label = species.getDisplayName();
+            if (normalized.isEmpty()
+                    || (label != null && label.toLowerCase(Locale.ROOT).contains(normalized))) {
+                matches.add(species);
+            }
+        }
+        matches.sort(Comparator.comparing(
+            (SpeciesInfo species) -> species.getDisplayName() == null ? "" : species.getDisplayName(),
+            String.CASE_INSENSITIVE_ORDER));
+
+        updatingGenomeSearch = true;
+        try {
+            genomeSearchModel.clear();
+            for (SpeciesInfo species : matches) {
+                genomeSearchModel.addElement(species);
+            }
+        } finally {
+            updatingGenomeSearch = false;
+        }
+
+        if (genomeSearchModel.isEmpty()) {
+            hideGenomeSearchPopup();
+            return;
+        }
+        showGenomeSearchPopup();
+    }
+
+    private void showGenomeSearchPopup() {
+        if (genomeSearchPopup == null || genomeSearchField == null || genomeSearchModel == null) {
+            return;
+        }
+        int rowHeight = 22;
+        int maxVisibleRows = 4;
+        int maxPopupWidth = 640;
+        int total = genomeSearchModel.getSize();
+        int rows = Math.max(1, Math.min(total, maxVisibleRows));
+        genomeSearchList.setFixedCellHeight(rowHeight);
+        genomeSearchList.setVisibleRowCount(rows);
+
+        int contentWidth = measureGenomeListContentWidth();
+        int width = Math.max(Math.max(genomeSearchField.getWidth(), 280), Math.min(contentWidth + 28, maxPopupWidth));
+
+        int height = rows * rowHeight + 8;
+        if (contentWidth + 28 > maxPopupWidth) {
+            height += 18;
+        }
+
+        genomeSearchPopup.setPopupSize(width, height);
+        genomeSearchPopup.setPreferredSize(new Dimension(width, height));
+        if (genomeSearchPopup.isVisible()) {
+            genomeSearchPopup.setSize(width, height);
+            genomeSearchPopup.validate();
+            genomeSearchPopup.repaint();
+        } else {
+            genomeSearchPopup.show(genomeSearchField, 0, genomeSearchField.getHeight());
+        }
+        if (genomeSearchList.getSelectedIndex() < 0 && total > 0) {
+            genomeSearchList.setSelectedIndex(0);
+        }
+    }
+
+    private int measureGenomeListContentWidth() {
+        if (genomeSearchList == null || genomeSearchModel == null) {
+            return 0;
+        }
+        int width = 0;
+        ListCellRenderer<? super SpeciesInfo> renderer = genomeSearchList.getCellRenderer();
+        for (int i = 0; i < genomeSearchModel.getSize(); i++) {
+            Component cell = renderer.getListCellRendererComponent(
+                genomeSearchList, genomeSearchModel.get(i), i, false, false);
+            width = Math.max(width, cell.getPreferredSize().width);
+        }
+        return width;
+    }
+
+    private void hideGenomeSearchPopup() {
+        if (genomeSearchPopup != null && genomeSearchPopup.isVisible()) {
+            genomeSearchPopup.setVisible(false);
+        }
+    }
+
+    private void moveGenomeSearchSelection(int delta) {
+        if (genomeSearchModel == null || genomeSearchModel.isEmpty()) {
+            return;
+        }
+        int index = genomeSearchList.getSelectedIndex() + delta;
+        index = Math.max(0, Math.min(genomeSearchModel.getSize() - 1, index));
+        genomeSearchList.setSelectedIndex(index);
+        genomeSearchList.ensureIndexIsVisible(index);
+    }
+
+    private void acceptGenomeSearchSelection() {
+        SpeciesInfo selected = genomeSearchList == null ? null : genomeSearchList.getSelectedValue();
+        if (selected == null && genomeSearchModel != null && !genomeSearchModel.isEmpty()) {
+            selected = genomeSearchModel.getElementAt(0);
+        }
+        if (selected == null) {
+            return;
+        }
+        hideGenomeSearchPopup();
+        updatingGenomeSearch = true;
+        try {
+            genomeSearchField.setText(selected.getDisplayName());
+        } finally {
+            updatingGenomeSearch = false;
+        }
+        selectSpecies(selected);
+        genomeSearchField.transferFocus();
+    }
+
+    private void refreshGenomeSearchOptions() {
+        hideGenomeSearchPopup();
+    }
+
     /**
      * Add selection listener
      */
@@ -412,8 +904,8 @@ public class SpeciesTreePanel extends JPanel {
         DefaultMutableTreeNode selectedNode = (DefaultMutableTreeNode) speciesTree.getLastSelectedPathComponent();
         if (selectedNode == null) {
             JOptionPane.showMessageDialog(this,
-                "Please select a species, folder, or file to delete.",
-                "Nothing Selected",
+                I18n.t("speciesTree.message.nothingSelected"),
+                I18n.t("speciesTree.dialogTitle.nothingSelected"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -431,9 +923,9 @@ public class SpeciesTreePanel extends JPanel {
         SpeciesInfo selected = getSpeciesFromNode(selectedNode);
         if (selected != null) {
             int result = JOptionPane.showConfirmDialog(this,
-                "Are you sure you want to delete species: " + selected.getSpeciesDirectoryName() + "?\n" +
-                "This will permanently delete all associated files.",
-                "Confirm Deletion",
+                I18n.t("speciesTree.message.confirmDeleteSpecies",
+                    "name", selected.getSpeciesDirectoryName()),
+                I18n.t("speciesTree.dialogTitle.confirmDeletion"),
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE);
                 
@@ -442,8 +934,8 @@ public class SpeciesTreePanel extends JPanel {
                     selected.getSpeciesName(), selected.getVersion());
                 if (!success) {
                     JOptionPane.showMessageDialog(this,
-                        "Failed to delete species. Some files may still exist.",
-                        "Deletion Failed",
+                        I18n.t("speciesTree.message.deleteFailed"),
+                        I18n.t("speciesTree.dialogTitle.deletionFailed"),
                         JOptionPane.ERROR_MESSAGE);
                 }
             }
@@ -451,8 +943,8 @@ public class SpeciesTreePanel extends JPanel {
         }
 
         JOptionPane.showMessageDialog(this,
-            "The selected node cannot be deleted.",
-            "Delete Not Available",
+            I18n.t("speciesTree.message.notDeletable"),
+            I18n.t("speciesTree.dialogTitle.deleteNotAvailable"),
             JOptionPane.INFORMATION_MESSAGE);
     }
     
@@ -465,8 +957,8 @@ public class SpeciesTreePanel extends JPanel {
         List<SpeciesInfo> availableSpecies = speciesManager.getAllSpecies();
         if (availableSpecies.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "There are no species available to export.",
-                "No Species Available",
+                I18n.t("speciesTree.message.noSpeciesToExport"),
+                I18n.t("speciesTree.dialogTitle.noSpeciesAvailable"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -484,22 +976,23 @@ public class SpeciesTreePanel extends JPanel {
         SpeciesInfo species = getSpeciesFromNode(node);
         if (species == null) {
             JOptionPane.showMessageDialog(this,
-                "Unable to resolve the genome unit for the genome browser.",
-                "Genome Browser", JOptionPane.WARNING_MESSAGE);
+                I18n.t("speciesTree.message.genomeUnitMissing"),
+                I18n.t("speciesTree.dialogTitle.genomeBrowser"), JOptionPane.WARNING_MESSAGE);
             return;
         }
         File genome = species.getGenomeFile();
         if (genome == null || !genome.isFile()) {
             JOptionPane.showMessageDialog(this,
-                "No genome FASTA file was found for this genome unit.",
-                "Genome Browser", JOptionPane.WARNING_MESSAGE);
+                I18n.t("speciesTree.message.genomeFileMissing"),
+                I18n.t("speciesTree.dialogTitle.genomeBrowser"), JOptionPane.WARNING_MESSAGE);
             return;
         }
         File annotation = species.getAnnotationFile();
         if (annotation != null && !annotation.isFile()) {
             annotation = null;
         }
-        String title = species.getSpeciesName() + " " + species.getVersion() + " - Genome Browser";
+        String title = I18n.t("speciesTree.browserTitle",
+            "name", species.getSpeciesName(), "version", species.getVersion());
         GenomeBrowserFrame.open(SwingUtilities.getWindowAncestor(this), genome, annotation, title,
             species, speciesManager);
     }
@@ -511,8 +1004,8 @@ public class SpeciesTreePanel extends JPanel {
                 Desktop.getDesktop().open(selected.getSpeciesDir());
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(this,
-                    "Failed to open directory:\n" + ex.getMessage(),
-                    "Open Directory Failed",
+                    I18n.t("speciesTree.message.openDirectoryFailed", "error", ex.getMessage()),
+                    I18n.t("speciesTree.dialogTitle.openDirectoryFailed"),
                     JOptionPane.ERROR_MESSAGE);
             }
         }
@@ -535,13 +1028,13 @@ public class SpeciesTreePanel extends JPanel {
                 if (data.isGeneSetFile()) {
                     boolean isRegionSet =
                         GeneSetFileSupport.detectSetKind(data.getFile()) == GeneSetFileSupport.SetKind.REGION;
-                    JMenuItem openFilePathItem = new JMenuItem("Open File Path");
-                    JMenuItem editItem = new JMenuItem("Edit");
-                    JMenuItem runRegionSequenceBlastItem = new JMenuItem("Run Region Sequence BLAST");
-                    JMenuItem runTranscriptBlastItem = new JMenuItem("Run Transcript BLAST");
-                    JMenuItem runCdsBlastItem = new JMenuItem("Run CDS BLAST");
-                    JMenuItem runProteinBlastItem = new JMenuItem("Run Protein BLAST");
-                    JMenuItem deleteItem = new JMenuItem("Delete");
+                    JMenuItem openFilePathItem = new JMenuItem(I18n.t("speciesTree.menu.openFilePath"));
+                    JMenuItem editItem = new JMenuItem(I18n.t("speciesTree.menu.edit"));
+                    JMenuItem runRegionSequenceBlastItem = new JMenuItem(I18n.t("speciesTree.menu.runRegionSequenceBlast"));
+                    JMenuItem runTranscriptBlastItem = new JMenuItem(I18n.t("speciesTree.menu.runTranscriptBlast"));
+                    JMenuItem runCdsBlastItem = new JMenuItem(I18n.t("speciesTree.menu.runCdsBlast"));
+                    JMenuItem runProteinBlastItem = new JMenuItem(I18n.t("speciesTree.menu.runProteinBlast"));
+                    JMenuItem deleteItem = new JMenuItem(I18n.t("speciesTree.menu.delete"));
 
                     openFilePathItem.addActionListener(ev -> openTreeNodeDirectory(data));
                     editItem.addActionListener(ev -> editGeneSetFile(node, data));
@@ -569,35 +1062,35 @@ public class SpeciesTreePanel extends JPanel {
                     return;
                 }
 
-                JMenuItem openDirectoryItem = new JMenuItem("Open Directory");
+                JMenuItem openDirectoryItem = new JMenuItem(I18n.t("speciesTree.menu.openDirectory"));
                 if (data.isAdvanceCircosProject()) {
-                    JMenuItem openWithAdvanceCircosItem = new JMenuItem("Open with AdvanceCircos");
+                    JMenuItem openWithAdvanceCircosItem = new JMenuItem(I18n.t("speciesTree.menu.openWithAdvanceCircos"));
                     openWithAdvanceCircosItem.addActionListener(ev -> openWithAdvanceCircos(data));
                     contextMenu.add(openWithAdvanceCircosItem);
                 }
                 if (data.isMultipleSyntenyProject()) {
-                    JMenuItem openWithMultipleSyntenyItem = new JMenuItem("Open with Multiple Synteny Viewer");
+                    JMenuItem openWithMultipleSyntenyItem = new JMenuItem(I18n.t("speciesTree.menu.openWithMultipleSynteny"));
                     openWithMultipleSyntenyItem.addActionListener(ev -> openWithMultipleSyntenyViewer(data));
                     contextMenu.add(openWithMultipleSyntenyItem);
                 }
                 if (data.isGenomeCompareProject()) {
-                    JMenuItem openWithDualSyntenyPlotItem = new JMenuItem("Open with Dual Synteny Plot");
+                    JMenuItem openWithDualSyntenyPlotItem = new JMenuItem(I18n.t("speciesTree.menu.openWithDualSyntenyPlot"));
                     openWithDualSyntenyPlotItem.addActionListener(ev -> openWithDualSyntenyPlot(data));
                     contextMenu.add(openWithDualSyntenyPlotItem);
                 }
                 if (data.isFstResultFolder()) {
-                    JMenuItem openFstResultsItem = new JMenuItem("Open FST Results");
+                    JMenuItem openFstResultsItem = new JMenuItem(I18n.t("speciesTree.menu.openFstResults"));
                     openFstResultsItem.addActionListener(ev -> openFstResults(data));
                     contextMenu.add(openFstResultsItem);
                 }
                 if (isFstRunNode(node, data, getSpeciesFromNode(node))) {
-                    JMenuItem openStrategyItem = new JMenuItem("Open Comparison Strategy");
-                    openStrategyItem.setToolTipText(
-                        "Re-open this run's groups and comparison strategy, then append new comparisons");
+                    JMenuItem openStrategyItem = new JMenuItem(I18n.t("speciesTree.menu.openComparisonStrategy"));
+                    openStrategyItem.setToolTipText(I18n.t("speciesTree.menu.openComparisonStrategyTip"));
                     openStrategyItem.addActionListener(ev -> openFstComparisonStrategy(node, data));
                     contextMenu.add(openStrategyItem);
                 }
-                JMenuItem deleteItem = new JMenuItem(data.isDirectory() ? "Delete Folder" : "Delete File");
+                JMenuItem deleteItem = new JMenuItem(I18n.t(data.isDirectory()
+                    ? "speciesTree.menu.deleteFolder" : "speciesTree.menu.deleteFile"));
                 openDirectoryItem.addActionListener(ev -> openTreeNodeDirectory(data));
                 if (contextMenu.getComponentCount() > 0) {
                     contextMenu.addSeparator();
@@ -612,8 +1105,8 @@ public class SpeciesTreePanel extends JPanel {
                 TreeSectionNodeData data = (TreeSectionNodeData) userObject;
 
                 JPopupMenu contextMenu = new JPopupMenu();
-                JMenuItem openDirectoryItem = new JMenuItem("Open Directory");
-                JMenuItem deleteItem = new JMenuItem("Delete Folder");
+                JMenuItem openDirectoryItem = new JMenuItem(I18n.t("speciesTree.menu.openDirectory"));
+                JMenuItem deleteItem = new JMenuItem(I18n.t("speciesTree.menu.deleteFolder"));
                 openDirectoryItem.addActionListener(ev -> openTreeSectionDirectory(data));
                 deleteItem.addActionListener(ev -> deleteSelectedSpecies());
                 contextMenu.add(openDirectoryItem);
@@ -629,13 +1122,13 @@ public class SpeciesTreePanel extends JPanel {
                 
                 JPopupMenu contextMenu = new JPopupMenu();
                 
-                JMenuItem editItem = new JMenuItem("Edit Species");
-                JMenuItem deleteItem = new JMenuItem("Delete Species");
-                JMenuItem exportItem = new JMenuItem("Export Data");
-                JMenuItem openDirectoryItem = new JMenuItem("Open Directory");
-                JMenuItem viewStatsItem = new JMenuItem("View Statistics");
-                JMenuItem demoGeneSetItem = new JMenuItem("Random Gene Set");
-                JMenuItem genomeBrowserItem = new JMenuItem("Browse Genome");
+                JMenuItem editItem = new JMenuItem(I18n.t("speciesTree.menu.editSpecies"));
+                JMenuItem deleteItem = new JMenuItem(I18n.t("speciesTree.menu.deleteSpecies"));
+                JMenuItem exportItem = new JMenuItem(I18n.t("speciesTree.menu.exportData"));
+                JMenuItem openDirectoryItem = new JMenuItem(I18n.t("speciesTree.menu.openDirectory"));
+                JMenuItem viewStatsItem = new JMenuItem(I18n.t("speciesTree.menu.viewStatistics"));
+                JMenuItem demoGeneSetItem = new JMenuItem(I18n.t("speciesTree.menu.randomGeneSet"));
+                JMenuItem genomeBrowserItem = new JMenuItem(I18n.t("speciesTree.menu.browseGenome"));
                 
                 editItem.addActionListener(ev -> editSelectedSpecies());
                 deleteItem.addActionListener(ev -> deleteSelectedSpecies());
@@ -647,7 +1140,7 @@ public class SpeciesTreePanel extends JPanel {
                 SpeciesInfo browserSpecies = getSpeciesFromNode(node);
                 File browserGenomeFile = browserSpecies == null ? null : browserSpecies.getGenomeFile();
                 genomeBrowserItem.setEnabled(browserGenomeFile != null && browserGenomeFile.isFile());
-                genomeBrowserItem.setToolTipText("Open this genome in the standalone genome browser");
+                genomeBrowserItem.setToolTipText(I18n.t("speciesTree.menu.browseGenomeTip"));
                 
                 contextMenu.add(editItem);
                 contextMenu.add(deleteItem);
@@ -669,8 +1162,8 @@ public class SpeciesTreePanel extends JPanel {
         SpeciesInfo species = getSpeciesFromNode(node);
         if (species == null) {
             JOptionPane.showMessageDialog(this,
-                "Unable to resolve the selected GeneSet folder to a species.",
-                "Random Gene Set Failed",
+                I18n.t("speciesTree.message.randomGeneSetResolveFailed"),
+                I18n.t("speciesTree.dialogTitle.randomGeneSetFailed"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -682,15 +1175,15 @@ public class SpeciesTreePanel extends JPanel {
             selectSpecies(species);
             notifySelectionListeners(species);
             JOptionPane.showMessageDialog(this,
-                "Random Gene Set created successfully:\n"
-                    + result.getOutputFile().getName() + "\n"
-                    + "Representative transcripts: " + result.getSelectedTranscriptCount(),
-                "Random Gene Set Created",
+                I18n.t("speciesTree.message.randomGeneSetCreated",
+                    "file", result.getOutputFile().getName(),
+                    "count", result.getSelectedTranscriptCount()),
+                I18n.t("speciesTree.dialogTitle.randomGeneSetCreated"),
                 JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this,
-                "Failed to create Random Gene Set:\n" + ex.getMessage(),
-                "Random Gene Set Failed",
+                I18n.t("speciesTree.message.randomGeneSetCreateFailed", "error", ex.getMessage()),
+                I18n.t("speciesTree.dialogTitle.randomGeneSetFailed"),
                 JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -698,8 +1191,8 @@ public class SpeciesTreePanel extends JPanel {
     private void editGeneSetFile(DefaultMutableTreeNode node, TreeFileNodeData data) {
         if (data == null || data.getFile() == null || !data.getFile().exists()) {
             JOptionPane.showMessageDialog(this,
-                "The selected file no longer exists.",
-                "Edit Failed",
+                I18n.t("speciesTree.message.editFileMissing"),
+                I18n.t("speciesTree.dialogTitle.editFailed"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -707,8 +1200,8 @@ public class SpeciesTreePanel extends JPanel {
         SpeciesInfo species = getSpeciesFromNode(node);
         if (species == null) {
             JOptionPane.showMessageDialog(this,
-                "Unable to resolve the selected gene set to a species.",
-                "Edit Failed",
+                I18n.t("speciesTree.message.editResolveFailed"),
+                I18n.t("speciesTree.dialogTitle.editFailed"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -735,8 +1228,8 @@ public class SpeciesTreePanel extends JPanel {
                              BlastConfig.SequenceType sequenceType) {
         if (data == null || data.getFile() == null || !data.getFile().exists()) {
             JOptionPane.showMessageDialog(this,
-                "The selected set file no longer exists.",
-                "Run BLAST Failed",
+                I18n.t("speciesTree.message.blastFileMissing"),
+                I18n.t("speciesTree.dialogTitle.runBlastFailed"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -744,8 +1237,8 @@ public class SpeciesTreePanel extends JPanel {
         SpeciesInfo species = getSpeciesFromNode(node);
         if (species == null) {
             JOptionPane.showMessageDialog(this,
-                "Unable to resolve the selected set to a species.",
-                "Run BLAST Failed",
+                I18n.t("speciesTree.message.blastSetResolveFailed"),
+                I18n.t("speciesTree.dialogTitle.runBlastFailed"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -760,8 +1253,8 @@ public class SpeciesTreePanel extends JPanel {
     private void runRegionSequenceBlast(DefaultMutableTreeNode node, TreeFileNodeData data) {
         if (data == null || data.getFile() == null || !data.getFile().exists()) {
             JOptionPane.showMessageDialog(this,
-                "The selected region set file no longer exists.",
-                "Run BLAST Failed",
+                I18n.t("speciesTree.message.regionFileMissing"),
+                I18n.t("speciesTree.dialogTitle.runBlastFailed"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -769,8 +1262,8 @@ public class SpeciesTreePanel extends JPanel {
         SpeciesInfo species = getSpeciesFromNode(node);
         if (species == null) {
             JOptionPane.showMessageDialog(this,
-                "Unable to resolve the selected region set to a species.",
-                "Run BLAST Failed",
+                I18n.t("speciesTree.message.regionResolveFailed"),
+                I18n.t("speciesTree.dialogTitle.runBlastFailed"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -797,8 +1290,8 @@ public class SpeciesTreePanel extends JPanel {
     private void openDirectory(File directory) {
         if (directory == null || !directory.exists()) {
             JOptionPane.showMessageDialog(this,
-                "Directory not found.",
-                "Open Directory Failed",
+                I18n.t("speciesTree.message.directoryNotFound"),
+                I18n.t("speciesTree.dialogTitle.openDirectoryFailed"),
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -807,8 +1300,8 @@ public class SpeciesTreePanel extends JPanel {
             Desktop.getDesktop().open(directory);
         } catch (IOException ex) {
             JOptionPane.showMessageDialog(this,
-                "Failed to open directory:\n" + ex.getMessage(),
-                "Open Directory Failed",
+                I18n.t("speciesTree.message.openDirectoryFailed", "error", ex.getMessage()),
+                I18n.t("speciesTree.dialogTitle.openDirectoryFailed"),
                 JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -822,8 +1315,8 @@ public class SpeciesTreePanel extends JPanel {
             AdvancedCircosLaunchDialog.openProjectDirectly(data.getFile());
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(this,
-                "Failed to open Advanced Circos project:\n" + ex.getMessage(),
-                "Advanced Circos Error",
+                I18n.t("speciesTree.message.advancedCircosFailed", "error", ex.getMessage()),
+                I18n.t("speciesTree.dialogTitle.advancedCircosError"),
                 JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -834,10 +1327,8 @@ public class SpeciesTreePanel extends JPanel {
         }
 
         int reorderChoice = JOptionPane.showConfirmDialog(this,
-            "Display Dual Synteny Plot with reordered chromosome order?\n" +
-                "Choose Yes to use the chromosome reordering txt in this result folder,\n" +
-                "or create it automatically if it does not exist.",
-            "Dual Synteny Plot",
+            I18n.t("speciesTree.message.dualSyntenyConfirm"),
+            I18n.t("speciesTree.dialogTitle.dualSyntenyPlot"),
             JOptionPane.YES_NO_OPTION,
             JOptionPane.QUESTION_MESSAGE);
         if (reorderChoice == JOptionPane.CLOSED_OPTION) {
@@ -849,8 +1340,8 @@ public class SpeciesTreePanel extends JPanel {
             DualSyntenyPlotLauncher.launchFromOutputDirectory(data.getFile(), reorderChromosomes);
         } catch (Exception ex) {
             showDetailedErrorDialog(
-                "Dual Synteny Plot Error",
-                "Failed to open Dual Synteny Plot.",
+                I18n.t("speciesTree.dialogTitle.dualSyntenyError"),
+                I18n.t("speciesTree.message.dualSyntenyFailed"),
                 ex
             );
         }
@@ -864,16 +1355,16 @@ public class SpeciesTreePanel extends JPanel {
         SpeciesInfo species = getSelectedSpecies();
         if (species == null) {
             JOptionPane.showMessageDialog(this,
-                "Unable to resolve the genome unit for this FST run.",
-                "Genome Not Found", JOptionPane.WARNING_MESSAGE);
+                I18n.t("speciesTree.message.fstGenomeMissing"),
+                I18n.t("speciesTree.dialogTitle.genomeNotFound"), JOptionPane.WARNING_MESSAGE);
             return;
         }
         try {
             PopulationFstViewer.openResultWindow(this, species, data.getFile(), false);
         } catch (Exception ex) {
             showDetailedErrorDialog(
-                "FST Results Error",
-                "Failed to open the FST result window.",
+                I18n.t("speciesTree.dialogTitle.fstResultsError"),
+                I18n.t("speciesTree.message.fstResultsFailed"),
                 ex
             );
         }
@@ -931,16 +1422,16 @@ public class SpeciesTreePanel extends JPanel {
         SpeciesInfo species = getSpeciesFromNode(node);
         if (species == null) {
             JOptionPane.showMessageDialog(this,
-                "Unable to resolve the genome unit for this FST run.",
-                "Open Comparison Strategy", JOptionPane.WARNING_MESSAGE);
+                I18n.t("speciesTree.message.strategyGenomeMissing"),
+                I18n.t("speciesTree.dialogTitle.openComparisonStrategy"), JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         List<File> folders = resolveFstStrategyFolders(data);
         if (folders.isEmpty()) {
             JOptionPane.showMessageDialog(this,
-                "No comparison strategy (run.info.txt) was found for this FST result.",
-                "Open Comparison Strategy", JOptionPane.INFORMATION_MESSAGE);
+                I18n.t("speciesTree.message.strategyMissing"),
+                I18n.t("speciesTree.dialogTitle.openComparisonStrategy"), JOptionPane.INFORMATION_MESSAGE);
             return;
         }
 
@@ -952,8 +1443,8 @@ public class SpeciesTreePanel extends JPanel {
         FSTRunInfo.Info runInfo = FSTRunInfo.read(target);
         if (runInfo == null) {
             JOptionPane.showMessageDialog(this,
-                "Failed to read run.info.txt in:\n" + target.getAbsolutePath(),
-                "Open Comparison Strategy", JOptionPane.ERROR_MESSAGE);
+                I18n.t("speciesTree.message.strategyReadFailed", "path", target.getAbsolutePath()),
+                I18n.t("speciesTree.dialogTitle.openComparisonStrategy"), JOptionPane.ERROR_MESSAGE);
             return;
         }
 
@@ -974,8 +1465,8 @@ public class SpeciesTreePanel extends JPanel {
             options[i] = folders.get(i).getName();
         }
         Object choice = JOptionPane.showInputDialog(this,
-            "Select the result folder to open:",
-            "Open Comparison Strategy",
+            I18n.t("speciesTree.message.selectResultFolder"),
+            I18n.t("speciesTree.dialogTitle.openComparisonStrategy"),
             JOptionPane.PLAIN_MESSAGE, null, options, options[0]);
         if (choice == null) {
             return null;
@@ -1000,8 +1491,8 @@ public class SpeciesTreePanel extends JPanel {
             dialog.setVisible(true);
         } catch (Exception ex) {
             showDetailedErrorDialog(
-                "Multiple Synteny Viewer Error",
-                "Failed to open Multiple Synteny result viewer.",
+                I18n.t("speciesTree.dialogTitle.multipleSyntenyError"),
+                I18n.t("speciesTree.message.multipleSyntenyFailed"),
                 ex
             );
         }
@@ -1032,20 +1523,20 @@ public class SpeciesTreePanel extends JPanel {
         }
 
         if (throwable == null) {
-            details.append("No exception details were provided.");
+            details.append(I18n.t("speciesTree.message.noExceptionDetails"));
             return details.toString();
         }
 
         String message = throwable.getMessage();
         if (message == null || message.trim().isEmpty()) {
-            message = "(no detail message)";
+            message = I18n.t("speciesTree.message.noDetailMessage");
         }
 
-        details.append("Exception: ")
+        details.append(I18n.t("speciesTree.message.exceptionPrefix"))
             .append(throwable.getClass().getName())
-            .append("\nMessage: ")
+            .append("\n").append(I18n.t("speciesTree.message.messagePrefix"))
             .append(message)
-            .append("\n\nStack trace:\n");
+            .append("\n\n").append(I18n.t("speciesTree.message.stackTracePrefix"));
 
         StringWriter stringWriter = new StringWriter();
         PrintWriter printWriter = new PrintWriter(stringWriter);
@@ -1064,8 +1555,9 @@ public class SpeciesTreePanel extends JPanel {
         if (selected != null && selected.getGenomeData() != null) {
             String stats = selected.getGenomeData().getSummaryStats();
             JOptionPane.showMessageDialog(this,
-                "Statistics for " + selected.getSpeciesDirectoryName() + ":\n\n" + stats,
-                "Species Statistics",
+                I18n.t("speciesTree.message.statisticsFor",
+                    "name", selected.getSpeciesDirectoryName(), "report", stats),
+                I18n.t("speciesTree.dialogTitle.speciesStatistics"),
                 JOptionPane.INFORMATION_MESSAGE);
         }
     }
@@ -1190,7 +1682,7 @@ public class SpeciesTreePanel extends JPanel {
         }
 
         DefaultMutableTreeNode populationNode = new DefaultMutableTreeNode(
-            new TreeSectionNodeData("Population", species.getPopulationDir()));
+            new TreeSectionNodeData(I18n.t("speciesTree.section.population"), species.getPopulationDir()));
 
         DefaultMutableTreeNode vcfNode = new DefaultMutableTreeNode(TreeFileNodeData.forPlainFolder(vcfDirectory));
         for (File vcfFile : vcfFiles) {
@@ -1250,7 +1742,7 @@ public class SpeciesTreePanel extends JPanel {
 
         Arrays.sort(tsvFiles, Comparator.comparing(File::getName, String.CASE_INSENSITIVE_ORDER));
         DefaultMutableTreeNode expressionNode = new DefaultMutableTreeNode(
-            new TreeSectionNodeData("Expression", expressionDir));
+            new TreeSectionNodeData(I18n.t("speciesTree.section.expression"), expressionDir));
         for (File tsvFile : tsvFiles) {
             expressionNode.add(new DefaultMutableTreeNode(TreeFileNodeData.forExpressionFile(tsvFile)));
         }
@@ -1271,7 +1763,7 @@ public class SpeciesTreePanel extends JPanel {
 
         Arrays.sort(geneSetFiles, Comparator.comparing(File::getName, String.CASE_INSENSITIVE_ORDER));
         DefaultMutableTreeNode geneSetNode = new DefaultMutableTreeNode(
-            new TreeSectionNodeData("GeneSet", geneSetDir));
+            new TreeSectionNodeData(I18n.t("speciesTree.section.geneSet"), geneSetDir));
         for (File geneSetFile : geneSetFiles) {
             geneSetNode.add(new DefaultMutableTreeNode(TreeFileNodeData.forGeneSetFile(geneSetFile)));
         }
@@ -1292,7 +1784,7 @@ public class SpeciesTreePanel extends JPanel {
         Arrays.sort(subDirs, Comparator.comparing(File::getName, String.CASE_INSENSITIVE_ORDER));
 
         DefaultMutableTreeNode functionalNode = new DefaultMutableTreeNode(
-            new TreeSectionNodeData("FunctionalAnnotation", functionalDir));
+            new TreeSectionNodeData(I18n.t("speciesTree.section.functionalAnnotation"), functionalDir));
         for (File subDir : subDirs) {
             if (!containsAnyFile(subDir)) {
                 continue;
@@ -1337,7 +1829,7 @@ public class SpeciesTreePanel extends JPanel {
 
         Arrays.sort(subDirs, Comparator.comparing(File::getName, String.CASE_INSENSITIVE_ORDER));
         DefaultMutableTreeNode genomeAnalysisNode = new DefaultMutableTreeNode(
-            new TreeSectionNodeData("GenomeAnalysis", genomeAnalysisDir));
+            new TreeSectionNodeData(I18n.t("speciesTree.section.genomeAnalysis"), genomeAnalysisDir));
 
         for (File subDir : subDirs) {
             if (!containsAnyFile(subDir)) {
@@ -1437,8 +1929,8 @@ public class SpeciesTreePanel extends JPanel {
     private void deleteSelectedFileNode(TreeFileNodeData data) {
         if (data == null || data.getFile() == null) {
             JOptionPane.showMessageDialog(this,
-                "The selected path is invalid.",
-                "Delete Error",
+                I18n.t("speciesTree.message.invalidPath"),
+                I18n.t("speciesTree.dialogTitle.deleteError"),
                 JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -1447,21 +1939,21 @@ public class SpeciesTreePanel extends JPanel {
         File file = data.getFile();
         if (!file.exists()) {
             JOptionPane.showMessageDialog(this,
-                "The selected path no longer exists:\n" + file.getAbsolutePath(),
-                "Path Not Found",
+                I18n.t("speciesTree.message.pathNotFound", "path", file.getAbsolutePath()),
+                I18n.t("speciesTree.dialogTitle.pathNotFound"),
                 JOptionPane.WARNING_MESSAGE);
             refreshTree();
             return;
         }
 
-        String itemType = data.isDirectory() ? "folder" : "file";
-        String message = "Are you sure you want to delete this " + itemType + "?\n\n" +
-            file.getAbsolutePath() + "\n\n" +
-            "This action cannot be undone.";
+        String itemType = I18n.t(data.isDirectory()
+            ? "common.itemType.folder" : "common.itemType.file");
+        String message = I18n.t("speciesTree.message.confirmDeleteItem",
+            "type", itemType, "path", file.getAbsolutePath());
 
         int result = JOptionPane.showConfirmDialog(this,
             message,
-            "Confirm Delete " + capitalize(itemType),
+            I18n.t("speciesTree.dialogTitle.confirmDelete", "type", capitalize(itemType)),
             JOptionPane.YES_NO_OPTION,
             JOptionPane.WARNING_MESSAGE);
 
@@ -1476,8 +1968,8 @@ public class SpeciesTreePanel extends JPanel {
         }
         if (!success) {
             JOptionPane.showMessageDialog(this,
-                "Failed to delete the selected " + itemType + ".\nPlease check whether the file is in use.",
-                "Delete Failed",
+                I18n.t("speciesTree.message.deleteItemFailed", "type", itemType),
+                I18n.t("speciesTree.dialogTitle.deleteFailed"),
                 JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -1494,8 +1986,8 @@ public class SpeciesTreePanel extends JPanel {
     private void deleteSelectedSectionNode(TreeSectionNodeData data) {
         if (data == null || data.getDirectory() == null) {
             JOptionPane.showMessageDialog(this,
-                "The selected folder is invalid.",
-                "Delete Error",
+                I18n.t("speciesTree.message.folderInvalid"),
+                I18n.t("speciesTree.dialogTitle.deleteError"),
                 JOptionPane.ERROR_MESSAGE);
             return;
         }
@@ -1544,6 +2036,7 @@ public class SpeciesTreePanel extends JPanel {
         }
 
         TreePath path = new TreePath(foundNode.getPath());
+        speciesTree.makeVisible(path);
         speciesTree.setSelectionPath(path);
         speciesTree.scrollPathToVisible(path);
     }
@@ -1584,9 +2077,10 @@ public class SpeciesTreePanel extends JPanel {
     }
     
     /**
-     * Custom cell renderer for species tree
+     * Custom cell renderer for species tree. It is an inner class because the new-result
+     * marker depends on the tracker owned by the panel.
      */
-    private static class SpeciesTreeCellRenderer extends DefaultTreeCellRenderer {
+    private class SpeciesTreeCellRenderer extends DefaultTreeCellRenderer {
         
         @Override
         public Component getTreeCellRendererComponent(JTree tree, Object value,
@@ -1599,6 +2093,9 @@ public class SpeciesTreePanel extends JPanel {
                 
                 if (node.getUserObject() instanceof SpeciesInfo) {
                     SpeciesInfo species = (SpeciesInfo) node.getUserObject();
+                    setText(newResultAncestors.contains(node)
+                        ? withNewDot(species.getDisplayName())
+                        : species.getDisplayName());
                     
                     // Set icon based on completeness
                     if (species.isComplete()) {
@@ -1611,12 +2108,21 @@ public class SpeciesTreePanel extends JPanel {
                     if (species.getGenomeData() != null) {
                         setToolTipText("<html>" + species.getGenomeData().getSummaryStats().replace(" | ", "<br>") + "</html>");
                     } else {
-                        setToolTipText("Species data incomplete");
+                        setToolTipText(I18n.t("speciesTree.tip.dataIncomplete"));
                     }
                 } else if (node.getUserObject() instanceof TreeFileNodeData) {
                     TreeFileNodeData data = (TreeFileNodeData) node.getUserObject();
-                    setText(data.getDisplayText());
-                    setToolTipText(data.getFile() != null ? data.getFile().getAbsolutePath() : null);
+                    if (isNewTrackedResult(node)) {
+                        setText(newResultHtml(data));
+                        String path = data.getFile() != null ? data.getFile().getAbsolutePath() : "";
+                        setToolTipText(path + "\n" + I18n.t("speciesTree.newResultTip"));
+                    } else if (newResultAncestors.contains(node)) {
+                        setText(withNewDot(data.getDisplayText()));
+                        setToolTipText(data.getFile() != null ? data.getFile().getAbsolutePath() : null);
+                    } else {
+                        setText(data.getDisplayText());
+                        setToolTipText(data.getFile() != null ? data.getFile().getAbsolutePath() : null);
+                    }
                     if (data.isDirectory()) {
                         setIcon(UIManager.getIcon("FileView.directoryIcon"));
                     } else {
@@ -1624,17 +2130,48 @@ public class SpeciesTreePanel extends JPanel {
                     }
                 } else if (node.getUserObject() instanceof TreeSectionNodeData) {
                     TreeSectionNodeData data = (TreeSectionNodeData) node.getUserObject();
-                    setText(data.toString());
+                    setText(newResultAncestors.contains(node)
+                        ? withNewDot(data.toString())
+                        : data.toString());
                     setToolTipText(data.getDirectory() != null ? data.getDirectory().getAbsolutePath() : null);
                     setIcon(UIManager.getIcon("FileView.directoryIcon"));
                 } else {
                     // Group node or root
+                    String text = String.valueOf(node.getUserObject());
+                    setText(node != rootNode && newResultAncestors.contains(node)
+                        ? withNewDot(text)
+                        : text);
                     setIcon(UIManager.getIcon("FileView.directoryIcon"));
                     setToolTipText(null);
                 }
             }
             
             return this;
+        }
+
+        private String newResultHtml(TreeFileNodeData data) {
+            String marker = I18n.t("speciesTree.newResult");
+            String separator = marker.startsWith("-") ? "" : " ";
+            String time = data.getTimestampText();
+            return "<html>" + escapeHtml(data.getDisplayName())
+                + "<font size='-2' color='#D32F2F'><i>" + escapeHtml(separator + marker) + "</i></font>"
+                + (time.isEmpty() ? "" : "    " + escapeHtml(time))
+                + "</html>";
+        }
+
+        private String withNewDot(String text) {
+            return "<html>" + escapeHtml(text)
+                + " <font size='-1' color='#D32F2F'>\u25CF</font></html>";
+        }
+
+        private String escapeHtml(String text) {
+            if (text == null) {
+                return "";
+            }
+            return text.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;");
         }
     }
 
@@ -1660,7 +2197,9 @@ public class SpeciesTreePanel extends JPanel {
     private static final class TreeFileNodeData {
         private final File file;
         private final boolean directory;
-        private final String displayText;
+        private final String displayName;
+        private final String timestampText;
+        private final boolean trackedResult;
         private final boolean advanceCircosProject;
         private final boolean genomeCompareProject;
         private final boolean multipleSyntenyProject;
@@ -1669,13 +2208,16 @@ public class SpeciesTreePanel extends JPanel {
         private final boolean populationVcfFile;
         private final boolean fstResultFolder;
 
-        private TreeFileNodeData(File file, boolean directory, String displayText, boolean advanceCircosProject,
+        private TreeFileNodeData(File file, boolean directory, String displayName, String timestampText,
+                                 boolean trackedResult, boolean advanceCircosProject,
                                  boolean genomeCompareProject, boolean multipleSyntenyProject,
                                  boolean expressionFile, boolean geneSetFile, boolean populationVcfFile,
                                  boolean fstResultFolder) {
             this.file = file;
             this.directory = directory;
-            this.displayText = displayText;
+            this.displayName = displayName;
+            this.timestampText = timestampText;
+            this.trackedResult = trackedResult;
             this.advanceCircosProject = advanceCircosProject;
             this.genomeCompareProject = genomeCompareProject;
             this.multipleSyntenyProject = multipleSyntenyProject;
@@ -1686,48 +2228,52 @@ public class SpeciesTreePanel extends JPanel {
         }
 
         public static TreeFileNodeData forExpressionFile(File file) {
-            String display = file.getName() + "    " + NODE_TIME_FORMAT.format(new Date(file.lastModified()));
-            return new TreeFileNodeData(file, false, display, false, false, false, true, false, false, false);
+            return new TreeFileNodeData(file, false, file.getName(), timestamp(file), true,
+                false, false, false, true, false, false, false);
         }
 
         public static TreeFileNodeData forPopulationVcfFile(File file) {
-            String display = file.getName() + "    " + NODE_TIME_FORMAT.format(new Date(file.lastModified()));
-            return new TreeFileNodeData(file, false, display, false, false, false, false, false, true, false);
+            return new TreeFileNodeData(file, false, file.getName(), timestamp(file), true,
+                false, false, false, false, false, true, false);
         }
 
         public static TreeFileNodeData forGeneSetFile(File file) {
-            String display = GeneSetFileSupport.extractDisplayName(file)
-                + "    " + NODE_TIME_FORMAT.format(new Date(file.lastModified()));
-            return new TreeFileNodeData(file, false, display, false, false, false, false, true, false, false);
+            return new TreeFileNodeData(file, false, GeneSetFileSupport.extractDisplayName(file),
+                timestamp(file), true, false, false, false, false, true, false, false);
         }
 
         public static TreeFileNodeData forFunctionalFolder(File directory) {
-            return new TreeFileNodeData(directory, true, directory.getName(),
+            return new TreeFileNodeData(directory, true, directory.getName(), "", true,
                 false, false, false, false, false, false, false);
         }
 
         public static TreeFileNodeData forDatedFolder(File directory, boolean advanceCircosProject,
                                                        boolean genomeCompareProject,
                                                        boolean multipleSyntenyProject) {
-            return new TreeFileNodeData(directory, true, directory.getName(), advanceCircosProject,
-                genomeCompareProject, multipleSyntenyProject, false, false, false, false);
+            return new TreeFileNodeData(directory, true, directory.getName(), "", true,
+                advanceCircosProject, genomeCompareProject, multipleSyntenyProject,
+                false, false, false, false);
         }
 
         public static TreeFileNodeData forTimestampedFile(File file) {
-            String display = file.getName() + "    " + NODE_TIME_FORMAT.format(new Date(file.lastModified()));
-            return new TreeFileNodeData(file, false, display, false, false, false, false, false, false, false);
+            return new TreeFileNodeData(file, false, file.getName(), timestamp(file), true,
+                false, false, false, false, false, false, false);
         }
 
         /** Plain folder node used for the Population/VCF and Population/FST sections. */
         public static TreeFileNodeData forPlainFolder(File directory) {
-            return new TreeFileNodeData(directory, true, directory.getName(),
+            return new TreeFileNodeData(directory, true, directory.getName(), "", false,
                 false, false, false, false, false, false, false);
         }
 
         /** One {@code w<window>_s<step>} folder holding a finished FST run's result files. */
         public static TreeFileNodeData forFstResultFolder(File directory) {
-            return new TreeFileNodeData(directory, true, directory.getName(),
+            return new TreeFileNodeData(directory, true, directory.getName(), "", true,
                 false, false, false, false, false, false, true);
+        }
+
+        private static String timestamp(File file) {
+            return NODE_TIME_FORMAT.format(new Date(file.lastModified()));
         }
 
         public File getFile() {
@@ -1738,8 +2284,20 @@ public class SpeciesTreePanel extends JPanel {
             return directory;
         }
 
+        public String getDisplayName() {
+            return displayName;
+        }
+
+        public String getTimestampText() {
+            return timestampText;
+        }
+
+        public boolean isTrackedResult() {
+            return trackedResult;
+        }
+
         public String getDisplayText() {
-            return displayText;
+            return displayName + (timestampText.isEmpty() ? "" : "    " + timestampText);
         }
 
         public boolean isAdvanceCircosProject() {
@@ -1772,7 +2330,7 @@ public class SpeciesTreePanel extends JPanel {
 
         @Override
         public String toString() {
-            return displayText;
+            return getDisplayText();
         }
     }
 }
