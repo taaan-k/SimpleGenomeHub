@@ -43,10 +43,38 @@
       "running": "A {reason} is currently running."
     }
   },
+  "extraction": {
+    "task": {
+      "transcripts": "transcript sequences",
+      "cds": "CDS sequences",
+      "proteins": "protein sequences",
+      "promoters": "promoter sequences"
+    },
+    "error": {
+      "empty": "No {task} could be extracted. {reason}",
+      "failed": "Extraction error: {error}",
+      "proteinNeedsCds": "Protein sequences could not be translated because the CDS extraction failed. {error}"
+    },
+    "reason": {
+      "noFeature": "The annotation contains no {feature} records (feature types found: {features}).",
+      "noRecords": "{feature} records exist but none could be read from the genome (feature types found: {features}).",
+      "idMismatch": "Sequence IDs in the annotation do not match the genome - annotation: {annotationIds}; genome: {genomeIds}. The two files probably come from different assembly versions.",
+      "partialIdMismatch": "Sequence IDs in the annotation and the genome barely overlap ({percent}%) - annotation: {annotationIds}; genome: {genomeIds}. Check that both files describe the same assembly.",
+      "unknown": "The reason could not be determined ({error}).",
+      "moreIds": " (+{count} more)",
+      "moreTypes": " (+{count} more)"
+    },
+    "note": {
+      "transcriptsFromCds": "Extracted from CDS records because the annotation has no exon records.",
+      "representativeFallbackTranscripts": "No sequence survived representative filtering; extracted all transcripts instead.",
+      "representativeFallbackCds": "No sequence survived representative filtering; extracted all CDS sequences instead."
+    }
+  },
   "model": {
     "species": {
       "message": {
         "exists": "Species already exists: {name}",
+        "nullSpecies": "Internal error: the species entry is empty.",
         "configurationRequired": "Data root directory not configured. Please set data directory first.",
         "directoryCreateFailed": "Failed to create directory structure for: {name}",
         "confirmDelete": "Are you sure you want to delete species: {name}?\nThis will permanently delete all associated files.",
@@ -955,7 +983,9 @@
         "selectAnnotationFile": "Select Annotation File",
         "inputRequired": "Input Required",
         "validationRequired": "Validation Required",
-        "importComplete": "Import Complete"
+        "importComplete": "Import Complete",
+        "importFailed": "Import Failed",
+        "validationFailed": "Validation Failed"
       },
       "filter": {
         "fasta": "FASTA Files",
@@ -991,7 +1021,16 @@
         "createDirectoryFailed": "Failed to create directory: {path}",
         "deleteFailed": "Failed to delete: {path}",
         "targetFileNull": "Target file is null",
-        "createParentDirFailed": "Failed to create parent directory: {path}"
+        "createParentDirFailed": "Failed to create parent directory: {path}",
+        "copyGenomeFailed": "Could not copy the genome file:\n{source}\n→ {target}",
+        "writeAnnotationFailed": "Could not write the annotation file: {error}",
+        "extractSequencesFailed": "Sequence extraction failed: {error}",
+        "noSequenceCaches": "No sequence could be extracted from this genome and annotation.",
+        "metadataSaveFailed": "Could not save the species metadata, so the import was rolled back.",
+        "updateSpeciesFailed": "Could not register the imported species.",
+        "speciesNotRegistered": "the species entry was no longer registered",
+        "outOfMemory": "Not enough memory to finish the import. Increase the Java heap (-Xmx) and try again.",
+        "unknownError": "Unknown error."
       },
       "log": {
         "startingValidation": "Starting file validation...",
@@ -1039,7 +1078,13 @@
         "fastaIndexCreated": "✓ FASTA index created",
         "fastaIndexCreatedOk": "OK FASTA index created",
         "extractingSequences": "Extracting transcript, CDS, and protein sequences...",
+        "validationFailed": "✗ Validation failed: {error}",
+        "importFailedWithReason": "✗ Import failed: {error}",
+        "cleanupDone": "✓ Removed the files and records created by this import",
+        "cleanupFailed": "⚠ Could not remove everything: {error}. Please check the species directory manually.",
+        "statisticsSaveFailed": "WARNING: statistics could not be saved; they will be recalculated later",
         "extractSequencesFailed": "WARNING: Failed to extract some sequence files",
+        "importAborted": "Import aborted: no sequences could be extracted, so the partially imported species was removed.",
         "sequenceFilesGenerated": "✓ Cached sequence files generated",
         "sequenceFilesGeneratedOk": "OK Cached sequence files generated",
         "generatingGeneSet": "Generating Random Gene Set...",
@@ -1608,14 +1653,14 @@
         "preparingAnnotation": "Preparing annotation for {count} selected genes...",
         "extractingTranscripts": "Extracting transcript sequences...",
         "usingRepresentativeCriteria": "Using representative selection criteria: {criteria}",
-        "extractedTranscripts": "✓ Extracted transcript sequences to {file}",
+        "extractedTranscripts": "✓ Extracted transcript sequences to {file} ({count} sequences)",
         "transcriptFailed": "✗ Transcript extraction failed: {error}",
         "extractingCds": "Extracting CDS sequences...",
-        "extractedCds": "✓ Extracted CDS sequences to {file}",
-        "cdsFailed": "✗ CDS extraction failed",
+        "extractedCds": "✓ Extracted CDS sequences to {file} ({count} sequences)",
+        "cdsFailed": "✗ CDS extraction failed: {error}",
         "extractingProteins": "Extracting protein sequences...",
-        "extractedProteins": "✓ Extracted protein sequences to {file}",
-        "proteinFailed": "✗ Protein extraction failed",
+        "extractedProteins": "✓ Extracted protein sequences to {file} ({count} sequences)",
+        "proteinFailed": "✗ Protein extraction failed: {error}",
         "extractingPromoters": "Extracting promoter sequences...",
         "promoterLength": "Promoter upstream length: {length} bp",
         "extractedPromoters": "✓ Extracted promoter sequences to {file} ({count} sequences)",
@@ -1656,7 +1701,11 @@
         "extractionComplete": "Sequence extraction completed successfully!\nFiles saved to: {path}",
         "generationComplete": "Representative transcript GFF3 generated successfully!\nFile saved to: {path}",
         "promoterLengthPositive": "Promoter length must be positive",
-        "promoterLengthTooLarge": "Promoter length too large (max 10000 bp)"
+        "promoterLengthTooLarge": "Promoter length too large (max 10000 bp)",
+        "extractionFailed": "Sequence extraction did not finish.\n\n{details}"
+      },
+      "extractionFailed": {
+        "title": "Extraction Failed"
       },
       "emptyGeneSet": {
         "title": "Empty Gene Set"

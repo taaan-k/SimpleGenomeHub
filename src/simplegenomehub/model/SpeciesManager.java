@@ -30,7 +30,10 @@ import javax.swing.JOptionPane;
 public class SpeciesManager {
     
     private static final Logger logger = Logger.getLogger(SpeciesManager.class.getName());
-    
+
+    /** How often a directory deletion is retried while Windows still holds a file open. */
+    private static final int DELETION_ATTEMPTS = 4;
+
     private SimpleGenomeHubConfig config;
     private Map<String, SpeciesInfo> speciesMap;
     private List<SpeciesManagerListener> listeners;
@@ -179,50 +182,86 @@ public class SpeciesManager {
      * Add new species to the system
      */
     public boolean addSpecies(SpeciesInfo species) {
+        String error = addSpeciesSilently(species);
+        if (error == null) {
+            return true;
+        }
+        JOptionPane.showMessageDialog(null,
+            error,
+            I18n.t("common.error"), JOptionPane.ERROR_MESSAGE);
+        return false;
+    }
+
+    /**
+     * Registers a species without any user interaction.
+     *
+     * <p>Callers that run off the EDT — the import worker in particular — need a way to
+     * learn why a species could not be created instead of having a modal dialog appear
+     * from a background thread. The returned message is already localised; {@code null}
+     * means the species was created.</p>
+     */
+    public String addSpeciesSilently(SpeciesInfo species) {
         if (species == null) {
-            return false;
+            return I18n.t("model.species.message.nullSpecies");
         }
-        
+
         String key = getSpeciesKey(species.getSpeciesName(), species.getVersion());
-        
-        // Check if species already exists
+
         if (speciesMap.containsKey(key)) {
-            JOptionPane.showMessageDialog(null, 
-                I18n.t("model.species.message.exists", "name", species.getSpeciesDirectoryName()),
-                I18n.t("model.species.dialogTitle.exists"), JOptionPane.WARNING_MESSAGE);
-            return false;
+            return I18n.t("model.species.message.exists", "name", species.getSpeciesDirectoryName());
         }
-        
-        // Check if data directory is configured
+
         if (!config.isDataRootConfigured()) {
-            JOptionPane.showMessageDialog(null, 
-                I18n.t("model.species.message.configurationRequired"),
-                I18n.t("model.species.dialogTitle.configurationRequired"), JOptionPane.ERROR_MESSAGE);
-            return false;
+            return I18n.t("model.species.message.configurationRequired");
         }
-        
-        // Initialize file structure
+
         species.initializeFileStructure(config.getDataRootDir());
-        
-        // Create directory structure
+
         if (!species.createDirectoryStructure()) {
-            JOptionPane.showMessageDialog(null, 
-                I18n.t("model.species.message.directoryCreateFailed", "name", species.getSpeciesDirectoryName()),
-                I18n.t("model.species.dialogTitle.directoryCreateFailed"), JOptionPane.ERROR_MESSAGE);
-            return false;
+            return I18n.t("model.species.message.directoryCreateFailed",
+                "name", species.getSpeciesDirectoryName());
         }
-        
-        // Add to collection
+
         speciesMap.put(key, species);
-        
-        // Notify listeners
+
         for (SpeciesManagerListener listener : listeners) {
             listener.onSpeciesAdded(species);
         }
-        
+
         logger.info("Added species: " + species.getSpeciesDirectoryName());
         config.setIntProperty(SimpleGenomeHubConfig.LAST_SPECIES_COUNT, speciesMap.size());
-        
+
+        return null;
+    }
+
+    /**
+     * Removes a species and its files without confirmation or dialogs.
+     *
+     * <p>Used to roll back an import that failed half way: the caller needs the entry and
+     * its directory gone, and must not be blocked by a confirmation prompt (the failure
+     * itself is already being reported to the user).</p>
+     *
+     * @return true when a registered species was removed
+     */
+    public boolean discardSpecies(String speciesName, String version) {
+        String key = getSpeciesKey(speciesName, version);
+        SpeciesInfo species = speciesMap.remove(key);
+        if (species == null) {
+            return false;
+        }
+
+        boolean deleted = deleteDirectory(species.getSpeciesDir());
+        if (!deleted) {
+            logger.warning("Rolled back species but could not delete every file: "
+                + species.getSpeciesDir());
+        }
+
+        for (SpeciesManagerListener listener : listeners) {
+            listener.onSpeciesRemoved(species);
+        }
+
+        config.setIntProperty(SimpleGenomeHubConfig.LAST_SPECIES_COUNT, speciesMap.size());
+        logger.info("Discarded species after a failed import: " + species.getSpeciesDirectoryName());
         return true;
     }
     
@@ -661,22 +700,54 @@ public class SpeciesManager {
     /**
      * Recursively delete directory
      */
+    /**
+     * Deletes a directory tree, retrying the files Windows still holds open.
+     *
+     * <p>TBtools keeps its FASTA index ({@code *.TBtools.fa.fai}) behind a finalizer, so
+     * deleting a species right after an extraction fails with "file in use" until that
+     * object is collected. A rollback that leaves the directory half deleted is worse than
+     * a short pause, so the deletion asks the GC for help and retries a few times.</p>
+     */
     private boolean deleteDirectory(File dir) {
         if (dir == null || !dir.exists()) {
             return true;
         }
-        
+
+        for (int attempt = 0; attempt < DELETION_ATTEMPTS; attempt++) {
+            if (deleteDirectoryOnce(dir)) {
+                return true;
+            }
+            // Give finalizers a chance to release index files before retrying.
+            System.gc();
+            try {
+                Thread.sleep(120L);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                return !dir.exists();
+            }
+        }
+        return !dir.exists();
+    }
+
+    /** One deletion pass; returns true when nothing of the tree is left. */
+    private boolean deleteDirectoryOnce(File dir) {
         boolean success = true;
         if (dir.isDirectory()) {
             File[] files = dir.listFiles();
             if (files != null) {
                 for (File file : files) {
-                    success &= deleteDirectory(file);
+                    if (!file.exists()) {
+                        continue;
+                    }
+                    if (file.isDirectory()) {
+                        success &= deleteDirectoryOnce(file);
+                    } else {
+                        success &= file.delete() || !file.exists();
+                    }
                 }
             }
         }
-        
-        success &= dir.delete();
+        success &= dir.delete() || !dir.exists();
         return success;
     }
 

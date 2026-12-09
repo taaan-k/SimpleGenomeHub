@@ -214,13 +214,43 @@
     </target>
 
     <target name="test-regression" depends="compile-regression"
-            description="Verify annotation import, table display and persistence using isolated fixtures">
+            description="Verify annotation import, table display, persistence and sequence extraction using isolated fixtures">
         <mkdir dir="${build.dir}/regression/home-annotation"/>
         <java classname="simplegenomehub.regression.AnnotationPersistenceRegression"
               classpathref="regression.classpath" fork="true" failonerror="true">
             <sysproperty key="java.awt.headless" value="true"/>
             <sysproperty key="user.home" value="${build.dir}/regression/home-annotation"/>
             <arg value="${build.dir}/regression/annotation"/>
+        </java>
+        <!-- Extraction must never report success for a zero-byte FASTA. -->
+        <java classname="simplegenomehub.regression.ExtractionContractRegression"
+              classpathref="regression.classpath" fork="true" failonerror="true">
+            <sysproperty key="java.awt.headless" value="true"/>
+            <sysproperty key="user.home" value="${build.dir}/regression/home-annotation"/>
+        </java>
+        <!-- Imported .fna genomes and empty caches from failed runs must recover. -->
+        <java classname="simplegenomehub.regression.SequenceCacheRecoveryRegression"
+              classpathref="regression.classpath" fork="true" failonerror="true">
+            <sysproperty key="java.awt.headless" value="true"/>
+            <sysproperty key="user.home" value="${build.dir}/regression/home-annotation"/>
+        </java>
+        <!-- Finished runs must reveal their output folder on all three platforms. -->
+        <java classname="simplegenomehub.regression.OutputDirectoryAutoOpenRegression"
+              classpathref="regression.classpath" fork="true" failonerror="true">
+            <sysproperty key="java.awt.headless" value="true"/>
+            <sysproperty key="user.home" value="${build.dir}/regression/home-annotation"/>
+        </java>
+        <!-- A failed import must report and remove everything it created. -->
+        <java classname="simplegenomehub.regression.ImportFailureCleanupRegression"
+              classpathref="regression.classpath" fork="true" failonerror="true">
+            <sysproperty key="java.awt.headless" value="true"/>
+            <sysproperty key="user.home" value="${build.dir}/regression/home-annotation"/>
+        </java>
+        <!-- Unified path: always GXF Fix, then copy/index/extract like the classic import. -->
+        <java classname="simplegenomehub.regression.PreparedAnnotationImportRegression"
+              classpathref="regression.classpath" fork="true" failonerror="true">
+            <sysproperty key="java.awt.headless" value="true"/>
+            <sysproperty key="user.home" value="${build.dir}/regression/home-annotation"/>
         </java>
     </target>
 

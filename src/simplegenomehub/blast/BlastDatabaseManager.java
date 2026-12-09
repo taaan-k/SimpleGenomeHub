@@ -4,6 +4,7 @@
  */
 package simplegenomehub.blast;
 
+import simplegenomehub.util.fileio.GenomeFileExtensions;
 import simplegenomehub.blast.BlastConfig.SequenceType;
 import simplegenomehub.blast.model.BlastDatabase;
 import simplegenomehub.model.SpeciesInfo;
@@ -219,10 +220,7 @@ public class BlastDatabaseManager {
         File[] candidateFiles = species.getSequenceDir().listFiles((dir, name) -> {
             String lowerName = name.toLowerCase();
             // Support common FASTA file extensions: .fasta, .fa, .fna, .fas
-            boolean isFastaFile = lowerName.endsWith(".fasta") ||
-                                  lowerName.endsWith(".fa") ||
-                                  lowerName.endsWith(".fna") ||
-                                  lowerName.endsWith(".fas");
+            boolean isFastaFile = GenomeFileExtensions.isGenomeFasta(lowerName);
             return lowerName.contains(targetName) && isFastaFile;
         });
         
@@ -238,10 +236,7 @@ public class BlastDatabaseManager {
             candidateFiles = species.getSequenceDir().listFiles((dir, name) -> {
                 String lowerName = name.toLowerCase();
                 // Support common FASTA file extensions: .fasta, .fa, .fna, .fas
-                boolean isFastaFile = lowerName.endsWith(".fasta") ||
-                                      lowerName.endsWith(".fa") ||
-                                      lowerName.endsWith(".fna") ||
-                                      lowerName.endsWith(".fas");
+                boolean isFastaFile = GenomeFileExtensions.isGenomeFasta(lowerName);
                 return (lowerName.contains("peptide") || lowerName.contains("aa") ||
                         lowerName.contains("pep")) && isFastaFile;
             });

@@ -3,6 +3,7 @@
  */
 package simplegenomehub.util.performance;
 
+import simplegenomehub.util.fileio.GenomeFileExtensions;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.model.GenomeData;
 import simplegenomehub.model.SpeciesMetadata;
@@ -192,9 +193,7 @@ public class LazySpeciesLoader {
         if (species.getSequenceDir() == null) return null;
         
         File[] genomeFiles = species.getSequenceDir().listFiles((dir, name) -> 
-            name.toLowerCase().endsWith(".fa") || 
-            name.toLowerCase().endsWith(".fasta") ||
-            name.toLowerCase().endsWith(".fas"));
+            GenomeFileExtensions.isGenomeFasta(name) && !GenomeFileExtensions.isDerivedSequenceFile(name));
         
         return (genomeFiles != null && genomeFiles.length > 0) ? genomeFiles[0] : null;
     }

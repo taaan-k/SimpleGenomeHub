@@ -3,6 +3,7 @@
  */
 package simplegenomehub.gui;
 
+import simplegenomehub.util.fileio.GenomeFileExtensions;
 import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.model.SpeciesManager;
@@ -287,9 +288,7 @@ public class SpeciesEditDialog extends JDialog {
         // Find genome file
         if (species.getSequenceDir() != null && species.getSequenceDir().exists()) {
             File[] genomeFiles = species.getSequenceDir().listFiles((dir, name) -> 
-                name.toLowerCase().endsWith(".fa") || 
-                name.toLowerCase().endsWith(".fasta") ||
-                name.toLowerCase().endsWith(".fas"));
+                GenomeFileExtensions.isGenomeFasta(name) && !GenomeFileExtensions.isDerivedSequenceFile(name));
             
             if (genomeFiles != null && genomeFiles.length > 0) {
                 genomeFileLabel.setText(I18n.t("dialog.speciesEdit.label.fileWithSize",
@@ -361,9 +360,7 @@ public class SpeciesEditDialog extends JDialog {
     private void previewGenomeFile() {
         if (species.getSequenceDir() != null) {
             File[] genomeFiles = species.getSequenceDir().listFiles((dir, name) -> 
-                name.toLowerCase().endsWith(".fa") || 
-                name.toLowerCase().endsWith(".fasta") ||
-                name.toLowerCase().endsWith(".fas"));
+                GenomeFileExtensions.isGenomeFasta(name) && !GenomeFileExtensions.isDerivedSequenceFile(name));
                 
             if (genomeFiles != null && genomeFiles.length > 0) {
                 FilePreviewDialog dialog = new FilePreviewDialog(this, genomeFiles[0]);

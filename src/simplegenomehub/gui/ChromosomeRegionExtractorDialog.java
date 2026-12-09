@@ -1,5 +1,7 @@
 package simplegenomehub.gui;
 
+import simplegenomehub.util.fileio.GenomeFileExtensions;
+import simplegenomehub.util.fileio.OutputDirectoryOpener;
 import biocjava.bioIO.FastX.Fasta;
 import simplegenomehub.i18n.I18n;
 import simplegenomehub.model.SpeciesInfo;
@@ -351,9 +353,7 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
             @Override
             public boolean accept(File f) {
                 return f.isDirectory() || 
-                       f.getName().toLowerCase().endsWith(".fasta") ||
-                       f.getName().toLowerCase().endsWith(".fa") ||
-                       f.getName().toLowerCase().endsWith(".fas");
+                       GenomeFileExtensions.isGenomeFasta(f.getName());
             }
             
             @Override
@@ -549,6 +549,8 @@ public class ChromosomeRegionExtractorDialog extends JDialog {
                         JOptionPane.showMessageDialog(ChromosomeRegionExtractorDialog.this,
                             I18n.t("dialog.regionExtractor.message.extracted"),
                             I18n.t("dialog.regionExtractor.extractionComplete.title"), JOptionPane.INFORMATION_MESSAGE);
+                        // Single-file result: reveal it in the folder, selected.
+                        OutputDirectoryOpener.autoOpen(new java.io.File(outputPath));
                     }
                 } catch (Exception ex) {
                     Throwable cause = rootCause(ex);

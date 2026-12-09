@@ -33,6 +33,8 @@ public class CachedSequenceLookup {
     // Gene ID to transcript IDs mapping for efficient lookup
     private Map<String, List<String>> geneToTranscriptsMap;
     private boolean completeCacheGenerationAttempted;
+    private boolean cacheGenerationAttempted;
+    private String cacheGenerationError;
     
     /**
      * Constructor
@@ -240,7 +242,7 @@ public class CachedSequenceLookup {
                 loadCacheFiles(); // Reload after generation
             } else {
                 result.setSuccess(false);
-                result.setErrorMessage("Failed to generate cache files");
+                result.setErrorMessage(cacheGenerationFailureMessage());
                 return result;
             }
         }
@@ -296,7 +298,7 @@ public class CachedSequenceLookup {
                 loadCacheFiles(); // Reload after generation
             } else {
                 result.setSuccess(false);
-                result.setErrorMessage("Failed to generate cache files");
+                result.setErrorMessage(cacheGenerationFailureMessage());
                 return result;
             }
         }
@@ -546,76 +548,119 @@ public class CachedSequenceLookup {
      * Generate cached sequence files if they don't exist
      */
     private boolean generateCacheFiles() {
+        // One attempt per lookup instance: a failing extraction is reported to the user
+        // instead of being retried behind every subsequent query.
+        if (cacheGenerationAttempted) {
+            return cacheAvailable;
+        }
+        cacheGenerationAttempted = true;
         try {
             File genomeFile = species.getGenomeFile();
             File annotationFile = species.getAnnotationFile();
-            
-            if (genomeFile == null || !genomeFile.exists() || 
+
+            if (genomeFile == null || !genomeFile.exists() ||
                 annotationFile == null || !annotationFile.exists()) {
                 logger.warning("Cannot generate cache files: missing genome or annotation files");
                 return false;
             }
-            
+
             String prefix = species.getSpeciesDirectoryName();
             File sequenceDir = species.getSequenceDir();
             boolean success = true;
-            
+
             logger.info("Generating cached sequence files for " + prefix + "...");
-            
-            // Generate representative transcripts using TBtools
+
+            // Regenerate whenever the cache is missing *or empty*. An earlier failed run
+            // left zero-byte files behind, and "file exists" alone kept them forever.
             File transcriptFile = new File(sequenceDir, prefix + ".transcripts.fasta");
-            if (!transcriptFile.exists()) {
+            if (!hasSequenceRecords(transcriptFile)) {
                 TBtoolsSequenceExtractor.ExtractionResult transcriptResult = 
                     TBtoolsSequenceExtractor.extractRepresentativeTranscripts(
                         genomeFile, annotationFile, transcriptFile, "LONGEST_CDS");
                 if (!transcriptResult.isSuccess()) {
                     logger.warning("Failed to extract transcript sequences: " + transcriptResult.getMessage());
+                    rememberCacheError(transcriptResult.getMessage());
                     success = false;
                 } else {
                     logger.info("Extracted " + transcriptResult.getSequencesExtracted() + " representative transcripts");
                 }
             }
-            
+
             // Generate representative CDS sequences using TBtools
             File cdsFile = new File(sequenceDir, prefix + ".cds.fasta");
-            if (!cdsFile.exists()) {
+            if (!hasSequenceRecords(cdsFile)) {
                 TBtoolsSequenceExtractor.ExtractionResult cdsResult = 
                     TBtoolsSequenceExtractor.extractRepresentativeCDS(
                         genomeFile, annotationFile, cdsFile, "LONGEST_CDS");
                 if (!cdsResult.isSuccess()) {
                     logger.warning("Failed to extract CDS sequences: " + cdsResult.getMessage());
+                    rememberCacheError(cdsResult.getMessage());
                     success = false;
                 } else {
                     logger.info("Extracted " + cdsResult.getSequencesExtracted() + " representative CDS sequences");
                 }
             }
-            
+
             // Generate representative protein sequences using TBtools
             File proteinFile = new File(sequenceDir, prefix + ".proteins.fasta");
-            if (!proteinFile.exists()) {
+            if (!hasSequenceRecords(proteinFile)) {
                 TBtoolsSequenceExtractor.ExtractionResult proteinResult = 
                     TBtoolsSequenceExtractor.extractRepresentativeProteins(
                         genomeFile, annotationFile, proteinFile, "LONGEST_CDS");
                 if (!proteinResult.isSuccess()) {
                     logger.warning("Failed to extract protein sequences: " + proteinResult.getMessage());
+                    rememberCacheError(proteinResult.getMessage());
                     success = false;
                 } else {
                     logger.info("Extracted " + proteinResult.getSequencesExtracted() + " representative proteins");
                 }
             }
-            
+
             if (success) {
                 logger.info("Successfully generated cached sequence files");
             }
 
             generateCompleteCacheFiles();
-            
+
             return success;
-            
+
         } catch (Exception e) {
             logger.log(Level.WARNING, "Error generating cached sequence files", e);
             return false;
         }
+    }
+
+    /** Keeps the first concrete reason so the UI can explain a failed regeneration. */
+    private void rememberCacheError(String message) {
+        if (cacheGenerationError == null && message != null && !message.trim().isEmpty()) {
+            cacheGenerationError = message.trim();
+        }
+    }
+
+    private String cacheGenerationFailureMessage() {
+        return cacheGenerationError == null
+            ? "Failed to generate cache files"
+            : "Failed to generate cache files: " + cacheGenerationError;
+    }
+
+    /**
+     * True when the file exists and actually holds at least one FASTA record.
+     */
+    private boolean hasSequenceRecords(File fastaFile) {
+        if (fastaFile == null || !fastaFile.isFile() || fastaFile.length() == 0) {
+            return false;
+        }
+        try (BufferedReader reader = new BufferedReader(new FileReader(fastaFile))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (line.startsWith(">")) {
+                    return true;
+                }
+            }
+        } catch (IOException e) {
+            logger.log(Level.WARNING, "Could not read sequence cache: " + fastaFile.getName(), e);
+        }
+        return false;
     }
 
     private void generateCompleteCacheFiles() {
@@ -633,7 +678,7 @@ public class CachedSequenceLookup {
             File sequenceDir = species.getSequenceDir();
 
             File allTranscriptFile = new File(sequenceDir, prefix + ".all_transcripts.fasta");
-            if (!allTranscriptFile.exists() || allTranscriptCache.isEmpty()) {
+            if (!hasSequenceRecords(allTranscriptFile)) {
                 TBtoolsSequenceExtractor.ExtractionResult transcriptResult =
                     TBtoolsSequenceExtractor.extractAllTranscripts(genomeFile, annotationFile, allTranscriptFile);
                 if (!transcriptResult.isSuccess()) {
@@ -644,7 +689,7 @@ public class CachedSequenceLookup {
             }
 
             File allCdsFile = new File(sequenceDir, prefix + ".all_cds.fasta");
-            if (!allCdsFile.exists() || allCdsCache.isEmpty()) {
+            if (!hasSequenceRecords(allCdsFile)) {
                 TBtoolsSequenceExtractor.ExtractionResult cdsResult =
                     TBtoolsSequenceExtractor.extractAllCDS(genomeFile, annotationFile, allCdsFile);
                 if (!cdsResult.isSuccess()) {
@@ -655,7 +700,7 @@ public class CachedSequenceLookup {
             }
 
             File allProteinFile = new File(sequenceDir, prefix + ".all_proteins.fasta");
-            if (!allProteinFile.exists() || allProteinCache.isEmpty()) {
+            if (!hasSequenceRecords(allProteinFile)) {
                 TBtoolsSequenceExtractor.ExtractionResult proteinResult =
                     TBtoolsSequenceExtractor.extractAllProteins(genomeFile, annotationFile, allProteinFile);
                 if (!proteinResult.isSuccess()) {

@@ -1,5 +1,6 @@
 package simplegenomehub.gui;
 
+import simplegenomehub.util.fileio.GenomeFileExtensions;
 import simplegenomehub.util.identification.SpeciesIdentificationEngine;
 import simplegenomehub.util.identification.SpeciesMatchResult;
 import simplegenomehub.util.identification.SpeciesMatchResult.SequenceMatch;
@@ -394,7 +395,7 @@ public class SpeciesIdentificationDialog extends JDialog {
                 java.io.File[] fastaFiles = sequenceDir.listFiles((dir, name) -> {
                     String lowerName = name.toLowerCase();
                     return (lowerName.contains("transcript") || lowerName.contains("cds") || lowerName.contains("protein")) &&
-                           (lowerName.endsWith(".fasta") || lowerName.endsWith(".fa"));
+                           GenomeFileExtensions.isGenomeFasta(lowerName);
                 });
                 
                 if (fastaFiles != null && fastaFiles.length > 0) {

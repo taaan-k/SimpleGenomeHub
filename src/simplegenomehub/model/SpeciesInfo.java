@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import simplegenomehub.util.fileio.AtomicFiles;
+import simplegenomehub.util.fileio.GenomeFileExtensions;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -207,18 +208,23 @@ public class SpeciesInfo {
     }
     
     /**
-     * Check if genome files exist in sequence directory
+     * Check if genome files exist in sequence directory.
+     *
+     * <p>Derived caches ({@code *.cds.fasta}, {@code *.transcripts.fasta}, ...) are
+     * excluded: a species whose genome was removed but whose caches survived is not
+     * usable for extraction. Extensions come from
+     * {@link simplegenomehub.util.fileio.GenomeFileExtensions}, so NCBI {@code .fna}
+     * genomes count as genome files.</p>
      */
     public boolean hasGenomeFiles() {
         if (sequenceDir == null || !sequenceDir.exists()) {
             return false;
         }
-        
-        File[] files = sequenceDir.listFiles((dir, name) -> 
-            name.toLowerCase().endsWith(".fa") || 
-            name.toLowerCase().endsWith(".fasta") ||
-            name.toLowerCase().endsWith(".fas"));
-        
+
+        File[] files = sequenceDir.listFiles((dir, name) ->
+            GenomeFileExtensions.isGenomeFasta(name)
+                && !GenomeFileExtensions.isDerivedSequenceFile(name));
+
         return files != null && files.length > 0;
     }
     
@@ -296,31 +302,43 @@ public class SpeciesInfo {
     }
     
     /**
-     * Get first genome file from sequence directory
+     * Get the genome FASTA of this species.
+     *
+     * <p>Prefers the file written by the import dialog ({@code prefix.genome.*}) and
+     * never returns a derived cache such as {@code *.cds.fasta}. Selection is
+     * deterministic (sorted by name) so repeated runs pick the same file.</p>
      */
     public File getGenomeFile() {
         if (sequenceDir == null || !sequenceDir.exists()) {
             return null;
         }
-        
-        File[] genomeFiles = sequenceDir.listFiles((dir, name) -> 
-            name.toLowerCase().endsWith(".fa") || 
-            name.toLowerCase().endsWith(".fasta") ||
-            name.toLowerCase().endsWith(".fas"));
-        
+
+        File[] genomeFiles = sequenceDir.listFiles((dir, name) ->
+            GenomeFileExtensions.isGenomeFasta(name)
+                && !GenomeFileExtensions.isDerivedSequenceFile(name));
+
         if (genomeFiles == null || genomeFiles.length == 0) {
             return null;
         }
-        
-        // Prefer files with "genome" in the name over "cds", "transcript", etc.
+        Arrays.sort(genomeFiles, Comparator.comparing(File::getName, String.CASE_INSENSITIVE_ORDER));
+
+        // 1) the canonical import name, 2) any *.genome.* file, 3) first candidate.
+        String prefix = getSpeciesDirectoryName() + ".genome.";
         for (File file : genomeFiles) {
-            String fileName = file.getName().toLowerCase();
-            if (fileName.contains("genome")) {
+            if (file.getName().toLowerCase(Locale.ROOT).startsWith(prefix.toLowerCase(Locale.ROOT))) {
                 return file;
             }
         }
-        
-        // If no "genome" file found, return the first available
+        for (File file : genomeFiles) {
+            if (file.getName().toLowerCase(Locale.ROOT).contains(".genome.")) {
+                return file;
+            }
+        }
+        for (File file : genomeFiles) {
+            if (file.getName().toLowerCase(Locale.ROOT).contains("genome")) {
+                return file;
+            }
+        }
         return genomeFiles[0];
     }
     
@@ -331,13 +349,23 @@ public class SpeciesInfo {
         if (annotationDir == null || !annotationDir.exists()) {
             return null;
         }
-        
-        File[] annotationFiles = annotationDir.listFiles((dir, name) -> 
-            name.toLowerCase().endsWith(".gff") || 
-            name.toLowerCase().endsWith(".gff3") ||
-            name.toLowerCase().endsWith(".gtf"));
-        
-        return (annotationFiles != null && annotationFiles.length > 0) ? annotationFiles[0] : null;
+
+        File[] annotationFiles = annotationDir.listFiles((dir, name) ->
+            GenomeFileExtensions.isAnnotation(name));
+
+        if (annotationFiles == null || annotationFiles.length == 0) {
+            return null;
+        }
+        Arrays.sort(annotationFiles, Comparator.comparing(File::getName, String.CASE_INSENSITIVE_ORDER));
+
+        // Prefer the file written by the import dialog (prefix.annotation.*).
+        String prefix = getSpeciesDirectoryName() + ".annotation.";
+        for (File file : annotationFiles) {
+            if (file.getName().toLowerCase(Locale.ROOT).startsWith(prefix.toLowerCase(Locale.ROOT))) {
+                return file;
+            }
+        }
+        return annotationFiles[0];
     }
     
     // Expression data management methods

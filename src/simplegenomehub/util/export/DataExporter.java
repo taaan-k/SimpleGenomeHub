@@ -3,6 +3,7 @@
  */
 package simplegenomehub.util.export;
 
+import simplegenomehub.util.fileio.GenomeFileExtensions;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.model.GenomeData;
 import java.io.*;
@@ -253,9 +254,7 @@ public class DataExporter {
         
         try {
             File[] fastaFiles = species.getSequenceDir().listFiles((dir, name) -> 
-                name.toLowerCase().endsWith(".fa") || 
-                name.toLowerCase().endsWith(".fasta") ||
-                name.toLowerCase().endsWith(".fas"));
+                GenomeFileExtensions.isGenomeFasta(name));
             
             if (fastaFiles == null || fastaFiles.length == 0) {
                 logger.warning("No FASTA files found for species: " + species.getDisplayName());
@@ -349,9 +348,7 @@ public class DataExporter {
             if (species.getSequenceDir() != null && species.getSequenceDir().exists()) {
                 writer.println("Sequence Directory: " + species.getSequenceDir().getAbsolutePath());
                 File[] fastaFiles = species.getSequenceDir().listFiles((dir, name) -> 
-                    name.toLowerCase().endsWith(".fa") || 
-                    name.toLowerCase().endsWith(".fasta") ||
-                    name.toLowerCase().endsWith(".fas"));
+                    GenomeFileExtensions.isGenomeFasta(name));
                 if (fastaFiles != null) {
                     for (File file : fastaFiles) {
                         writer.println("  - " + file.getName() + " (" + formatFileSize(file.length()) + ")");

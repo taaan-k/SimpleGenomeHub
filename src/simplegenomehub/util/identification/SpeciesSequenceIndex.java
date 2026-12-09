@@ -1,5 +1,6 @@
 package simplegenomehub.util.identification;
 
+import simplegenomehub.util.fileio.GenomeFileExtensions;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.util.fileio.CachedSequenceLookup;
 import simplegenomehub.util.fileio.TranscriptToGeneMapper;
@@ -92,7 +93,7 @@ public class SpeciesSequenceIndex {
         
         File[] fastaFiles = sequenceDir.listFiles((dir, name) -> {
             String lowerName = name.toLowerCase();
-            return lowerName.endsWith(".fasta") || lowerName.endsWith(".fa") || lowerName.endsWith(".fas");
+            return GenomeFileExtensions.isGenomeFasta(lowerName);
         });
         
         if (fastaFiles != null) {

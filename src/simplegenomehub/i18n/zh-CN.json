@@ -43,10 +43,38 @@
       "running": "正在执行{reason}。"
     }
   },
+  "extraction": {
+    "task": {
+      "transcripts": "转录本序列",
+      "cds": "CDS 序列",
+      "proteins": "蛋白序列",
+      "promoters": "启动子序列"
+    },
+    "error": {
+      "empty": "未能提取到任何{task}。{reason}",
+      "failed": "提取出错：{error}",
+      "proteinNeedsCds": "CDS 提取失败，因此无法翻译蛋白序列。{error}"
+    },
+    "reason": {
+      "noFeature": "注释文件中没有 {feature} 记录（识别到的特征类型：{features}）。",
+      "noRecords": "存在 {feature} 记录，但没有一条能从基因组中读取到（识别到的特征类型：{features}）。",
+      "idMismatch": "注释文件的序列 ID 与基因组不匹配 —— 注释中为：{annotationIds}；基因组中为：{genomeIds}。两个文件可能来自不同的组装版本。",
+      "partialIdMismatch": "注释与基因组的序列 ID 重叠率仅 {percent}% —— 注释中为：{annotationIds}；基因组中为：{genomeIds}。请确认两个文件描述的是同一组装版本。",
+      "unknown": "无法判断原因（{error}）。",
+      "moreIds": "（另有 {count} 个）",
+      "moreTypes": "（另有 {count} 种）"
+    },
+    "note": {
+      "transcriptsFromCds": "注释中没有 exon 记录，已改用 CDS 记录提取。",
+      "representativeFallbackTranscripts": "代表性筛选后没有序列，已改为提取全部转录本。",
+      "representativeFallbackCds": "代表性筛选后没有序列，已改为提取全部 CDS。"
+    }
+  },
   "model": {
     "species": {
       "message": {
         "exists": "物种已存在：{name}",
+        "nullSpecies": "内部错误：物种信息为空。",
         "configurationRequired": "尚未配置数据根目录，请先设置数据目录。",
         "directoryCreateFailed": "无法创建目录结构：{name}",
         "confirmDelete": "确定要删除物种 {name} 吗？\n该物种的所有关联文件都会被永久删除。",
@@ -955,7 +983,9 @@
         "selectAnnotationFile": "选择注释文件",
         "inputRequired": "需要输入",
         "validationRequired": "需要校验",
-        "importComplete": "导入完成"
+        "importComplete": "导入完成",
+        "importFailed": "导入失败",
+        "validationFailed": "验证失败"
       },
       "filter": {
         "fasta": "FASTA 文件",
@@ -991,7 +1021,16 @@
         "createDirectoryFailed": "无法创建目录：{path}",
         "deleteFailed": "无法删除：{path}",
         "targetFileNull": "目标文件为空",
-        "createParentDirFailed": "无法创建父目录：{path}"
+        "createParentDirFailed": "无法创建父目录：{path}",
+        "copyGenomeFailed": "无法复制基因组文件：\n{source}\n→ {target}",
+        "writeAnnotationFailed": "无法写入注释文件：{error}",
+        "extractSequencesFailed": "序列提取失败：{error}",
+        "noSequenceCaches": "无法从该基因组与注释中提取到任何序列。",
+        "metadataSaveFailed": "无法保存物种元数据，已回滚本次导入。",
+        "updateSpeciesFailed": "无法登记导入的物种。",
+        "speciesNotRegistered": "物种记录已不存在",
+        "outOfMemory": "内存不足，导入未能完成。请增大 Java 堆内存（-Xmx）后重试。",
+        "unknownError": "未知错误。"
       },
       "log": {
         "startingValidation": "开始校验文件...",
@@ -1039,7 +1078,13 @@
         "fastaIndexCreated": "✓ FASTA 索引已创建",
         "fastaIndexCreatedOk": "OK FASTA 索引已创建",
         "extractingSequences": "正在提取转录本、CDS 和蛋白质序列...",
+        "validationFailed": "✗ 验证未通过：{error}",
+        "importFailedWithReason": "✗ 导入失败：{error}",
+        "cleanupDone": "✓ 已清理本次导入产生的文件与记录",
+        "cleanupFailed": "⚠ 未能完全清理：{error}，请手动检查物种目录。",
+        "statisticsSaveFailed": "警告：统计信息未能保存，稍后将重新计算",
         "extractSequencesFailed": "警告：部分序列文件提取失败",
+        "importAborted": "导入已中止：未能提取到任何序列，已移除该物种。",
         "sequenceFilesGenerated": "✓ 缓存序列文件已生成",
         "sequenceFilesGeneratedOk": "OK 缓存序列文件已生成",
         "generatingGeneSet": "正在生成随机基因集...",
@@ -1608,14 +1653,14 @@
         "preparingAnnotation": "正在为 {count} 个选定基因准备注释...",
         "extractingTranscripts": "正在提取转录本序列...",
         "usingRepresentativeCriteria": "使用代表性选择标准：{criteria}",
-        "extractedTranscripts": "✓ 已提取转录本序列到 {file}",
+        "extractedTranscripts": "✓ 已提取转录本序列到 {file}（{count} 条序列）",
         "transcriptFailed": "✗ 转录本提取失败：{error}",
         "extractingCds": "正在提取 CDS 序列...",
-        "extractedCds": "✓ 已提取 CDS 序列到 {file}",
-        "cdsFailed": "✗ CDS 提取失败",
+        "extractedCds": "✓ 已提取 CDS 序列到 {file}（{count} 条序列）",
+        "cdsFailed": "✗ CDS 提取失败：{error}",
         "extractingProteins": "正在提取蛋白序列...",
-        "extractedProteins": "✓ 已提取蛋白序列到 {file}",
-        "proteinFailed": "✗ 蛋白提取失败",
+        "extractedProteins": "✓ 已提取蛋白序列到 {file}（{count} 条序列）",
+        "proteinFailed": "✗ 蛋白提取失败：{error}",
         "extractingPromoters": "正在提取启动子序列...",
         "promoterLength": "启动子上游长度：{length} bp",
         "extractedPromoters": "✓ 已提取启动子序列到 {file}（{count} 条序列）",
@@ -1656,7 +1701,11 @@
         "extractionComplete": "序列提取成功完成！\n文件已保存到：{path}",
         "generationComplete": "代表性转录本 GFF3 生成成功！\n文件已保存到：{path}",
         "promoterLengthPositive": "启动子长度必须为正数",
-        "promoterLengthTooLarge": "启动子长度过大（最大 10000 bp）"
+        "promoterLengthTooLarge": "启动子长度过大（最大 10000 bp）",
+        "extractionFailed": "序列提取未完成。\n\n{details}"
+      },
+      "extractionFailed": {
+        "title": "提取未完成"
       },
       "emptyGeneSet": {
         "title": "空基因集"

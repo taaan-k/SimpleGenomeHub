@@ -4,6 +4,7 @@
  */
 package simplegenomehub.gui;
 
+import simplegenomehub.util.fileio.GenomeFileExtensions;
 import biocjava.bioDoer.MEME.DrawMotifPattern.DrawGeneStructureFromGXFfile;
 import jigplot.engine.JIGBasePanel;
 import jigplot.engine.JIGSubPanel;
@@ -1236,7 +1237,7 @@ public class GeneInfoViewerDialog extends JDialog {
             // Look for transcript files first (most likely to have gene IDs)
             java.io.File[] transcriptFiles = sequenceDir.listFiles((dir, name) ->
                 name.toLowerCase().contains("transcript") &&
-                (name.endsWith(".fasta") || name.endsWith(".fa")));
+                (GenomeFileExtensions.isGenomeFasta(name)));
 
             if (transcriptFiles != null && transcriptFiles.length > 0) {
                 examples.addAll(extractGeneIdsFromFasta(transcriptFiles[0], 5));
@@ -1245,7 +1246,7 @@ public class GeneInfoViewerDialog extends JDialog {
             // If no transcript files, try any FASTA files
             if (examples.isEmpty()) {
                 java.io.File[] fastaFiles = sequenceDir.listFiles((dir, name) ->
-                    name.endsWith(".fasta") || name.endsWith(".fa"));
+                    GenomeFileExtensions.isGenomeFasta(name));
 
                 if (fastaFiles != null && fastaFiles.length > 0) {
                     examples.addAll(extractGeneIdsFromFasta(fastaFiles[0], 5));

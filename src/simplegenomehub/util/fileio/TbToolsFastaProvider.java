@@ -173,17 +173,11 @@ public final class TbToolsFastaProvider implements AutoCloseable {
     }
 
     private static boolean isFasta(String name) {
-        String lower = name.toLowerCase(Locale.ROOT);
-        return lower.endsWith(".fa") || lower.endsWith(".fasta") || lower.endsWith(".fas");
+        return GenomeFileExtensions.isGenomeFasta(name);
     }
 
     private static boolean isDerived(String name) {
-        String lower = name.toLowerCase(Locale.ROOT);
-        return lower.contains(".tbtools.")
-            || lower.contains(".transcripts.")
-            || lower.contains(".cds.")
-            || lower.contains(".proteins.")
-            || lower.contains(".all_");
+        return GenomeFileExtensions.isDerivedSequenceFile(name);
     }
 
     private static SeqExtracterAccordingFAindex openExtractor(File genome, File index) throws IOException {

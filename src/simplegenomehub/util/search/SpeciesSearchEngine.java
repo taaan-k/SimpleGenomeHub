@@ -3,6 +3,7 @@
  */
 package simplegenomehub.util.search;
 
+import simplegenomehub.util.fileio.GenomeFileExtensions;
 import simplegenomehub.model.SpeciesInfo;
 import simplegenomehub.model.GenomeData;
 import java.io.File;
@@ -284,9 +285,7 @@ public class SpeciesSearchEngine {
         }
         
         File[] fastaFiles = extractedDir.listFiles((dir, name) -> 
-            name.toLowerCase().endsWith(".fasta") || 
-            name.toLowerCase().endsWith(".fa") ||
-            name.toLowerCase().endsWith(".fas"));
+            GenomeFileExtensions.isGenomeFasta(name));
         
         return fastaFiles != null && fastaFiles.length > 0;
     }
